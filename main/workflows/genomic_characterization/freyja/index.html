@@ -7400,7 +7400,7 @@
 <td><strong>memory</strong></td>
 <td>Int</td>
 <td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>8</td>
+<td>16</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -7423,7 +7423,7 @@
 <td>freyja_fastq</td>
 <td><strong>call_read_qc_trim</strong></td>
 <td>Boolean</td>
-<td>When false QC steps will be skipped</td>
+<td>When false QC steps will be skipped. Setting to false is incompatible with providing a qc_check_table</td>
 <td>True</td>
 <td>Optional</td>
 </tr>
@@ -7527,7 +7527,7 @@
 <td>freyja_fastq</td>
 <td><strong>qc_check_table</strong></td>
 <td>File</td>
-<td>TSV containing values to check quality control metrics</td>
+<td>TSV containing values to check quality control metrics. Incompatible with setting call_read_qc_trim to false</td>
 <td></td>
 <td>Optional</td>
 </tr>
@@ -9018,7 +9018,7 @@
 <td><strong>memory</strong></td>
 <td>Int</td>
 <td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>8</td>
+<td>16</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -9041,7 +9041,7 @@
 <td>freyja_fastq</td>
 <td><strong>call_read_qc_trim</strong></td>
 <td>Boolean</td>
-<td>When false QC steps will be skipped</td>
+<td>When false QC steps will be skipped. Setting to false is incompatible with providing a qc_check_table</td>
 <td>True</td>
 <td>Optional</td>
 </tr>
@@ -9145,7 +9145,7 @@
 <td>freyja_fastq</td>
 <td><strong>qc_check_table</strong></td>
 <td>File</td>
-<td>TSV containing values to check quality control metrics</td>
+<td>TSV containing values to check quality control metrics. Incompatible with setting call_read_qc_trim to false</td>
 <td></td>
 <td>Optional</td>
 </tr>
@@ -10636,7 +10636,7 @@
 <td><strong>memory</strong></td>
 <td>Int</td>
 <td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>8</td>
+<td>16</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -10659,7 +10659,7 @@
 <td>freyja_fastq</td>
 <td><strong>call_read_qc_trim</strong></td>
 <td>Boolean</td>
-<td>When false QC steps will be skipped</td>
+<td>When false QC steps will be skipped. Setting to false is incompatible with providing a qc_check_table</td>
 <td>True</td>
 <td>Optional</td>
 </tr>
@@ -10763,7 +10763,7 @@
 <td>freyja_fastq</td>
 <td><strong>qc_check_table</strong></td>
 <td>File</td>
-<td>TSV containing values to check quality control metrics</td>
+<td>TSV containing values to check quality control metrics. Incompatible with setting call_read_qc_trim to false</td>
 <td></td>
 <td>Optional</td>
 </tr>
@@ -13974,6 +13974,18 @@
 </table>
 </div>
 </details>
+<div class="admonition warning">
+<p class="admonition-title">Samples without target organism reads</p>
+<p>If no reads align to the reference genome, the workflow will complete successfully on Terra, but skip primer trimming, Freyja, gene coverage, Qualimap, and the Freyja long-format output. <code>bwa_warning</code> (Illumina) or <code>minimap2_warning</code> (ONT) reads "ERROR: no reads mapped to the provided reference sequence", and the Freyja output columns are empty. These samples cannot be run on <strong>Freyja_Plot_PHB</strong> or <strong>Freyja_Dashboard_PHB</strong> because these downstream workflows require a <code>freyja_demixed</code> file for every sample.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Samples without alignments after primer trimming</p>
+<p>If reads align but no alignments remain after primer trimming (only when a <code>primer_bed</code> is provided), the workflow will complete successfully on Terra, but skip Freyja, gene coverage, Qualimap, and the Freyja long-format output. <code>primer_trim_warning</code> reads "ERROR: no alignments remain following trimming", and the Freyja output columns are empty. These samples also cannot be run on <strong>Freyja_Plot_PHB</strong> or <strong>Freyja_Dashboard_PHB</strong>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Samples without variant calls</p>
+<p>If reads align but Freyja calls no variants against the reference genome (for example, when every aligned read matches the reference), the workflow will complete successfully on Terra, but skip Freyja demixing, bootstrapping, and the Freyja long-format output. <code>freyja_warning</code> reads "WARNING: no variants called against the provided reference sequence; demix will not run", and the coverage, lineage, abundance, and <code>freyja_demixed</code> columns are empty. These samples also cannot be run on <strong>Freyja_Plot_PHB</strong> or <strong>Freyja_Dashboard_PHB</strong>.</p>
+</div>
 <h4 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h4>
 <p>The main output file used in subsequent Freyja workflows is found under the <code>freyja_demixed</code> column. This TSV file takes on the following format:</p>
 <table>
@@ -14066,6 +14078,11 @@
 <td>Version of BWA software used</td>
 </tr>
 <tr>
+<td>bwa_warning</td>
+<td>String</td>
+<td>Populated with an error if no reads aligned to the reference genome with BWA; when populated, primer trimming, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
+</tr>
+<tr>
 <td>est_percent_gene_coverage_tsv</td>
 <td>File</td>
 <td>Percent coverage for each gene in the organism being analyzed (depending on the organism input)</td>
@@ -14262,7 +14279,7 @@
 </tr>
 <tr>
 <td>freyja_coverage</td>
-<td>Float</td>
+<td>String</td>
 <td>Coverage identified by Freyja and parsed from freyja_demixed file</td>
 </tr>
 <tr>
@@ -14334,6 +14351,11 @@
 <td>freyja_version</td>
 <td>String</td>
 <td>version of Freyja used</td>
+</tr>
+<tr>
+<td>freyja_warning</td>
+<td>String</td>
+<td>Populated with a warning if Freyja called no variants against the reference genome; when populated, Freyja demixing, bootstrapping, and Freyja long-format are skipped and freyja_coverage is not reported</td>
 </tr>
 <tr>
 <td>gene_coverage_depth_by_gene</td>
@@ -14409,6 +14431,11 @@
 <td>minimap2_version</td>
 <td>String</td>
 <td>The version of minimap2</td>
+</tr>
+<tr>
+<td>minimap2_warning</td>
+<td>String</td>
+<td>Populated with an error if no reads aligned to the reference genome with Minimap2; when populated, primer trimming, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
 </tr>
 <tr>
 <td>nanoplot_html_clean</td>
@@ -14519,6 +14546,11 @@
 <td>primer_bed_name</td>
 <td>String</td>
 <td>Name of the primer bed files used for primer trimming</td>
+</tr>
+<tr>
+<td>primer_trim_warning</td>
+<td>String</td>
+<td>Populated with an error if no alignments remain after iVar primer trimming; when populated, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
 </tr>
 <tr>
 <td>primer_trimmed_read_percent</td>
@@ -14656,6 +14688,11 @@
 <td>Version of BWA software used</td>
 </tr>
 <tr>
+<td>bwa_warning</td>
+<td>String</td>
+<td>Populated with an error if no reads aligned to the reference genome with BWA; when populated, primer trimming, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
+</tr>
+<tr>
 <td>est_percent_gene_coverage_tsv</td>
 <td>File</td>
 <td>Percent coverage for each gene in the organism being analyzed (depending on the organism input)</td>
@@ -14852,7 +14889,7 @@
 </tr>
 <tr>
 <td>freyja_coverage</td>
-<td>Float</td>
+<td>String</td>
 <td>Coverage identified by Freyja and parsed from freyja_demixed file</td>
 </tr>
 <tr>
@@ -14924,6 +14961,11 @@
 <td>freyja_version</td>
 <td>String</td>
 <td>version of Freyja used</td>
+</tr>
+<tr>
+<td>freyja_warning</td>
+<td>String</td>
+<td>Populated with a warning if Freyja called no variants against the reference genome; when populated, Freyja demixing, bootstrapping, and Freyja long-format are skipped and freyja_coverage is not reported</td>
 </tr>
 <tr>
 <td>gene_coverage_depth_by_gene</td>
@@ -14999,6 +15041,11 @@
 <td>minimap2_version</td>
 <td>String</td>
 <td>The version of minimap2</td>
+</tr>
+<tr>
+<td>minimap2_warning</td>
+<td>String</td>
+<td>Populated with an error if no reads aligned to the reference genome with Minimap2; when populated, primer trimming, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
 </tr>
 <tr>
 <td>nanoplot_html_clean</td>
@@ -15109,6 +15156,11 @@
 <td>primer_bed_name</td>
 <td>String</td>
 <td>Name of the primer bed files used for primer trimming</td>
+</tr>
+<tr>
+<td>primer_trim_warning</td>
+<td>String</td>
+<td>Populated with an error if no alignments remain after iVar primer trimming; when populated, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
 </tr>
 <tr>
 <td>primer_trimmed_read_percent</td>
@@ -15246,6 +15298,11 @@
 <td>Version of BWA software used</td>
 </tr>
 <tr>
+<td>bwa_warning</td>
+<td>String</td>
+<td>Populated with an error if no reads aligned to the reference genome with BWA; when populated, primer trimming, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
+</tr>
+<tr>
 <td>est_percent_gene_coverage_tsv</td>
 <td>File</td>
 <td>Percent coverage for each gene in the organism being analyzed (depending on the organism input)</td>
@@ -15442,7 +15499,7 @@
 </tr>
 <tr>
 <td>freyja_coverage</td>
-<td>Float</td>
+<td>String</td>
 <td>Coverage identified by Freyja and parsed from freyja_demixed file</td>
 </tr>
 <tr>
@@ -15514,6 +15571,11 @@
 <td>freyja_version</td>
 <td>String</td>
 <td>version of Freyja used</td>
+</tr>
+<tr>
+<td>freyja_warning</td>
+<td>String</td>
+<td>Populated with a warning if Freyja called no variants against the reference genome; when populated, Freyja demixing, bootstrapping, and Freyja long-format are skipped and freyja_coverage is not reported</td>
 </tr>
 <tr>
 <td>gene_coverage_depth_by_gene</td>
@@ -15589,6 +15651,11 @@
 <td>minimap2_version</td>
 <td>String</td>
 <td>The version of minimap2</td>
+</tr>
+<tr>
+<td>minimap2_warning</td>
+<td>String</td>
+<td>Populated with an error if no reads aligned to the reference genome with Minimap2; when populated, primer trimming, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
 </tr>
 <tr>
 <td>nanoplot_html_clean</td>
@@ -15699,6 +15766,11 @@
 <td>primer_bed_name</td>
 <td>String</td>
 <td>Name of the primer bed files used for primer trimming</td>
+</tr>
+<tr>
+<td>primer_trim_warning</td>
+<td>String</td>
+<td>Populated with an error if no alignments remain after iVar primer trimming; when populated, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped</td>
 </tr>
 <tr>
 <td>primer_trimmed_read_percent</td>
