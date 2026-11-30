@@ -41,11 +41,11 @@ Briefly, the configuration file is a YAML file with two primary keys, `sample_qc
 
 Use the following config builder to build your configuration file from scratch, or drag and drop an existing one to make edits.
 
-<!-- The builder is served from LIMSport's own GitHub Pages site, so PHB never copies its code. Keep the version in this URL matching the limsport docker tag in tasks/utilities/data_handling/task_limsport.wdl. `latest` follows the newest LIMSport release; swap to a pinned version (e.g. v0.1.2) once that docs version is deployed.
+<!-- The builder is served from LIMSport's own documentation site. Keep the version in this URL matching the limsport docker tag in tasks/utilities/data_handling/task_limsport.wdl.
 allow="clipboard-write" is required for the builder's "Copy to clipboard" button: browsers block clipboard access from inside an iframe served by another website unless the parent page grants it explicitly. data-sync-theme makes docs/theme/javascripts/iframe-theme.js send the site's light/dark scheme to the builder. -->
 <iframe data-sync-theme src="https://theiagen.github.io/limsport/v1.0.0/config-builder/index.html" title="LIMSport Config Builder" width="100%" height="900" style="border: 1px solid var(--md-default-fg-color--lightest); border-radius: 4px;" allow="clipboard-write" loading="lazy"></iframe>
 
-If the builder does not load above, [open it in a new tab](https://theiagen.github.io/limsport/latest/config-builder/index.html){:target="_blank"}.
+If the builder does not load above, [open it in a new tab](https://theiagen.github.io/limsport/v1.0.0/config-builder/index.html){:target="_blank"}.
 
 ### Inputs
 

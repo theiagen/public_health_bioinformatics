@@ -77,7 +77,7 @@ limsport_wf	config	File	The configuration file for LIMSport; can be made at <htt
 limsport_wf	sample_names	Array[String]	The sample names to generate a LIMS report for (and any controls to perform QC with)		Required	LIMSport	general	
 limsport_wf	terra_project_name	String	The name of your Terra project. You can find this information in the URL of the webpage of your Terra dashboard. For example, if your URL contains #workspaces/example/my_workspace/ then your project name is example		Required	LIMSport	general	
 limsport_wf	terra_table_name	String	The name of the Terra table where your samples can be found. Do not include the entity: prefix, the _id suffix, or the _set_id suffix, just the name of the sample-level data table as listed in the sidebar on lefthand side of the Terra Data tab.		Required	LIMSport	general	
-limsport_wf	terra_workspace_name	String	The name of your Terra workspace where your samples can be found. For example, if your URL contains #workspaces/example/my_workspace/ then your project name is my_workspace		Required	LIMSport	general	
+limsport_wf	terra_workspace_name	String	The name of your Terra workspace where your samples can be found. For example, if your URL contains #workspaces/example/my_workspace/ then your workspace name is my_workspace		Required	LIMSport	general	
 lyveset_workflow	dataset_name	String	Free text string used to label output files		Required	Lyve_SET	general	
 lyveset_workflow	read1	Array[File]	FASTQ files containing read1 sequences; we recommend using cleaned reads instead of raw reads		Required	Lyve_SET	general	
 lyveset_workflow	read2	Array[File]	FASTQ files containing read2 sequences; we recommend using cleaned reads instead of raw reads		Required	Lyve_SET	general	
@@ -89,7 +89,7 @@ mercury_prep_n_batch	gcp_bucket_uri	String	Google bucket where your SRA reads wi
 mercury_prep_n_batch	sample_names	Array[String]	The samples you want to submit		Required	Mercury_Prep_N_Batch	general	
 mercury_prep_n_batch	terra_project_name	String	The name of your Terra project. You can find this information in the URL of the webpage of your Terra dashboard. For example, if your URL contains #workspaces/example/my_workspace/ then your project name is example		Required	Mercury_Prep_N_Batch	general	
 mercury_prep_n_batch	terra_table_name	String	The name of the Terra table where your samples can be found. Do not include the entity: prefix, the _id suffix, or the _set_id suffix, just the name of the sample-level data table as listed in the sidebar on lefthand side of the Terra Data tab.		Required	Mercury_Prep_N_Batch	general	
-mercury_prep_n_batch	terra_workspace_name	String	The name of your Terra workspace where your samples can be found. For example, if your URL contains #workspaces/example/my_workspace/ then your project name is my_workspace		Required	Mercury_Prep_N_Batch	general	
+mercury_prep_n_batch	terra_workspace_name	String	The name of your Terra workspace where your samples can be found. For example, if your URL contains #workspaces/example/my_workspace/ then your workspace name is my_workspace		Required	Mercury_Prep_N_Batch	general	
 metabuli_wf	metabuli_db	File			Required	Metabuli	general	
 metabuli_wf	read1	File	FASTQ file containing read1 sequences		Required	Metabuli	general	
 metabuli_wf	samplename	String	The name of the sample being analyzed		Required	Metabuli	general	
