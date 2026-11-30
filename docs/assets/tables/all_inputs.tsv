@@ -73,7 +73,7 @@ ksnp3_workflow	samplename	Array[String]	The names of the samples being analyzed	
 ksnp4_workflow	assembly_fasta	Array[File]	The assembly files for your samples in FASTA format		Required	kSNP4	general	
 ksnp4_workflow	cluster_name	String	Free text string used to label output files		Required	kSNP4	general	
 ksnp4_workflow	samplename	Array[String]	The names of the samples being analyzed		Required	kSNP4	general	
-limsport_wf	config	File	The configuration file for LIMSport; can be made at <https://theiagen.github.io/limsport/latest/config/>		Required	LIMSport	general	
+limsport_wf	config	File	The configuration file for LIMSport; can be made at <https://theiagen.github.io/limsport/v1.0.0/config-builder/index.html>		Required	LIMSport	general	
 limsport_wf	sample_names	Array[String]	The sample names to generate a LIMS report for (and any controls to perform QC with)		Required	LIMSport	general	
 limsport_wf	terra_project_name	String	The name of your Terra project. You can find this information in the URL of the webpage of your Terra dashboard. For example, if your URL contains #workspaces/example/my_workspace/ then your project name is example		Required	LIMSport	general	
 limsport_wf	terra_table_name	String	The name of the Terra table where your samples can be found. Do not include the entity: prefix, the _id suffix, or the _set_id suffix, just the name of the sample-level data table as listed in the sidebar on lefthand side of the Terra Data tab.		Required	LIMSport	general	
