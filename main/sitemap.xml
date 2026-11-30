@@ -139,6 +139,9 @@
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/data_export/concatenate_column_content/</loc>
       </url>
       <url>
+        <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/data_export/limsport/</loc>
+      </url>
+      <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/data_export/transfer_column_content/</loc>
       </url>
       <url>
@@ -221,6 +224,9 @@
       </url>
       <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/standalone/kraken2/</loc>
+      </url>
+      <url>
+        <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/data_export/limsport/</loc>
       </url>
       <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/standalone/metabuli/</loc>
@@ -440,6 +446,9 @@
       </url>
       <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/phylogenetic_construction/ksnp4/</loc>
+      </url>
+      <url>
+        <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/data_export/limsport/</loc>
       </url>
       <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/phylogenetic_construction/lyve_set/</loc>
