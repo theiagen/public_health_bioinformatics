@@ -2,7 +2,7 @@ version 1.0
 
 task vadr {
   meta {
-    description: "Runs NCBI's Viral Annotation DefineR for annotation and QC. See https://github.com/ncbi/vadr/wiki/Coronavirus-annotation"
+    description: "Runs NCBI's Viral Annotation DefineR for annotation and QC. See https://github.com/NLM-DIR/vadr/wiki/Coronavirus-annotation"
   }
   input {
     File genome_fasta
@@ -96,7 +96,7 @@ task vadr {
 
         # rename sequence classification summary file to end in txt
         mv -v "~{out_base}/~{out_base}.vadr.sqc" "~{out_base}/~{out_base}.vadr.sqc.txt"
-        # rename all *.tbl files to end in tsv
+        # rename all *.tbl files to end in txt/tsv
         mv -v "~{out_base}/~{out_base}.vadr.pass.tbl" "~{out_base}/~{out_base}.vadr.pass.tbl.txt"
         mv -v "~{out_base}/~{out_base}.vadr.fail.tbl" "~{out_base}/~{out_base}.vadr.fail.tbl.txt"
         mv -v "~{out_base}/~{out_base}.vadr.alt.list" "~{out_base}/~{out_base}.vadr.alt.list.tsv"
