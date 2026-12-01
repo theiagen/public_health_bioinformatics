@@ -6414,7 +6414,7 @@
 </details>
 <details class="dna">
 <summary><code>min_allele_freq</code>, <code>min_depth</code>, and <code>min_map_quality</code> optional input parameters</summary>
-<p>These parameters have a direct effect on the variants that will ultimately be reported in the consensus assembly. <code>min_allele_freq</code> determines the minimum proportion of an allelic variant to be reported in the consensus assembly. <code>min_depth</code> and <code>min_map_quality</code> affect how "N" is reported in the consensus, i.e. depth below <code>min_depth</code> is reported as "N" and reads with mapping quality below <code>min_map_quality</code> are not included in depth calculations.</p>
+<p>These parameters have a direct effect on the variants that will ultimately be reported in the consensus assembly. <code>min_allele_freq</code> determines the minimum proportion of an allelic variant to be reported in the consensus assembly. <code>min_depth</code> and <code>min_map_quality</code> affect how "N" is reported in the consensus, i.e. depth below <code>min_depth</code> is reported as "N" and reads with mapping quality below <code>min_map_quality</code> are not included in depth calculations. In TheiaViral_ONT, <code>min_depth</code> is also passed to Clair3 as its minimum coverage (<code>--min_coverage</code>), so Clair3 does not call variants at positions with depth below <code>min_depth</code>.</p>
 </details>
 <details class="dna">
 <summary><code>read_extraction_rank</code> optional input parameter</summary>

@@ -6961,6 +6961,14 @@
 </tr>
 <tr>
 <td>clair3_variants_ont</td>
+<td><strong>clair3_min_depth</strong></td>
+<td>Int</td>
+<td>Minimum coverage required to call a variant (Clair3 --min_coverage)</td>
+<td>2</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>clair3_variants_ont</td>
 <td><strong>clair3_model</strong></td>
 <td>String</td>
 <td>Model name for variant calling (see supported models for available options)</td>
@@ -7216,6 +7224,10 @@
 - Single nucleotide variants (SNVs)
 - Small insertions and deletions (indels)
 - Structural variants</p>
+<details class="dna">
+<summary><code>clair3_min_depth</code> input parameter</summary>
+<p>This parameter sets the minimum coverage required for <code>clair3</code> to call a variant (<code>--min_coverage</code>). Positions with coverage below this value are not considered for variant calling. The default value is <code>2</code>, matching the Clair3 default.</p>
+</details>
 <div class="admonition techdetails">
 <p class="admonition-title">Clair3 Technical Details</p>
 <table>
