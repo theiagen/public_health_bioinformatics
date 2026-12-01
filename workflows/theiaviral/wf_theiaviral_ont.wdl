@@ -37,7 +37,7 @@ workflow theiaviral_ont {
     File? reference_fasta
     File? reference_gene_locations_bed # optional, if provided will be used for coverage calculations
     Int? genome_length
-    Int min_depth = 10 # minimum depth for masking low coverage regions
+    Int min_depth = 10 # minimum depth for clair3 variant calling (--min_coverage), consensus variant filtering, and masking low coverage regions
     Float min_allele_freq = 0.6 # minimum allele frequency for consensus calling
     Int min_map_quality = 20 # minimum read mapping quality
     Boolean extract_unclassified = true
@@ -223,7 +223,8 @@ workflow theiaviral_ont {
                     reference_genome_file_index = fasta_utilities.fai,
                     sequencing_platform = "ont",
                     enable_long_indel = true,
-                    samplename = samplename
+                    samplename = samplename,
+                    min_depth = min_depth
                 }
                 # mask low coverage regions with Ns
                 call parse_mapping_task.mask_low_coverage {
