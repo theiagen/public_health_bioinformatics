@@ -8010,7 +8010,7 @@
 <td><strong>vadr_docker_image</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.6.4</td>
+<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.7.2-slim</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -9308,7 +9308,7 @@
 <td><strong>vadr_docker_image</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.6.4</td>
+<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.7.2-slim</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -10726,7 +10726,7 @@
 <td><strong>vadr_docker_image</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.6.4</td>
+<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.7.2-slim</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -12184,7 +12184,7 @@
 <td><strong>vadr_docker_image</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.6.4</td>
+<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.7.2-slim</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -13074,7 +13074,7 @@
 <td><strong>vadr_docker_image</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.6.4</td>
+<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.7.2-slim</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -13860,7 +13860,7 @@
 <td><strong>vadr_docker_image</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.6.4</td>
+<td>us-docker.pkg.dev/general-theiagen/staphb/vadr:1.7.2-slim</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -14273,7 +14273,7 @@
 <tr>
 <td>vadr_model_file</td>
 <td>MPXV</td>
-<td><code>"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-mpxv-1.4.2-1.tar.gz"</code></td>
+<td><code>"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-mpxv-1.7-2.tar.gz"</code></td>
 </tr>
 </tbody>
 </table>
@@ -14448,7 +14448,7 @@
 <td>flu</td>
 <td>all</td>
 <td>all</td>
-<td><code>"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-flu-1.6.3-2.tar.gz"</code></td>
+<td><code>"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-flu-1.7-2.tar.gz"</code></td>
 <td></td>
 </tr>
 <tr>
@@ -14759,7 +14759,7 @@
 <tr>
 <td>vadr_model_file</td>
 <td>rsv_a</td>
-<td><code>"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-rsv-1.5-2.tar.gz"</code></td>
+<td><code>"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-rsv-1.7-1.tar.gz"</code></td>
 </tr>
 </tbody>
 </table>
@@ -14824,7 +14824,7 @@
 <tr>
 <td>vadr_model_file</td>
 <td>rsv_b</td>
-<td><code>"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-rsv-1.5-2.tar.gz"</code></td>
+<td><code>"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-rsv-1.7-1.tar.gz"</code></td>
 </tr>
 </tbody>
 </table>
@@ -17790,7 +17790,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -17807,11 +17807,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -17920,7 +17920,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -17937,11 +17937,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -18016,7 +18016,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -18033,11 +18033,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -18146,7 +18146,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -18163,11 +18163,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -18474,7 +18474,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -18491,11 +18491,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -18604,7 +18604,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -18621,11 +18621,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -18830,7 +18830,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -18847,11 +18847,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -18926,7 +18926,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -18943,11 +18943,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -19022,7 +19022,7 @@
 <details class="task">
 <summary><code>VADR</code>: Assembly Validation and Annotation</summary>
 <p>VADR (Viral Annotation DefineR) annotates and validates completed assembly files. For details on VADR default models/parameters, see the <a href="../theiacov/#org-specific"><em>organism-specific parameters and logic</em> section</a>. It was primarily developed to test viral sequences to confirm they would be accepted to NCBI's GenBank data repository, but has found wide usage in general sequence validation and annotation.</p>
-<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified alerts can be found in the <code>vadr_alerts_list</code> output. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/ncbi/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
+<p>As part of the analysis of the assemblies, more than 70 types of unexpected characteristics, also known as <em>alerts</em>, can be reported. Any identified fatal alerts can be found in the <code>vadr_alerts_list</code> output. The <code>vadr_frameshift_stop_codon_num_alerts</code> includes the count of fatal alerts that are classified as either frameshifts or stop codons. Fatal alerts indicate that the sample is unlikely to be accepted to GenBank; non-fatal alerts are designated as passing sequences, but may still require further investigation. A full description of the potential alerts can be found on the <a href="https://github.com/NLM-DIR/vadr/blob/master/documentation/alerts.md">VADR alerts documentation</a>, including details on how to allow sequences to pass despite having fatal alerts.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">VADR Technical Details</p>
 <table>
@@ -19039,11 +19039,11 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/ncbi/vadr">https://github.com/ncbi/vadr</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr">https://github.com/NLM-DIR/vadr</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
-<td><a href="https://github.com/ncbi/vadr/wiki">https://github.com/ncbi/vadr/wiki</a></td>
+<td><a href="https://github.com/NLM-DIR/vadr/wiki">https://github.com/NLM-DIR/vadr/wiki</a></td>
 </tr>
 <tr>
 <td>Original Publication(s)</td>
@@ -20231,6 +20231,11 @@
 <td>5 column feature table output for passing sequences. See <a href="https://github.com/ncbi/vadr/blob/master/documentation/formats.md#format-of-v-annotatepl-output-files">https://github.com/ncbi/vadr/blob/master/documentation/formats.md#format-of-v-annotatepl-output-files</a> for more complete description.</td>
 </tr>
 <tr>
+<td>vadr_frameshift_stop_codon_num_alerts</td>
+<td>String</td>
+<td>Number of fatal alerts that are frameshifts or stop codons as determined by VADR</td>
+</tr>
+<tr>
 <td>vadr_num_alerts</td>
 <td>String</td>
 <td>Number of fatal alerts as determined by VADR</td>
@@ -20824,6 +20829,11 @@
 <td>vadr_feature_tbl_pass</td>
 <td>File</td>
 <td>5 column feature table output for passing sequences. See <a href="https://github.com/ncbi/vadr/blob/master/documentation/formats.md#format-of-v-annotatepl-output-files">https://github.com/ncbi/vadr/blob/master/documentation/formats.md#format-of-v-annotatepl-output-files</a> for more complete description.</td>
+</tr>
+<tr>
+<td>vadr_frameshift_stop_codon_num_alerts</td>
+<td>String</td>
+<td>Number of fatal alerts that are frameshifts or stop codons as determined by VADR</td>
 </tr>
 <tr>
 <td>vadr_num_alerts</td>
@@ -21696,6 +21706,11 @@
 <td>5 column feature table output for passing sequences. See <a href="https://github.com/ncbi/vadr/blob/master/documentation/formats.md#format-of-v-annotatepl-output-files">https://github.com/ncbi/vadr/blob/master/documentation/formats.md#format-of-v-annotatepl-output-files</a> for more complete description.</td>
 </tr>
 <tr>
+<td>vadr_frameshift_stop_codon_num_alerts</td>
+<td>String</td>
+<td>Number of fatal alerts that are frameshifts or stop codons as determined by VADR</td>
+</tr>
+<tr>
 <td>vadr_num_alerts</td>
 <td>String</td>
 <td>Number of fatal alerts as determined by VADR</td>
@@ -22171,6 +22186,11 @@
 <td>Assembly FASTA file of all Influenza genome segments concatenated into one sequence/FASTA entry</td>
 </tr>
 <tr>
+<td>vadr_frameshift_stop_codon_num_alerts</td>
+<td>String</td>
+<td>Number of fatal alerts that are frameshifts or stop codons as determined by VADR</td>
+</tr>
+<tr>
 <td>vadr_num_alerts</td>
 <td>String</td>
 <td>Number of fatal alerts as determined by VADR</td>
@@ -22569,6 +22589,11 @@
 <td>vadr_feature_tbl_pass</td>
 <td>File</td>
 <td>5 column feature table output for passing sequences. See <a href="https://github.com/ncbi/vadr/blob/master/documentation/formats.md#format-of-v-annotatepl-output-files">https://github.com/ncbi/vadr/blob/master/documentation/formats.md#format-of-v-annotatepl-output-files</a> for more complete description.</td>
+</tr>
+<tr>
+<td>vadr_frameshift_stop_codon_num_alerts</td>
+<td>String</td>
+<td>Number of fatal alerts that are frameshifts or stop codons as determined by VADR</td>
 </tr>
 <tr>
 <td>vadr_num_alerts</td>
