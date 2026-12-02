@@ -95,7 +95,7 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
 
         <h2>Preparing for Submission</h2>
 
-        The best way to prepare your Terra table for submission is to run the SeqSender workflow in `validation_only` mode. This generates a `validation_metadata_template` output containing all required, database-specific columns for your submission. You can download this template, populate it with the necessary metadata, and re-upload it to your original Terra table to update the submission information.
+        The best way to prepare your Terra table for submission is to run the SeqSender workflow in `validation_only` mode. This generates a `validation_metadata_template` output containing all required, database-specific columns for your submission. The template's columns are determined by the selected databases, BioSample package in the config, and the organism, so it can be reused for future submissions with the same settings.
 
         1. Open the SeqSender workflow in your Terra workspace and select the **SET** table containing the samples you plan to submit.
         2. Set the `validation_only` parameter to `true`.
@@ -110,14 +110,26 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
         ///
 
         <h2>What happens?</h2>
-        See the [`Validation`workflow diagram](#validation) above. The workflow retrieves the selected rows from your Terra table, generates the submission files for each sample, and runs each sample through SeqSender for validation. Nothing gets submitted to NCBI.
+        See the [`Validation`workflow diagram](#validation) above. The workflow retrieves the selected rows from your Terra table, generates the submission files for each sample, and validates each sample's metadata and files against NCBI's requirements for the selected databases. Nothing gets submitted to NCBI.
+
+        ??? info "Validation checks"
+            **Workflow checks**
+
+            - No `<...>` placeholder text remains in any metadata column.
+            - No accession already exists for a selected database (`biosample_accession`, `sra_accession`, `genbank_accession`).
+            - GenBank: `assembly_fasta` is readable and contains no empty sequences.
+            - GenBank + Flu: `organism` is `Influenza A virus`, `Influenza B virus` or `Influenza C virus`; `src-Isolation-source` is filled in, and `src-Serotype` is filled in for Influenza A.
+
+            **SeqSender checks**
+
+            - The config file is valid.
+            - All required columns for the selected databases are present. However, most columns are not checked for valid or populated values, even though NCBI may require them during submission.
 
         <h2>Next Steps</h2>
 
-        1. After the run is completed, download the `validation_metadata_template` output file and fill in the required metadata columns using the bracketed descriptions as guidance. Then re-upload the completed file to your Terra table (Import Data -> Upload TSV).
-        2. Re-run the SeqSender workflow in `validation_only` mode to check if all samples now pass validation.
-        3. Once completed, review the `validation_samples_passed`, `validation_samples_failed`, and `validation_summary` workflow outputs to understand the status of each sample and what additional metadata is required for submission. These outputs can be found in your **SET** table.
-        4. Repeat the process of downloading, populating, and re-uploading the `validation_metadata_template` until all samples pass validation.
+        1. After the run is completed, review the `validation_samples_passed`, `validation_samples_failed`, and `validation_summary` outputs in your **SET** table. Each failing sample's `reason` says what to fix.
+        2. Download the `validation_metadata_template` output file and fill in the required metadata columns using the bracketed descriptions as guidance. Then re-upload the completed file to your Terra table (Import Data -> Upload TSV).
+        3. Re-run the SeqSender workflow in `validation_only` mode, and repeat until all samples pass validation.
 
         !!! tip "Submitting influenza to GenBank?"
             NCBI runs extra checks on GenBank submissions after they're sent, which validation can't catch. Check your metadata against [Avoiding GenBank Discrepancies](#avoiding-genbank-discrepancies) before you submit.
@@ -161,11 +173,9 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
             - **Several shorter runs**: keep `max_wait_hours` low, and resume with the newest `checkpoint_tarball` until `seqsender_final_status` is `COMPLETE`. Each run costs less, but you relaunch it yourself each time.
 
         <h2>What happens?</h2>
-        See the [`Submission`workflow diagram](#submission) above. Only samples that pass SeqSender's validation checks will proceed to submission. Once submitted to NCBI's `Test` or `Production` database, the workflow will poll NCBI every `poll_interval_minutes`, for up to `max_wait_hours`.
+        See the [`Submission`workflow diagram](#submission) above. Only samples that pass validation checks will proceed to submission. Once submitted to NCBI's `Test` or `Production` database, the workflow checks for NCBI's submission reports every `poll_interval_minutes`, for up to `max_wait_hours`, or until all submissions are processed or an error occurs. Once processing is complete, the workflow will update the final submission statuses and, for `Production` submissions, write the generated accessions back to your Terra data table.
 
         If GenBank linking is enabled (set in the config file) and you submit to `GenBank` together with `BioSample` and/or `SRA`, the workflow will wait for those submissions to finish processing before submitting to `GenBank`.
-
-        Once processing is complete, the workflow will update the final submission statuses and, for `Production` submissions, write the generated accessions back to your Terra data table.
 
         <h2>Next Steps</h2>
 
@@ -177,6 +187,24 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
             Test submissions (`submit_to_production` = `false`) don't write accessions to your Terra table, so you can submit the same samples to production without changing it. Check `seqsender_submission_type` to see which kind of submission a run made.
 
         <h2>Final Status</h2>
+
+        !!! info "**Status Descriptions**"
+            Each database submission lists its latest status in `seqsender_database_statuses`, and together they set the `seqsender_final_status`.
+
+            | `seqsender_final_status` | `seqsender_database_statuses` | Meaning |
+            | :--- | :--- | :--- |
+            | `PENDING` | `SUBMITTED` | Submission has been uploaded to NCBI database. |
+            | | `CREATED` | NCBI is currently loading the submission files. |
+            | | `QUEUED` | NCBI has queued your submission for processing. |
+            | | `PROCESSING` | Submission is currently processing for NCBI database. |
+            | | `RETRIED` | NCBI has attempted retrying processing of your submission. |
+            | | `WAITING` | Submission is waiting on other submissions to complete processing, to correctly link information (GenBank only). |
+            | `COMPLETE` | `PROCESSED` | NCBI processed the submission successfully. |
+            | `ERROR` | `ERROR` | NCBI processed the submission and found errors. |
+            | | `FAILED` | Submission failed processing for NCBI database. |
+            | | `DELETED` | NCBI has deleted your submission. This could be because your submission remained errored for too long without resolution or you requested to have the submission removed. |
+
+            **Note:** SRA never moves past `PROCESSING` in test mode (`submit_to_production` = `false`), so test runs that include SRA end as `PENDING`, and a GenBank submission linked to SRA is never sent.
 
         ??? info "**If the Terra run failed**"
             Open the failed task in the Job Manager. The `ERROR:` message is at the end of its **stderr**. For the `submission` task, SeqSender's own messages are in its **stdout**. Look it up in [Troubleshooting](#troubleshooting) by searching the task's name or a few words from the error message.
@@ -211,7 +239,7 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
         Resume a submission when `seqsender_final_status` is `PENDING`, when it's `ERROR` because polling stopped after 3 failed checks, or if the `seqsender_upload_accessions` task failed. Resuming picks up from the earlier run's checkpoint, so samples that were already submitted aren't sent to NCBI again.
 
         1. Open the SeqSender workflow in your Terra workspace and select the same **SET** as the earlier run, keeping the same required inputs.
-        2. Set `resume_checkpoint_tarball` to the earlier run's `checkpoint_tarball` output. If that run failed and has no `checkpoint_tarball`, use the newest checkpoint from its execution directory.
+        2. Set `resume_checkpoint_tarball` to the earlier run's `checkpoint_tarball` output.
         3. Enter any other SeqSender workflow inputs as needed. See table below for key input parameters specific to this step in the workflow.
         4. Launch the SeqSender workflow.
 
