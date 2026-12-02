@@ -97,6 +97,8 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
 
         The best way to prepare your Terra table for submission is to run the SeqSender workflow in `validation_only` mode. This generates a `validation_metadata_template` output containing all required, database-specific columns for your submission. The template's columns are determined by the selected databases, BioSample package in the config, and the organism, so it can be reused for future submissions with the same settings.
 
+        **NOTE:** If your table doesn't already include SeqSender/NCBI's required metadata columns, expect to run the workflow at least twice. The first run will likely fail all samples but will generate the `validation_metadata_template`. After you fill in the required metadata, the second run validates your entries.
+
         1. Open the SeqSender workflow in your Terra workspace and select the **SET** table containing the samples you plan to submit.
         2. Set the `validation_only` parameter to `true`.
         3. Launch the SeqSender workflow.
