@@ -84,6 +84,13 @@ def create_config(event):
     document.getElementById("cb-error").hidden = True
     document.getElementById("cb-result").hidden = True
 
+    # free the previous config file (and the encrypted password in it) from the browser's memory;
+    # a Blob URL ("blob:...") keeps its file alive until revoked or the tab closes
+    download = document.getElementById("cb-download")
+    if download.href.startswith("blob:"):
+        URL.revokeObjectURL(download.href)
+        download.removeAttribute("href")
+
     # passwords aren't trimmed; spaces can be part of them
     password = document.getElementById("cb-password").value
 
