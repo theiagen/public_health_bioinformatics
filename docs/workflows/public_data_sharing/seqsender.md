@@ -179,7 +179,7 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
         <h2>Final Status</h2>
 
         ??? info "**If the Terra run failed**"
-            Open the failed task in the Job Manager. The `ERROR:` message is at the end of its **stderr**, and SeqSender's own messages are in its **stdout**. Look it up in [Troubleshooting](#troubleshooting) by searching the task's name or a few words from the error message.
+            Open the failed task in the Job Manager. The `ERROR:` message is at the end of its **stderr**. For the `submission` task, SeqSender's own messages are in its **stdout**. Look it up in [Troubleshooting](#troubleshooting) by searching the task's name or a few words from the error message.
 
         ??? info "**If `validation_samples_passed` is 0**"
             Nothing was submitted. Each sample's `reason` in the `validation_summary` output says what to fix. See [Step 2](#step-2-validate-metadata) and [Troubleshooting](#troubleshooting).
@@ -188,7 +188,11 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
             NCBI didn't finish within `max_wait_hours`. [Resume the submission](#step-4-resume-submissions) instead of relaunching.
 
         ??? info "**If `seqsender_final_status` is `ERROR`**"
-            NCBI rejected at least one database or sample. Next steps include:
+            NCBI rejected at least one database or sample, or the workflow stopped checking NCBI after 3 failed checks in a row.
+
+            If `log_polling` shows `seqsender submission_status failed (3/3 checks in a row)`, NCBI couldn't be checked. Look up the `seqsender:` error lines above it in [Troubleshooting](#troubleshooting), then [resume the submission](#step-4-resume-submissions) with this run's `checkpoint_tarball` instead of resubmitting.
+
+            If NCBI rejected a database or sample, next steps include:
 
             1. Review what NCBI rejected in the `seqsender_database_statuses`, `seqsender_submission_status_report` and `seqsender_report_xml_*` outputs. For GenBank submissions, see [Avoiding GenBank Discrepancies](#avoiding-genbank-discrepancies).
             2. Fix those samples' metadata or files in your Terra data table.
@@ -204,7 +208,7 @@ The SeqSender workflow uses the CDC's [SeqSender](https://github.com/CDCgov/seqs
 
         <h2>Resuming Submissions</h2>
 
-        Resume a submission when `seqsender_final_status` is `PENDING`, or if the run stopped while checking NCBI (a failed `polling` or `seqsender_upload_accessions` task). Resuming picks up from the earlier run's checkpoint, so samples that were already submitted aren't sent to NCBI again.
+        Resume a submission when `seqsender_final_status` is `PENDING`, when it's `ERROR` because polling stopped after 3 failed checks, or if the `seqsender_upload_accessions` task failed. Resuming picks up from the earlier run's checkpoint, so samples that were already submitted aren't sent to NCBI again.
 
         1. Open the SeqSender workflow in your Terra workspace and select the same **SET** as the earlier run, keeping the same required inputs.
         2. Set `resume_checkpoint_tarball` to the earlier run's `checkpoint_tarball` output. If that run failed and has no `checkpoint_tarball`, use the newest checkpoint from its execution directory.
@@ -280,9 +284,10 @@ Paste part or all of an error message in the search box below to find its recomm
 | `validation` | `--sra_transfer_bucket must be a gs:// bucket, not <bucket>` | Give `sra_transfer_gcp_bucket` as a full `gs://` path, e.g. `gs://<bucket>/<folder>`. |
 | `validation` | `<n> <files> given for <n> sample_ids; they must be the same length and order` | Make sure `assembly_fastas`, `read1_fastqs` and `read2_fastqs` each have one file per sample. Run single-end and paired-end samples in separate sets. |
 | `validation` | `read files must have unique names; repeated: <names>` | Rename the listed read files so every file name in the **SET** is unique. |
+| `validation` | `each sample needs its own assembly FASTA; these sample_ids share one: <sample_ids>` | The listed samples point to the same `assembly_fasta` file. Give each sample its own FASTA in your Terra table. |
 | `validation` | `seqsender has no metadata template <file>; check BioSample_Package in the config file` | Rebuild the config file with a BioSample package SeqSender supports, e.g. `Pathogen.cl.1.0`. |
 | `validation` | `Config file is not properly setup` | The config file's password isn't encrypted, or a field is missing or invalid. Rebuild it with the [config builder](#create-your-config-file). |
-| `validation` | `the samples that passed on their own fail seqsender prep together: <errors>` | The samples pass one at a time but conflict as a **SET**, usually because two share a `bs-sample_name`, `sra-sample_name`, or FASTA header (which becomes the `gb-sample_name`). Each must be unique across the **SET**. |
+| `validation` | `the passing samples fail seqsender prep together: <errors>` | Shown as each passing sample's `reason` in `validation_summary`, and nothing is submitted. The samples pass one at a time but conflict as a **SET**, usually because two share a `bs-sample_name`, `sra-sample_name`, or FASTA header (which becomes the `gb-sample_name`). Each must be unique across the **SET**. |
 | `validation` | `fill in or clear the metadata template's '<description>' text in: <columns>` | Replace the `<...>` text in the listed columns with the sample's values, then upload the updated table to Terra. |
 | `validation` | `already has <accession columns>; turn off <submit_to_* inputs>` | Set the listed `submit_to_*` inputs to `false` to submit the sample to the other databases only. If the accession is wrong, clear it in your Terra table first. |
 | `validation` | `Organism '<organism>' isn't accepted for GenBank flu submissions` | Set the sample's `organism` column to `Influenza A virus`, `Influenza B virus` or `Influenza C virus`. |
@@ -299,7 +304,7 @@ Paste part or all of an error message in the search box below to find its recomm
 | `submission` | `Error unable to connect to FTP site` | NCBI's FTP server couldn't be reached. Try again later. |
 | `submission` | `No space left on device` | Raise `disk_size` for this task (100 GB by default). |
 | `polling` | `submission_log.csv not found; this state hasn't been submitted` | Set `resume_checkpoint_tarball` to the `checkpoint_tarball` output of a run that submitted samples. |
-| `polling` | `seqsender submission_status failed; see the seqsender output in the log` | Read the lines starting with `seqsender:` in this task's **stdout**, fix the cause, then resume with the newest checkpoint (see Step 4). |
+| `polling` | `seqsender submission_status failed 3 checks in a row` | Read the `seqsender:` lines above it in this task's **stderr** or in `log_polling`, and search for them here. Fix the cause (if NCBI couldn't be reached, wait), then resume with this run's `checkpoint_tarball` (see Step 4). |
 | `polling` | `<path> from submission_log.csv doesn't exist` | Use the original `checkpoint_tarball` output; this one is incomplete or was changed. |
 | `seqsender_upload_accessions` | Any error | Check that `terra_project_name` and `terra_workspace_name` are correct, then resume the submission (see Step 4). The workflow checks NCBI again and uploads the accessions. |
 
