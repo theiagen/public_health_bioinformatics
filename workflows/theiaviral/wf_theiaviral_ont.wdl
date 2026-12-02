@@ -37,7 +37,7 @@ workflow theiaviral_ont {
     File? reference_fasta
     File? reference_gene_locations_bed # optional, if provided will be used for coverage calculations
     Int? genome_length
-    Int min_depth = 10 # minimum depth for masking low coverage regions
+    Int min_depth = 10 # minimum depth for clair3 variant calling (--min_coverage), consensus variant filtering, and masking low coverage regions
     Float min_allele_freq = 0.6 # minimum allele frequency for consensus calling
     Int min_map_quality = 20 # minimum read mapping quality
     Boolean extract_unclassified = true
@@ -223,7 +223,8 @@ workflow theiaviral_ont {
                     reference_genome_file_index = fasta_utilities.fai,
                     sequencing_platform = "ont",
                     enable_long_indel = true,
-                    samplename = samplename
+                    samplename = samplename,
+                    min_depth = min_depth
                 }
                 # mask low coverage regions with Ns
                 call parse_mapping_task.mask_low_coverage {
@@ -456,6 +457,7 @@ workflow theiaviral_ont {
     # VADR outputs
     File? vadr_alerts_list = morgana_magic.vadr_alerts_list
     String? vadr_num_alerts = morgana_magic.vadr_num_alerts
+    String? vadr_frameshift_stop_codon_num_alerts = morgana_magic.vadr_frameshift_stop_codon_num_alerts
     File? vadr_feature_tbl_pass = morgana_magic.vadr_feature_tbl_pass
     File? vadr_feature_tbl_fail = morgana_magic.vadr_feature_tbl_fail
     File? vadr_classification_summary_file = morgana_magic.vadr_classification_summary_file
