@@ -21,7 +21,7 @@ task seqsender_build_and_prep {
 
     Boolean validation_only
 
-    File? input_table # for command line testing only; used instead of downloading the Terra table
+    File? dev_input_table # for command line testing only; used instead of downloading the Terra table
 
     String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev"
     Int cpu = 2
@@ -44,8 +44,8 @@ task seqsender_build_and_prep {
     READ2_FASTQS=(~{sep=' ' read2_fastqs})
 
     # download the Terra {terra_table_name}.tsv and reduce it to only the selected samples
-    if [ -n "~{input_table}" ]; then
-      cp "~{input_table}" "~{terra_table_name}.tsv"
+    if [ -n "~{dev_input_table}" ]; then
+      cp "~{dev_input_table}" "~{terra_table_name}.tsv"
     else
       bioforklift download "~{terra_table_name}" \
         --project "~{terra_project_name}" \

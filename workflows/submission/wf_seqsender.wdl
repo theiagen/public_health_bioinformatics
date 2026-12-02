@@ -28,7 +28,7 @@ workflow seqsender {
     Float max_wait_hours = 4
     Float poll_interval_minutes = 15
 
-    File? input_table # for command line testing only; skips the Terra download
+    File? dev_input_table # for command line testing only; skips the Terra download
   }
   # currently only validated for influenza submissions
   String seqsender_organism_tag = "FLU" # options: "FLU", "COV", "OTHER"
@@ -54,7 +54,7 @@ workflow seqsender {
         submit_to_sra = submit_to_sra,
         submit_to_genbank = submit_to_genbank,
         validation_only = validation_only,
-        input_table = input_table
+        dev_input_table = dev_input_table
     }
     # the tarball is only written if at least one sample passed prep
     if (!validation_only && defined(validation.tarball)) {
@@ -81,9 +81,9 @@ workflow seqsender {
         poll_interval_minutes = poll_interval_minutes
     }
   }
-  # skipped when testing with input_table, since the samples aren't in a Terra table
+  # skipped when testing with dev_input_table, since the samples aren't in a Terra table
   # skipped for TEST submissions, placeholder accessions can be found in the status report, but not the Terra table
-  if (!defined(input_table) && defined(polling.submission_status_report) && select_first([polling.submission_type, ""]) == "PRODUCTION") {
+  if (!defined(dev_input_table) && defined(polling.submission_status_report) && select_first([polling.submission_type, ""]) == "PRODUCTION") {
     call seqsender_tasks.seqsender_upload_accessions {
       input:
         terra_project_name = terra_project_name,
