@@ -23,7 +23,7 @@ task seqsender_build_and_prep {
 
     File? dev_input_table # for command line testing only; used instead of downloading the Terra table
 
-    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2"
     Int cpu = 2
     Int memory = 8
     Int disk_size = 25
@@ -104,7 +104,7 @@ task seqsender_submit {
     Boolean submit_to_sra
     Boolean submit_to_genbank
 
-    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2"
     Int cpu = 2
     Int memory = 4
     Int disk_size = 100
@@ -175,7 +175,7 @@ task seqsender_poll_and_wait {
     Float max_wait_hours
     Float poll_interval_minutes
 
-    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2"
     Int cpu = 1
     Int memory = 2
     Int disk_size = 10
@@ -249,7 +249,7 @@ task seqsender_upload_accessions {
     File submission_status_report # `submission_status_report` from seqsender_poll_and_wait
     File submission_metadata # `submission_metadata` from seqsender_poll_and_wait; links each sample name to its Terra row
 
-    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2"
     Int cpu = 1
     Int memory = 2
     Int disk_size = 10

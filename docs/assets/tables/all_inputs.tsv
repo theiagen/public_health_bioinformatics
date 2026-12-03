@@ -1763,7 +1763,7 @@ plasmidfinder	min_percent_coverage	Float	Threshold for minimum coverage, default
 plasmidfinder	min_percent_identity	Float	Threshold for mininum blast identity, default threshold from PlasmidFinder CLI tool is used (0.90). This default differs from the default of the PlasmidFinder webtool (0.95)	0.9	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	general	
 polling	cpu	Int	Number of CPUs to allocate to the task	1	Optional	SeqSender	runtime	
 polling	disk_size	Int	Amount of storage (in GB) to allocate to the task	10	Optional	SeqSender	runtime	
-polling	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev	Optional	SeqSender	docker	
+polling	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2	Optional	SeqSender	docker	
 polling	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	2	Optional	SeqSender	runtime	
 porechop	cpu	Int	Number of CPUs to allocate to the task	4	Optional	TheiaViral_ONT	runtime	
 porechop	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	TheiaViral_ONT	runtime	
@@ -2128,7 +2128,7 @@ seqsender	submit_to_production	Boolean	Set to true to submit to NCBI's productio
 seqsender	validation_only	Boolean	Set to true to only validate each sample and write the `validation_metadata_template`, without submitting anything to NCBI	False	Optional	SeqSender	general	
 seqsender_upload_accessions	cpu	Int	Number of CPUs to allocate to the task	1	Optional	SeqSender	runtime	
 seqsender_upload_accessions	disk_size	Int	Amount of storage (in GB) to allocate to the task	10	Optional	SeqSender	runtime	
-seqsender_upload_accessions	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev	Optional	SeqSender	docker	
+seqsender_upload_accessions	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2	Optional	SeqSender	docker	
 seqsender_upload_accessions	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	2	Optional	SeqSender	runtime	
 shared_variants	cpu	Int	Number of CPUs to allocate to the task	1	Optional	Find_Shared_Variants, Snippy_Tree	runtime	
 shared_variants	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	Find_Shared_Variants, Snippy_Tree	runtime	
@@ -2237,7 +2237,7 @@ stats_n_coverage_primtrim	memory	Int	Amount of memory/RAM (in GB) to allocate to
 stats_n_coverage_primtrim	read2	File	Internal component, do not modify		Optional	TheiaCoV_ClearLabs, TheiaCoV_ONT	general	
 submission	cpu	Int	Number of CPUs to allocate to the task	2	Optional	SeqSender	runtime	
 submission	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	SeqSender	runtime	
-submission	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev	Optional	SeqSender	docker	
+submission	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2	Optional	SeqSender	docker	
 submission	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	4	Optional	SeqSender	runtime	
 submit_ena_data	bam_column	String	Column name containing BAM file paths	bam_file	Optional	Terra_2_ENA	general	
 submit_ena_data	cpu	Int	Number of CPUs to allocate to the task	1	Optional	Terra_2_ENA	runtime	
@@ -2720,7 +2720,7 @@ vadr_update	vadr_opts	String	Options for the v-annotate.pl VADR script	--noseqna
 vadr_update	vadr_skip_length	Int	Minimum assembly length (unambiguous) to run VADR	10000	Optional	VADR_Update	general	True
 validation	cpu	Int	Number of CPUs to allocate to the task	2	Optional	SeqSender	runtime	
 validation	disk_size	Int	Amount of storage (in GB) to allocate to the task	25	Optional	SeqSender	runtime	
-validation	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2-dev	Optional	SeqSender	docker	
+validation	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/seqsender:1.5.2	Optional	SeqSender	docker	
 validation	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	SeqSender	runtime	
 version_capture	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/alpine-plus-bash:3.20.0	Optional	AMRFinderPlus, AMR_Search, Allele_Clustering, Assembly_Fetch, Augur, Augur_Prep, BaseSpace_Fetch, Cauris_CladeTyper, Clair3_Variants_ONT, Concatenate_Column_Content, Concatenate_Illumina_Lanes, Core_Gene_SNP, Dorado_Basecalling, Fetch_SRR_Accession, Find_Shared_Variants, Freyja_Dashboard, Freyja_FASTQ, Freyja_Plot, Gambit_Query, Kraken_PE, Kraken_SE, LIMSport, Lyve_SET, MashTree_FASTA, Mercury_Prep_N_Batch, Metabuli, NCBI_Scrub_PE, NCBI_Scrub_SE, Nextclade_Batch, Pangolin_Update, PhyloCompare, RASUSA, Rename_FASTQ, SRA_Fetch, SeqSender, Snippy_Streamline, Snippy_Streamline_FASTA, Snippy_Tree, Snippy_Variants, TBProfiler_tNGS, Terra_2_ENA, Terra_2_NCBI, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaMeta_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT, TheiaValidate, TheiaViral_Illumina_PE, TheiaViral_ONT, TheiaViral_Panel, Transfer_Column_Content, Usher, VADR_Update, Zip_Column_Content, kSNP3, kSNP4	docker	
 version_capture	timezone	String	Set the time zone to get an accurate date of analysis (uses UTC by default)		Optional	AMRFinderPlus, AMR_Search, Allele_Clustering, Assembly_Fetch, Augur, Augur_Prep, BaseSpace_Fetch, Cauris_CladeTyper, Clair3_Variants_ONT, Concatenate_Column_Content, Concatenate_Illumina_Lanes, Core_Gene_SNP, Dorado_Basecalling, Fetch_SRR_Accession, Find_Shared_Variants, Freyja_Dashboard, Freyja_FASTQ, Freyja_Plot, Gambit_Query, Kraken_PE, Kraken_SE, LIMSport, Lyve_SET, MashTree_FASTA, Mercury_Prep_N_Batch, Metabuli, NCBI_Scrub_PE, NCBI_Scrub_SE, Nextclade_Batch, Pangolin_Update, PhyloCompare, RASUSA, Rename_FASTQ, SRA_Fetch, SeqSender, Snippy_Streamline, Snippy_Streamline_FASTA, Snippy_Tree, Snippy_Variants, TBProfiler_tNGS, Terra_2_ENA, Terra_2_NCBI, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaMeta_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT, TheiaValidate, TheiaViral_Illumina_PE, TheiaViral_ONT, TheiaViral_Panel, Transfer_Column_Content, Usher, VADR_Update, Zip_Column_Content, kSNP3, kSNP4	general	
