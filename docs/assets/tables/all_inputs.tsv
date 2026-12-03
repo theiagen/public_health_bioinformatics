@@ -774,12 +774,12 @@ fetch_bs	docker	String	The Docker container to use for the task	us-docker.pkg.de
 fetch_bs	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	BaseSpace_Fetch	runtime	
 fetch_sra_to_fastq	cpu	Int	Number of CPUs to allocate to the task	2	Optional	SRA_Fetch	runtime	
 fetch_sra_to_fastq	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	SRA_Fetch	runtime	
-fetch_sra_to_fastq	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/biocontainers/fastq-dl:2.0.4--pyhdfd78af_0	Optional	SRA_Fetch	docker	
+fetch_sra_to_fastq	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/fastq-dl-enafree:2.0.4-patch1	Optional	SRA_Fetch	docker	
 fetch_sra_to_fastq	fastq_dl_opts	String	Additional parameters to pass to fastq_dl from here	--provider sra	Optional	SRA_Fetch	general	
 fetch_sra_to_fastq	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	SRA_Fetch	runtime	
 fetch_srr	cpu	Int	Number of CPUs to allocate to the task	2	Optional	Fetch_SRR_Accession	runtime	
 fetch_srr	disk_size	Int	Amount of storage (in GB) to allocate to the task	10	Optional	Fetch_SRR_Accession	runtime	
-fetch_srr	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/biocontainers/fastq-dl:2.0.4--pyhdfd78af_0	Optional	Fetch_SRR_Accession	docker	
+fetch_srr	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/fastq-dl-enafree:2.0.4-patch1	Optional	Fetch_SRR_Accession	docker	
 fetch_srr	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	Fetch_SRR_Accession	runtime	
 filter_sequences_by_length	cpu	Int	Number of CPUs to allocate to the task	1	Optional	Augur	runtime	
 filter_sequences_by_length	disk_size	Int	Amount of storage (in GB) to allocate to the task	300	Optional	Augur	runtime	
