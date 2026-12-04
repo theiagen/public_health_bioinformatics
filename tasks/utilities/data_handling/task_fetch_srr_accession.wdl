@@ -3,7 +3,7 @@ version 1.0
 task fetch_srr_accession {
   input {
     String sample_accession
-    String docker = "us-docker.pkg.dev/general-theiagen/biocontainers/fastq-dl:2.0.4--pyhdfd78af_0"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/fastq-dl-enafree:2.0.4-patch1"
     Int disk_size = 10
     Int cpu = 2
     Int memory = 8
