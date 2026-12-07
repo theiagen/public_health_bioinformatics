@@ -10758,7 +10758,7 @@
 <td><strong>docker</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/nanoplot:1.40.0</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -10798,7 +10798,7 @@
 <td><strong>docker</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/nanoplot:1.40.0</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -17113,7 +17113,7 @@
 </details>
 <details class="task">
 <summary><code>NanoPlot</code>: Read Quantification</summary>
-<p>NanoPlot is used for the determination of mean quality scores, read lengths, and number of reads. This task is run once with raw reads as input and once with clean reads as input. If QC has been performed correctly, you should expect <strong>fewer</strong> clean reads than raw reads.</p>
+<p>NanoPlot is used for the determination of mean quality scores, read lengths, and number of reads. GC content is calculated with SeqKit. This task is run once with raw reads as input and once with clean reads as input. If QC has been performed correctly, you should expect <strong>fewer</strong> clean reads than raw reads.</p>
 <p>While this task currently is run <em>outside</em> of the <code>read_QC_trim_ont</code> workflow, it is being included here as it calculates statistics on the read data. This is done so that the actual assembly genome lengths can be used (if an estimated genome length is not provided by the user) to ensure the estimated coverage statistics are accurate.</p>
 <div class="admonition dna">
 <p class="admonition-title">Estimated coverage calculations depend on <code>genome_length</code> or <code>quast</code></p>
@@ -19317,12 +19317,12 @@
 </tr>
 <tr>
 <td>fastq_scan_r1_gc_percent_clean</td>
-<td>Float</td>
+<td>String</td>
 <td>Percent GC content of forward reads after cleaning as calculated by seqkit</td>
 </tr>
 <tr>
 <td>fastq_scan_r1_gc_percent_raw</td>
-<td>Float</td>
+<td>String</td>
 <td>Percent GC content of input forward reads as calculated by seqkit</td>
 </tr>
 <tr>
@@ -19347,12 +19347,12 @@
 </tr>
 <tr>
 <td>fastq_scan_r2_gc_percent_clean</td>
-<td>Float</td>
+<td>String</td>
 <td>Percent GC content of reverse reads after cleaning as calculated by seqkit</td>
 </tr>
 <tr>
 <td>fastq_scan_r2_gc_percent_raw</td>
-<td>Float</td>
+<td>String</td>
 <td>Percent GC content of input reverse reads as calculated by seqkit</td>
 </tr>
 <tr>
@@ -20377,12 +20377,12 @@
 </tr>
 <tr>
 <td>fastq_scan_r1_gc_percent_clean</td>
-<td>Float</td>
+<td>String</td>
 <td>Percent GC content of forward reads after cleaning as calculated by seqkit</td>
 </tr>
 <tr>
 <td>fastq_scan_r1_gc_percent_raw</td>
-<td>Float</td>
+<td>String</td>
 <td>Percent GC content of input forward reads as calculated by seqkit</td>
 </tr>
 <tr>
@@ -21274,6 +21274,16 @@
 <td>nanoplot_r1_est_coverage_raw</td>
 <td>Float</td>
 <td>Estimated coverage on the raw reads by nanoplot</td>
+</tr>
+<tr>
+<td>nanoplot_r1_gc_percent_clean</td>
+<td>Float</td>
+<td>Percent GC content of clean reads as calculated by seqkit</td>
+</tr>
+<tr>
+<td>nanoplot_r1_gc_percent_raw</td>
+<td>Float</td>
+<td>Percent GC content of raw reads as calculated by seqkit</td>
 </tr>
 <tr>
 <td>nanoplot_r1_mean_q_clean</td>
@@ -22297,12 +22307,12 @@
 </tr>
 <tr>
 <td>fastq_scan_r1_gc_percent_clean</td>
-<td>Float</td>
+<td>String</td>
 <td>Percent GC content of forward reads after cleaning as calculated by seqkit</td>
 </tr>
 <tr>
 <td>fastq_scan_r1_gc_percent_raw</td>
-<td>Float</td>
+<td>String</td>
 <td>Percent GC content of input forward reads as calculated by seqkit</td>
 </tr>
 <tr>
