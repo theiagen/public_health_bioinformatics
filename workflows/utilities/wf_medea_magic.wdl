@@ -4,6 +4,7 @@ import "../../tasks/species_typing/candidozyma/task_cauris_cladetyper.wdl" as ca
 import "../../tasks/gene_typing/drug_resistance/task_amr_search.wdl" as amr_search_task
 import "../../tasks/quality_control/basic_statistics/task_gene_coverage.wdl" as gene_coverage_task
 import "../../tasks/quality_control/basic_statistics/task_mapping_stats.wdl" as mapping_stats_task
+import "../../tasks/quality_control/basic_statistics/task_vcf_stats.wdl" as vcf_stats_task
 import "../../tasks/gene_typing/variant_detection/task_snpeff.wdl" as snpeff_task
 import "../standalone_modules/wf_clair3_variants_ont.wdl" as clair3_variants_ont_workflow
 import "wf_gatk_variants_illumina.wdl" as gatk_variants_illumina_workflow
@@ -189,7 +190,11 @@ workflow medea_magic {
         bamfile = resolved_bam,
         samplename = samplename,
         read1 = select_first([read1]),
-        read2 = read2,
+        read2 = read2
+    }
+    # genome-wide variant statistics against the resolved reference
+    call vcf_stats_task.vcf_stats {
+      input:
         vcf = resolved_vcf
     }
   }
@@ -391,11 +396,12 @@ workflow medea_magic {
     Float? mapping_stats_percentage_mapped_reads = mapping_stats.percentage_mapped_reads
     Float? mapping_stats_depth = mapping_stats.depth
     Float? mapping_stats_coverage = mapping_stats.coverage
-    String? mapping_stats_total_variants = mapping_stats.total_variants
     File? mapping_stats_stats = mapping_stats.stats
     File? mapping_stats_cov_hist = mapping_stats.cov_hist
     File? mapping_stats_cov_stats = mapping_stats.cov_stats
     File? mapping_stats_flagstat = mapping_stats.flagstat
+    # variant statistics
+    Int? vcf_stats_total_variants = vcf_stats.total_variants
     # gene query actually used: the query_genes_bed basename when supplied, else the user-supplied or organism-derived query_genes
     String gene_query = if defined(query_genes_bed) then select_first([query_genes_bed]) else resolved_query_genes
     # gene coverage

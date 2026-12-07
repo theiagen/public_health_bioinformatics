@@ -170,6 +170,7 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
 {{ include_md("common_text/clair3_task.md", indent=8, condition="theiaeuk") }}
 
 {{ include_md("common_text/mapping_stats_task.md", indent=4) }}
+{{ include_md("common_text/vcf_stats_task.md", indent=4) }}
 {{ include_md("common_text/gene_coverage_task.md", indent=4, condition="theiaeuk") }}
 {{ include_md("common_text/snpeff_task.md", indent=4) }}
 

@@ -6,7 +6,6 @@ task mapping_stats {
     String samplename
     File read1
     File? read2
-    File? vcf # variants called against the mapped reference (bgzipped or uncompressed); enables total_variants
     Int disk_size = 100
     Int memory = 8
     Int cpu = 2
@@ -92,43 +91,6 @@ task mapping_stats {
       json.dump(read_dict, f, indent=4)
     CODE
 
-    # count variants in the optional VCF
-    touch TOTAL_VARIANTS
-    python3 <<'CODE'
-    import gzip
-
-    vcf_path = "~{default="" vcf}"
-    if vcf_path:
-      # detect bgzip/gzip compression from the magic number rather than the extension
-      with open(vcf_path, "rb") as f:
-        is_gzipped = f.read(2) == b"\x1f\x8b"
-      opener = gzip.open if is_gzipped else open
-
-      # ALT placeholders that do not represent a variant: missing ("."), spanning deletion ("*"),
-      # and gVCF reference blocks ("<*>", "<NON_REF>")
-      non_variant_alts = {".", "*", "<*>", "<NON_REF>"}
-
-      # mirror Snippy's VariantTotal, which counts each record of its filtered VCF once regardless
-      # of variant type (SNP, MNP, indel, complex); records are keyed by (contig, position) so a
-      # site counts once even when its alleles are split across records (e.g. iVar writes one
-      # record per ALT allele)
-      variant_sites = set()
-      with opener(vcf_path, "rt") as f:
-        for line in f:
-          if line.startswith("#") or not line.strip():
-            continue
-          chrom, pos, _, _, alts, _, filt = line.split("\t", 8)[:7]
-          # skip records that did not pass filtering (FILTER of PASS or unfiltered ".")
-          if filt not in ("PASS", "."):
-            continue
-          # require at least one ALT allele that is an actual variant
-          if any(alt not in non_variant_alts for alt in alts.upper().split(",")):
-            variant_sites.add((chrom, int(pos)))
-
-      with open("TOTAL_VARIANTS", "w") as f:
-        f.write(str(len(variant_sites)))
-    CODE
-
     # parse inputted reads for total read count
     read1_count=$(samtools view -c ~{read1} 2>/dev/null || echo 0)
     if [ ~{if defined(read2) then "true" else "false"} == "true" ]; then
@@ -171,7 +133,6 @@ task mapping_stats {
     Float meanbaseq = read_string("MEANBASEQ")
     Float meanmapq = read_string("MEANMAPQ")
     Float percentage_mapped_reads = read_string("PERCENTAGE_MAPPED_READS")
-    String? total_variants = read_string("TOTAL_VARIANTS")
   }
   runtime {
     docker: docker
