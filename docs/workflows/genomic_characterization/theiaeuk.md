@@ -109,9 +109,9 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
     The TheiaEuk workflow automatically activates taxa-specific tasks after identification of the relevant taxa using `GAMBIT`. If an `expected_taxon` is provided (e.g., "Candidozyma auris"), it overrides the `GAMBIT` taxonomic assignment. Default taxa (_Candidozyma auris_, _Cryptococcus neoformans_, or _Aspergillus fumigatus_) do not require user input to run characterization modules, and other taxa can undergo reference-based variant calling and gene characterization by inputting a `reference_fasta` and `reference_gff`.
 
 ??? toggle "Reference-based whole genome and AMR gene variant calling"
-    After taxonomic identification, TheiaEuk performs reference-based variant calling whenever a `reference_fasta` is provided or a default organism is selected (user input takes precedence). The resulting variants are summarized with respect to target regions if a `reference_gff`/`cauris_amr_gff` and `query_genes`/`query_genes_bed` are populated, which are also populated automatically for default organisms.
+    After taxonomic identification, TheiaEuk performs reference-based variant calling whenever a `reference_fasta` is provided or a default organism is selected (user input takes precedence). The resulting variants are summarized with respect to target regions if a `reference_gff`/`cauris_gene_reference_gff` and `query_genes`/`query_genes_bed` are populated, which are also populated automatically for default organisms.
 
-    _C. auris_ variant calling is conducted separately for whole genome variants and antimicrobial resistance (AMR) gene variants. A clade-specific reference is determined by default for whole genome variant calling, whereas the standardized B11205 reference is used for AMR variant reporting. See `reference_fasta` below for whole genome variant toggling and `cauris_amr_fasta`/`cauris_amr_gff` for AMR genes.
+    _C. auris_ variant calling is conducted separately for whole genome variants and gene-level variants (e.g., antimicrobial resistance (AMR) genes). A clade-specific reference is determined by default for whole genome variant calling, whereas the standardized B11205 reference is used for gene-level variant reporting. See `reference_fasta` below for whole genome variant toggling and `cauris_gene_reference_fasta`/`cauris_gene_reference_gff` for gene-level variants.
 
     Default values are depicted for default organisms in their respective sections below.
 
@@ -131,14 +131,14 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
 
             If only one of these inputs is provided, gene coverage calculations and gene-centric variant reporting will not run under the assumption there is a discrepancy.
 
-        !!! info "_C. auris_ uses a separate AMR reference"
-            For _C. auris_, gene coverage and gene-centric variant reporting always use `cauris_amr_fasta` and `cauris_amr_gff` (B11205 by default) instead, so `reference_gff` is not used and `reference_fasta` only affects genome-wide variant calling (see the `cauris_amr_fasta`/`cauris_amr_gff` and _Candidozyma auris_ sections below).
+        !!! info "_C. auris_ uses a separate gene reference"
+            For _C. auris_, gene coverage and gene-centric variant reporting always use `cauris_gene_reference_fasta` and `cauris_gene_reference_gff` (B11205 by default) instead, so `reference_gff` is not used and `reference_fasta` only affects genome-wide variant calling (see the `cauris_gene_reference_fasta`/`cauris_gene_reference_gff` and _Candidozyma auris_ sections below).
 
-    ??? dna "`cauris_amr_fasta`/`cauris_amr_gff` input parameters (_C. auris_ AMR gene variant calling)"
-        The reference FASTA and GFF used for AMR gene variant calling. By default, the B11205 reference is used to enable standardized _C. auris_ AMR gene reporting. `reference_fasta` will modify the whole genome variants called, whereas `cauris_amr_fasta` affects the gene-specific variant calling modules.
+    ??? dna "`cauris_gene_reference_fasta`/`cauris_gene_reference_gff` input parameters (_C. auris_ gene variant calling)"
+        The reference FASTA and GFF used for gene-level variant calling and coverage of the genes defined by `query_genes`/`query_genes_bed`. By default, the B11205 reference is used to enable standardized _C. auris_ AMR gene reporting. `reference_fasta` will modify the whole genome variants called, whereas `cauris_gene_reference_fasta` affects the gene-specific variant calling modules.
 
         !!! warning "Keep the FASTA and GFF matched"
-            The _C. auris_ FASTA and GFF must use the same assembly. If a custom `cauris_amr_fasta` is provided, an associated `cauris_amr_gff` must also be provided (and vice versa).
+            The _C. auris_ FASTA and GFF must use the same assembly. If a custom `cauris_gene_reference_fasta` is provided, an associated `cauris_gene_reference_gff` must also be provided (and vice versa).
 
             If only one of these inputs is provided, gene coverage calculations and gene-centric variant reporting will not run under the assumption there is a discrepancy.
 
@@ -156,7 +156,7 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
         `query_genes_bed` is a BED file whose regions are used directly as the query coordinates, rather than resolving gene coordinates from the GFF:
 
         - At least four columns are required: contig, start (0-based), end, and region name.
-        - Contig names and coordinates must correspond to the gene-level reference: `cauris_amr_fasta` (B11205 by default) for _C. auris_, otherwise the default or user-supplied `reference_fasta`
+        - Contig names and coordinates must correspond to the gene-level reference: `cauris_gene_reference_fasta` (B11205 by default) for _C. auris_, otherwise the default or user-supplied `reference_fasta`
         - Regions must belong to a gene annotated within the GFF: coverage is quantified over each region as written, and every variant within a region is annotated.
         - `query_exact_match` does not apply to BED regions
 
@@ -175,23 +175,26 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
 {{ include_md("common_text/snpeff_task.md", indent=4) }}
 
 ??? toggle "_Candidozyma auris_ (also known as _Candida auris_)"
-    When this species is detected by GAMBIT, clade typing identifies a closely related clade-specific reference genome for whole genome variant calling, and AMR detection is conducted against the strain B11205 reference genome.
+    When this species is detected by GAMBIT, clade typing identifies a closely related clade-specific reference genome for whole genome variant calling, and gene-level variant detection (e.g., AMR genes) is conducted against the strain B11205 reference genome.
 
-    Using a clade-specific reference for genome-wide variant calling increases the quality of whole genome variant predictions (e.g. for downstream phylogenetic analysis), while the AMR-specific B11205 reference enables standardized AMR reporting.
+    Using a clade-specific reference for genome-wide variant calling increases the quality of whole genome variant predictions (e.g. for downstream phylogenetic analysis), while the B11205 reference enables standardized AMR reporting.
 
     !!! info "Changing the _C. auris_ references"
         Inputs:
 
         - `reference_fasta`: replaces the clade-specific genome-wide reference only
         - `reference_gff`: not used for _C. auris_
-        - `cauris_amr_fasta` and `cauris_amr_gff`: replace the B11205 AMR reference and its annotation (required together).
-        - `query_genes` defaults to B11205 GFF product names and locus tags (described below). If `cauris_amr_fasta` and `cauris_amr_gff` are provided, check or replace `query_genes` so the queries are found in the `cauris_amr_gff`.
-        - To synchronize variant calling against single reference, provide the same FASTA as both `reference_fasta` and `cauris_amr_fasta`, and its annotation as `cauris_amr_gff`.
+        - `cauris_gene_reference_fasta` and `cauris_gene_reference_gff`: replace the B11205 gene reference and its annotation (required together).
+        - `query_genes` defaults to B11205 GFF product names and locus tags (described below). If `cauris_gene_reference_fasta` and `cauris_gene_reference_gff` are provided, check or replace `query_genes` so the queries are found in the `cauris_gene_reference_gff`.
+        - To synchronize variant calling against single reference, provide the same FASTA as both `reference_fasta` and `cauris_gene_reference_fasta`, and its annotation as `cauris_gene_reference_gff`.
 
         Outputs:
 
-        - `reference_fasta_used` reports the genome-wide reference
-        - `reference_gene_fasta_used`, `reference_gene_gff_used`, and `gene_query` report the FASTA, GFF, and query used by the gene-level modules
+        - `genome_reference_fasta_used` and `genome_reference_gff_used` report the genome-wide reference FASTA and its annotation
+        - `gene_reference_fasta_used`, `gene_reference_gff_used`, and `gene_query` report the FASTA, GFF, and query used by the gene-level modules
+
+    !!! info "_C. auris_ genome-wide statistics derive from the genome reference"
+        The genome-wide outputs (`genome_mapping_*`, the `bwa_genome_variants_*`/`minimap2_genome_variants_*` alignment, and the `gatk_genome_variants_*`/`clair3_genome_variants_*` variants) are computed against `genome_reference_fasta_used` (the clade-specific reference by default), as are the `genome_mapping_*` metrics evaluated by `qc_check`. The gene-level outputs (`gene_coverage_*` and `snpeff_gene_variants_*`) are computed from a separate alignment against `gene_reference_fasta_used` (B11205 by default), which is not output, so the genome-wide alignment and variants may not reflect gene-level results.
 
     The default gene query is:
 
@@ -256,7 +259,7 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
     | v4.3.1 Output | Current Output | Workflow(s) | Notes |
     |---|---|---|---|
     | `assembler` | `assembler_used` | Illumina_PE | Renamed only |
-    | `theiaeuk_snippy_variants_reference_genome` | `reference_fasta_used` (genome-wide); `reference_gene_fasta_used` (gene-level) | Illumina_PE | Previously a single GenBank file; now FASTAs, with the gene-level annotation reported in `reference_gene_gff_used`. The two FASTAs can differ only for _C. auris_, where gene-level outputs use `cauris_amr_fasta` (B11205 by default) |
+    | `theiaeuk_snippy_variants_reference_genome` | `genome_reference_fasta_used` (genome-wide); `gene_reference_fasta_used` (gene-level) | Illumina_PE | Previously a single GenBank file; now FASTAs, with the annotations reported in `genome_reference_gff_used` and `gene_reference_gff_used`. The two FASTAs can differ only for _C. auris_, where gene-level outputs use `cauris_gene_reference_fasta` (B11205 by default) |
     | `theiaeuk_snippy_variants_bam` | `bwa_genome_variants_bam` (Illumina_PE); `minimap2_genome_variants_bam` (ONT) | Both | v4.3.1 TheiaEuk_ONT aligned assembly contigs; cleaned reads are now aligned |
     | `theiaeuk_snippy_variants_bai` | `bwa_genome_variants_bai` (Illumina_PE); `minimap2_genome_variants_bai` (ONT) | Both | See above |
     | `theiaeuk_snippy_variants_results` | `gatk_genome_variants_selected_vcf` (Illumina_PE); `clair3_genome_variants_selected_vcf` (ONT) | Both | Filtered genome-wide variants; previously Snippy's CSV, now a VCF |
@@ -265,7 +268,7 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
     | `theiaeuk_snippy_variants_percent_ref_coverage` | `genome_mapping_percent_coverage` | Both | Same format |
     | `theiaeuk_snippy_variants_query` | `gene_query` | Both | The _C. auris_ default query now uses B11205 locus tags |
     | `theiaeuk_snippy_variants_query_check` | `gene_coverage_query_check` | Both | Same format |
-    | `theiaeuk_snippy_variants_hits` | `snpeff_gene_variants_hits` | Both | Similar format; synonymous variants are suppressed by default (see `suppressed_variants`). A condensed form is reported in `snpeff_gene_variants_hits_abbreviated`. For _C. auris_, variants are now called against `reference_gene_fasta_used` (B11205 by default) instead of the clade-specific reference |
-    | `theiaeuk_snippy_variants_gene_query_results` | `snpeff_gene_variants_report_tsv` | Both | Previously Snippy's CSV rows for queried genes; now a gene-labelled TSV of SnpEff annotations. For _C. auris_, coordinates are relative to `reference_gene_fasta_used` (B11205 by default) instead of the clade-specific reference |
+    | `theiaeuk_snippy_variants_hits` | `snpeff_gene_variants_hits` | Both | Similar format; synonymous variants are suppressed by default (see `suppressed_variants`). A condensed form is reported in `snpeff_gene_variants_hits_abbreviated`. For _C. auris_, variants are now called against `gene_reference_fasta_used` (B11205 by default) instead of the clade-specific reference |
+    | `theiaeuk_snippy_variants_gene_query_results` | `snpeff_gene_variants_report_tsv` | Both | Previously Snippy's CSV rows for queried genes; now a gene-labelled TSV of SnpEff annotations. For _C. auris_, coordinates are relative to `gene_reference_fasta_used` (B11205 by default) instead of the clade-specific reference |
     | `theiaeuk_snippy_variants_num_reads_aligned` | `genome_mapping_percentage_mapped_reads` | Both | Previously a raw number of reads aligned, now it is a percent of the total cleaned reads |
     | `gene_coverage_percent_coverage_by_gene` | `gene_coverage_breadth_by_gene` | Illumina_PE | Renamed |

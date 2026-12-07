@@ -518,6 +518,8 @@ gene_coverage_query_check	String	Comma-delimited report of whether each gene que
 gene_coverage_reads_by_gene	Map[String,String]	A JSON map relating gene queries to the number of reads mapped	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 gene_coverage_stats	File	A tab-delimited table depicting gene coverage depth and breadth on a gene-by-gene basis	TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
 gene_query	String	Comma-delimited gene query used for gene coverage and gene variant annotation, or the query_genes_bed file when a BED was used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+gene_reference_fasta_used	String	Reference FASTA used in gene variant annotation and coverage calculations; cauris_gene_reference_fasta for C. auris	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+gene_reference_gff_used	String	Reference GFF used in gene variant annotation and coverage calculations; cauris_gene_reference_gff for C. auris	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 generated_accessions	File	Text file mapping the BioSample accession with its sample name.	Terra_2_NCBI
 genoflu_all_segments	String	The genotypes for each individual flu segment	TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
 genoflu_genotype	String	The genotype of the whole genome, based off of the individual segments types	TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
@@ -530,6 +532,8 @@ genome_mapping_percent_coverage	Float	Percent breadth of coverage of reference g
 genome_mapping_percentage_mapped_reads	Float	Percent of cleaned reads mapped to the reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 genome_mapping_samtools_version	String	samtools version used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 genome_mapping_total_variants	Int	Number of unfiltered (PASS/".") variant sites relative to the reference genome, akin to Snippy's VariantTotal. Counts SNPs, multi-nucleotide variants, indels, and complex variants; a site counts once even when its alleles are split across records.	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_reference_fasta_used	String	Reference FASTA used in genome-wide read alignment and variant calling, from which the genome-wide BAM, VCF, and genome_mapping statistics derive; C. auris gene-level results are instead called against gene_reference_fasta_used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_reference_gff_used	String	Reference GFF paired with genome_reference_fasta_used; for C. auris, gene-level modules instead use gene_reference_gff_used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 genotyphi_final_genotype	String	Final genotype call from GenoTyphi	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 genotyphi_genotype_confidence	String	Confidence in the final genotype call made by GenoTyphi	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 genotyphi_mykrobe_json	File	JSON file of GenoTyphi output, described <https://github.com/katholt/genotyphi#explanation-of-columns-in-the-output>	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
@@ -1060,9 +1064,6 @@ read_screen_clean	String	PASS or FAIL result from clean read screening; FAIL acc
 read_screen_clean_tsv	File	Clean read screening report TSV depicting read counts, total read base pairs, and estimated genome length	TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
 read_screen_raw	String	PASS or FAIL result from raw read screening; FAIL accompanied by the reason(s) for failure	TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 read_screen_raw_tsv	File	Raw read screening report TSV depicting read counts, total read base pairs, and estimated genome length	TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
-reference_fasta_used	String	Reference FASTA used in genome-wide variant calling; C. auris gene-level AMR results are instead called against cauris_amr_fasta	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-reference_gene_fasta_used	String	Reference FASTA used in gene variant annotation and coverage calculations; cauris_amr_fasta for C. auris	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-reference_gene_gff_used	String	Reference GFF used in gene variant annotation and coverage calculations; cauris_amr_gff for C. auris	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 rename_fastq_files_analysis_date	String	Date of analysis	Rename_FASTQ
 rename_fastq_files_version	String	Version of PHB used for the analysis	Rename_FASTQ
 resfinder_db_version	String	Version of ResFinder database	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT

@@ -31,14 +31,14 @@ workflow medea_magic {
     Int? cladetyper_kmer_size
     Float? cladetyper_max_distance
     # user-supplied reference fasta; when provided, overrides the hosted/organism reference
-    # for C. auris, these only apply to the genome-wide track; gene-level AMR characterization uses cauris_amr_fasta/gff
+    # for C. auris, these only apply to the genome-wide track; gene-level characterization uses cauris_gene_reference_fasta/gff
     File? reference_fasta
     File? reference_gff
-    # C. auris gene-level AMR characterization is standardized to this reference, independent of the
+    # C. auris gene-level characterization is standardized to this reference, independent of the
     # genome-wide (cladetyper-selected or user-supplied) reference
     # EFFECTIVE DEFAULTS ARE SET IN THE WF BELOW; not set here to streamline user-error checking
-    File? cauris_amr_fasta
-    File? cauris_amr_gff
+    File? cauris_gene_reference_fasta
+    File? cauris_gene_reference_gff
     # shared compute for the read_aligners (bwa for illumina, minimap2 for ont);
     String? read_aligner_docker
     Int? read_aligner_cpu
@@ -93,7 +93,7 @@ workflow medea_magic {
         max_distance = cladetyper_max_distance,
         docker = cauris_cladetyper_docker_image
     }
-    # B11205 (cauris_amr_gff) defaults: product names, plus locus tags for genes annotated only as
+    # B11205 (cauris_gene_reference_gff) defaults: product names, plus locus tags for genes annotated only as
     # "hypothetical protein" (MEC3, ERG3, PSK74852)
     String cauris_query_genes = "FKS1,lanosterol.14-alpha.demethylase,uracil.phosphoribosyltransferase,sterol.24-C-methyltransferase,FLO8,CJI82_01006,CJI82_00364,CJI82_03986"
   }
@@ -199,30 +199,30 @@ workflow medea_magic {
     }
   }
 
-  # C. AURIS AMR VARIANT CALLING
+  # C. AURIS GENE REFERENCE VARIANT CALLING
   # C. auris variant calling is bifurcated: genome-wide variants are called against the cladetyper-selected (or
-  # user-supplied) reference above, while gene-level AMR characterization is standardized to cauris_amr_fasta and
-  # cauris_amr_gff (B11205 by default). Reads are additionally called against cauris_amr_fasta unless it matches (by
-  # basename) the genome-wide reference, in which case the genome-wide alignment and VCF are reused. The AMR
-  # alignment and VCF are only used by the gene-centric modules and are not exposed.
+  # user-supplied) reference above, while gene-level characterization is standardized to cauris_gene_reference_fasta
+  # and cauris_gene_reference_gff (B11205 by default). Reads are additionally called against cauris_gene_reference_fasta
+  # unless it matches (by basename) the genome-wide reference, in which case the genome-wide alignment and VCF are
+  # reused. The gene reference alignment and VCF are only used by the gene-centric modules and are not exposed.
   if (medea_tag == "Candidozyma auris" || medea_tag == "Candida auris") {
     # GATE USER-ERROR:
-    # skip AMR calling if only one AMR reference is defined because this can cause reference discrepancy errors
-    Boolean cauris_amr_unpaired = defined(cauris_amr_fasta) != defined(cauris_amr_gff)
+    # skip gene reference calling if only one gene reference file is defined because this can cause reference discrepancy errors
+    Boolean cauris_gene_reference_unpaired = defined(cauris_gene_reference_fasta) != defined(cauris_gene_reference_gff)
     # set the default
-    File resolved_cauris_amr_fasta = select_first([cauris_amr_fasta, "gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1-B11205_GCA_016772135.1_ASM1677213v1_genomic.fasta"])
-    File resolved_cauris_amr_gff = select_first([cauris_amr_gff, "gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1-B11205_GCA_016772135.1_ASM1677213v1_genomic.gff"])
+    File resolved_cauris_gene_reference_fasta = select_first([cauris_gene_reference_fasta, "gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1-B11205_GCA_016772135.1_ASM1677213v1_genomic.fasta"])
+    File resolved_cauris_gene_reference_gff = select_first([cauris_gene_reference_gff, "gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1-B11205_GCA_016772135.1_ASM1677213v1_genomic.gff"])
     String resolved_reference_basename = if resolved_reference_fasta != "" then basename(resolved_reference_fasta) else ""
     # This is a weak check:
     # skip redundant variant calling if the basenames are the same
-    if (basename(resolved_cauris_amr_fasta) != resolved_reference_basename) {
-      if (! cauris_amr_unpaired) {
+    if (basename(resolved_cauris_gene_reference_fasta) != resolved_reference_basename) {
+      if (! cauris_gene_reference_unpaired) {
         if (! ont_data) {
-          call gatk_variants_illumina_workflow.gatk_variants_illumina as cauris_amr_gatk_variants {
+          call gatk_variants_illumina_workflow.gatk_variants_illumina as cauris_gene_reference_gatk_variants {
             input:
               read1 = select_first([read1]),
               read2 = select_first([read2]),
-              reference_genome_file = resolved_cauris_amr_fasta,
+              reference_genome_file = resolved_cauris_gene_reference_fasta,
               samplename = samplename,
               bwa_docker = read_aligner_docker,
               bwa_cpu = read_aligner_cpu,
@@ -243,10 +243,10 @@ workflow medea_magic {
           }
         }
         if (ont_data) {
-          call clair3_variants_ont_workflow.clair3_variants_ont as cauris_amr_clair3_variants {
+          call clair3_variants_ont_workflow.clair3_variants_ont as cauris_gene_reference_clair3_variants {
             input:
               read1 = select_first([read1]),
-              reference_genome_file = resolved_cauris_amr_fasta,
+              reference_genome_file = resolved_cauris_gene_reference_fasta,
               samplename = samplename,
               minimap2_docker = read_aligner_docker,
               minimap2_cpu = read_aligner_cpu,
@@ -266,19 +266,19 @@ workflow medea_magic {
               clair3_disk_size = clair3_disk_size
           }
         }
-        File cauris_amr_bam = select_first([cauris_amr_gatk_variants.gatk_aligned_bam, cauris_amr_clair3_variants.clair3_aligned_bam])
-        File cauris_amr_bai = select_first([cauris_amr_gatk_variants.gatk_aligned_bai, cauris_amr_clair3_variants.clair3_aligned_bai])
-        File cauris_amr_vcf = select_first([cauris_amr_gatk_variants.gatk_selected_vcf, cauris_amr_clair3_variants.clair3_selected_vcf])
+        File cauris_gene_reference_bam = select_first([cauris_gene_reference_gatk_variants.gatk_aligned_bam, cauris_gene_reference_clair3_variants.clair3_aligned_bam])
+        File cauris_gene_reference_bai = select_first([cauris_gene_reference_gatk_variants.gatk_aligned_bai, cauris_gene_reference_clair3_variants.clair3_aligned_bai])
+        File cauris_gene_reference_vcf = select_first([cauris_gene_reference_gatk_variants.gatk_selected_vcf, cauris_gene_reference_clair3_variants.clair3_selected_vcf])
       }
     }
   }
 
   # GENE-CENTRIC INPUT RESOLUTION
-  # C. auris always uses the AMR references; its AMR alignment and VCF take priority when generated, otherwise
-  # (other organisms and C. auris samples whose AMR reference matches the genome-wide reference) the genome-wide
-  # alignment and VCF are used
-  String gene_reference_fasta = select_first([resolved_cauris_amr_fasta, resolved_reference_fasta])
-  String gene_reference_gff = select_first([resolved_cauris_amr_gff, resolved_reference_gff, ""])
+  # C. auris always uses the cauris gene references; its gene reference alignment and VCF take priority when generated,
+  # otherwise (other organisms and C. auris samples whose gene reference matches the genome-wide reference) the
+  # genome-wide alignment and VCF are used
+  String gene_reference_fasta = select_first([resolved_cauris_gene_reference_fasta, resolved_reference_fasta])
+  String gene_reference_gff = select_first([resolved_cauris_gene_reference_gff, resolved_reference_gff, ""])
   if (gene_reference_fasta != "") {
     File used_gene_fasta = gene_reference_fasta
   }
@@ -293,14 +293,14 @@ workflow medea_magic {
   # GENE-CENTRIC COVERAGE CALCULATIONS AND VARIANT ANNOTATION
   # a GFF is required alongside the queries (query_genes or query_genes_bed)
   if (gene_reference_gff != "" && (resolved_query_genes != "" || defined(query_genes_bed))) {
-    if (defined(cauris_amr_bam) || defined(resolved_bam)) {
+    if (defined(cauris_gene_reference_bam) || defined(resolved_bam)) {
       # GATE USER-ERROR for C. auris:
-      # skip gene coverage and annotation if only one AMR reference is defined because this can cause reference discrepancy errors
-      if (select_first([cauris_amr_unpaired, false]) == false) {
+      # skip gene coverage and annotation if only one gene reference file is defined because this can cause reference discrepancy errors
+      if (select_first([cauris_gene_reference_unpaired, false]) == false) {
         call gene_coverage_task.gene_coverage {
           input:
-            bam = select_first([cauris_amr_bam, resolved_bam]),
-            bai = select_first([cauris_amr_bai, resolved_bai]),
+            bam = select_first([cauris_gene_reference_bam, resolved_bam]),
+            bai = select_first([cauris_gene_reference_bai, resolved_bai]),
             samplename = samplename,
             reference_gff = gene_coverage_reference_gff,
             bedfile = query_genes_bed,
@@ -310,7 +310,7 @@ workflow medea_magic {
             min_base_quality = min_gene_coverage_base_quality,
             min_depth = min_gene_coverage_depth
         }
-        if (defined(cauris_amr_vcf) || defined(resolved_vcf)) {
+        if (defined(cauris_gene_reference_vcf) || defined(resolved_vcf)) {
           call snpeff_task.snpeff as snpeff_gene_variants {
             input:
               samplename = samplename,
@@ -321,7 +321,7 @@ workflow medea_magic {
               query_genes = resolved_query_genes,
               exact_match = query_exact_match,
               suppress = suppressed_variants,
-              vcf = select_first([cauris_amr_vcf, resolved_vcf]),
+              vcf = select_first([cauris_gene_reference_vcf, resolved_vcf]),
               bedfile = query_genes_bed
           }
         }
@@ -355,6 +355,10 @@ workflow medea_magic {
   if (resolved_reference_fasta != "") {
     File used_reference_fasta = resolved_reference_fasta
   }
+  # undefined when only one of reference_fasta/reference_gff is supplied
+  if (select_first([resolved_reference_gff, ""]) != "") {
+    File used_reference_gff = select_first([resolved_reference_gff])
+  }
   output {
     # AMR_Search
     File? amr_search_results = amr_search.amr_search_json_output
@@ -368,11 +372,13 @@ workflow medea_magic {
     String? clade_type = cladetyper.gambit_cladetype
     String? cladetyper_version = cladetyper.gambit_version
     String? cladetyper_docker_image = cladetyper.gambit_cladetyper_docker_image
-    # species-agnostic genome-wide reference actually used (user-supplied or organism-derived)
-    File? reference_genome_fasta_used = used_reference_fasta
-    # FASTA and GFF used by the gene-centric modules (cauris_amr_fasta/cauris_amr_gff for C. auris)
-    File? reference_gene_fasta_used = used_gene_fasta
-    File? reference_gene_gff_used = used_gene_reference_gff
+    # species-agnostic genome-wide reference FASTA and GFF actually used (user-supplied or organism-derived);
+    # the genome-wide alignment, VCF, mapping stats, and vcf stats derive from this FASTA
+    File? genome_reference_fasta_used = used_reference_fasta
+    File? genome_reference_gff_used = used_reference_gff
+    # FASTA and GFF used by the gene-centric modules (cauris_gene_reference_fasta/cauris_gene_reference_gff for C. auris)
+    File? gene_reference_fasta_used = used_gene_fasta
+    File? gene_reference_gff_used = used_gene_reference_gff
     # variant calling - illumina (bwa alignment + gatk)
     String? bwa_version = gatk_genome_variants.bwa_version
     String? gatk_genome_variants_version = gatk_genome_variants.gatk_version
