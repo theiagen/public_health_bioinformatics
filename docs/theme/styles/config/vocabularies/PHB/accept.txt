@@ -325,6 +325,7 @@ alleles
 amplicon
 amplicons
 antimicrobials
+aneuploid
 archaea
 asd
 assembly_fasta
