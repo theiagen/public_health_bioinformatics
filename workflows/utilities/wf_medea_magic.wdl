@@ -218,7 +218,7 @@ workflow medea_magic {
     if (basename(resolved_cauris_gene_reference_fasta) != resolved_reference_basename) {
       if (! cauris_gene_reference_unpaired) {
         if (! ont_data) {
-          call gatk_variants_illumina_workflow.gatk_variants_illumina as cauris_gene_reference_gatk_variants {
+          call gatk_variants_illumina_workflow.gatk_variants_illumina as cauris_gatk_gene_variants {
             input:
               read1 = select_first([read1]),
               read2 = select_first([read2]),
@@ -243,7 +243,7 @@ workflow medea_magic {
           }
         }
         if (ont_data) {
-          call clair3_variants_ont_workflow.clair3_variants_ont as cauris_gene_reference_clair3_variants {
+          call clair3_variants_ont_workflow.clair3_variants_ont as cauris_clair3_gene_variants {
             input:
               read1 = select_first([read1]),
               reference_genome_file = resolved_cauris_gene_reference_fasta,
@@ -266,9 +266,9 @@ workflow medea_magic {
               clair3_disk_size = clair3_disk_size
           }
         }
-        File cauris_gene_reference_bam = select_first([cauris_gene_reference_gatk_variants.gatk_aligned_bam, cauris_gene_reference_clair3_variants.clair3_aligned_bam])
-        File cauris_gene_reference_bai = select_first([cauris_gene_reference_gatk_variants.gatk_aligned_bai, cauris_gene_reference_clair3_variants.clair3_aligned_bai])
-        File cauris_gene_reference_vcf = select_first([cauris_gene_reference_gatk_variants.gatk_selected_vcf, cauris_gene_reference_clair3_variants.clair3_selected_vcf])
+        File cauris_gene_reference_bam = select_first([cauris_gatk_gene_variants.gatk_aligned_bam, cauris_clair3_gene_variants.clair3_aligned_bam])
+        File cauris_gene_reference_bai = select_first([cauris_gatk_gene_variants.gatk_aligned_bai, cauris_clair3_gene_variants.clair3_aligned_bai])
+        File cauris_gene_reference_vcf = select_first([cauris_gatk_gene_variants.gatk_selected_vcf, cauris_clair3_gene_variants.clair3_selected_vcf])
       }
     }
   }
