@@ -107,6 +107,7 @@ nav:
                   - PhyloCompare: workflows/standalone/phylocompare.md
                   - RASUSA: workflows/standalone/rasusa.md
                   - Rename_FASTQ: workflows/standalone/rename_fastq.md
+                  - SeqSender: workflows/public_data_sharing/seqsender.md
                   - SRA_Fetch: workflows/data_import/sra_fetch.md
                   - TheiaMeta™: workflows/genomic_characterization/theiameta.md
                   - TheiaValidate™: workflows/standalone/theiavalidate.md
