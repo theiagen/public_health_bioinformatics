@@ -207,7 +207,7 @@ We've provided the following information to help you set up the workflow for eac
         | vadr_skip_length | MPXV | `65480` |
         | vadr_mem | MPXV | `8` |
         | vadr_options | MPXV | `"--mkey mpxv --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 2000 --alt_pass discontn,dupregin --s_overhang 150 --out_allfasta"` |
-        | vadr_model_file | MPXV | `"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-mpxv-1.4.2-1.tar.gz"` |
+        | vadr_model_file | MPXV | `"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-mpxv-1.7-2.tar.gz"` |
 
         </div>
 
@@ -253,7 +253,7 @@ We've provided the following information to help you set up the workflow for eac
         | vadr_skip_length | flu | all | all | `500` |  |
         | vadr_mem | flu | all | all | `8` |  |
         | vadr_options | flu | all | all | `"--mkey flu --atgonly --xnocomp --nomisc --alt_fail extrant5,extrant3"` |  |
-        | vadr_model_file | flu | all | all | `"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-flu-1.6.3-2.tar.gz"` |  |
+        | vadr_model_file | flu | all | all | `"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-flu-1.7-2.tar.gz"` |  |
         | nextclade_dataset_name_input | flu | ha | h1n1 | `"nextstrain/flu/h1n1pdm/ha/MW626062"` |  |
         | nextclade_dataset_tag_input | flu | ha | h1n1 | `"2026-04-14--11-55-23Z"` |  |
         | reference_genome | flu | ha | h1n1 | `"gs://theiagen-public-resources-rp/reference_data/viral/flu/reference_h1n1pdm_ha.fasta"` |  |
@@ -308,7 +308,7 @@ We've provided the following information to help you set up the workflow for eac
         | vadr_skip_length | rsv_a | `5000` |
         | vadr_mem | rsv_a | `32` |
         | vadr_options | rsv_a | `"--mkey rsv --xnocomp -r"` |
-        | vadr_model_file | rsv_a | `"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-rsv-1.5-2.tar.gz"` |
+        | vadr_model_file | rsv_a | `"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-rsv-1.7-1.tar.gz"` |
 
         </div>
 
@@ -326,7 +326,7 @@ We've provided the following information to help you set up the workflow for eac
         | vadr_skip_length | rsv_b | `5000` |
         | vadr_mem | rsv_b | `32` |
         | vadr_options | rsv_b | `"--mkey rsv --xnocomp -r"` |
-        | vadr_model_file | rsv_b | `"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-rsv-1.5-2.tar.gz"` |
+        | vadr_model_file | rsv_b | `"gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-rsv-1.7-1.tar.gz"` |
 
         </div>
 
