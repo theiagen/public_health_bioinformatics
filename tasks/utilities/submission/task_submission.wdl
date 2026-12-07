@@ -175,13 +175,11 @@ task prune_table {
     cut -f3- sra_table_to_edit.tsv > sra_table.tsv
 
     # copy the raw reads to the bucket specified by user
-    export CLOUDSDK_PYTHON=python2.7  # ensure python 2.7 for gsutil commands
     # iterate through file created earlier to grab the uri for each read file
     while IFS=$'\t' read -r og_fp new_fp; do
       echo "running \`gsutil -m cp ${og_fp} ${new_fp}\`"
       gsutil -m cp -n "${og_fp}" "${new_fp}"
     done < filepaths.tsv
-    unset CLOUDSDK_PYTHON   # probably not necessary, but in case I do more things afterwards, this resets that env var
 
     # upload the read1_public and read2_public columns to the Terra table for tracking purposes
     python3 /scripts/import_large_tsv/import_large_tsv.py --project "~{project_name}" --workspace "~{workspace_name}" --tsv upload-terra.tsv
