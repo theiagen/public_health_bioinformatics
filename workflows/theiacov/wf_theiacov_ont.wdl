@@ -235,7 +235,8 @@ workflow theiacov_ont {
               "assembly_length_unambiguous": consensus_qc.number_ATCG,
               "number_Degenerate":  consensus_qc.number_Degenerate,
               "percent_reference_coverage":  consensus_qc.percent_reference_coverage,
-              "vadr_num_alerts": morgana_magic.vadr_num_alerts
+              "vadr_num_alerts": morgana_magic.vadr_num_alerts,
+              "vadr_frameshift_stop_codon_num_alerts": morgana_magic.vadr_frameshift_stop_codon_num_alerts
             }
         }
       }
@@ -270,6 +271,7 @@ workflow theiacov_ont {
     Float? nanoplot_r1_n50_raw = nanoplot_raw.n50
     Float? nanoplot_r1_mean_q_raw = nanoplot_raw.mean_q
     Float? nanoplot_r1_median_q_raw = nanoplot_raw.median_q
+    Float? nanoplot_r1_gc_percent_raw = nanoplot_raw.gc_percent
     Float? nanoplot_r1_est_coverage_raw = nanoplot_raw.est_coverage
     # Read QC - nanoplot clean outputs
     File? nanoplot_html_clean = nanoplot_clean.nanoplot_html
@@ -281,6 +283,7 @@ workflow theiacov_ont {
     Float? nanoplot_r1_n50_clean = nanoplot_clean.n50
     Float? nanoplot_r1_mean_q_clean = nanoplot_clean.mean_q
     Float? nanoplot_r1_median_q_clean = nanoplot_clean.median_q
+    Float? nanoplot_r1_gc_percent_clean = nanoplot_clean.gc_percent
     Float? nanoplot_r1_est_coverage_clean = nanoplot_clean.est_coverage
     # Read QC - metabuli outputs general
     String? metabuli_version = read_QC_trim.metabuli_version
@@ -381,6 +384,7 @@ workflow theiacov_ont {
     # VADR Annotation QC
     File? vadr_alerts_list = morgana_magic.vadr_alerts_list
     String? vadr_num_alerts = morgana_magic.vadr_num_alerts
+    String? vadr_frameshift_stop_codon_num_alerts = morgana_magic.vadr_frameshift_stop_codon_num_alerts
     File? vadr_feature_tbl_pass = morgana_magic.vadr_feature_tbl_pass
     File? vadr_feature_tbl_fail = morgana_magic.vadr_feature_tbl_fail
     File? vadr_classification_summary_file = morgana_magic.vadr_classification_summary_file

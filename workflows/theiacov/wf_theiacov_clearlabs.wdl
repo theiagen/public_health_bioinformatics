@@ -155,7 +155,8 @@ workflow theiacov_clearlabs {
           "assembly_length_unambiguous": consensus_qc.number_ATCG,
           "number_Degenerate": consensus_qc.number_Degenerate,
           "percent_reference_coverage": consensus_qc.percent_reference_coverage,
-          "vadr_num_alerts": morgana_magic.vadr_num_alerts
+          "vadr_num_alerts": morgana_magic.vadr_num_alerts,
+          "vadr_frameshift_stop_codon_num_alerts": morgana_magic.vadr_frameshift_stop_codon_num_alerts
         }
     }
   }
@@ -173,8 +174,8 @@ workflow theiacov_clearlabs {
     # Read QC - fastq_scan outputs
     Int fastq_scan_num_reads_raw1 = fastq_scan_raw_reads.read1_seq
     Int fastq_scan_num_reads_clean1 = fastq_scan_clean_reads.read1_seq
-    Float fastq_scan_r1_gc_percent_raw = fastq_scan_raw_reads.read1_gc_percent
-    Float fastq_scan_r1_gc_percent_clean = fastq_scan_clean_reads.read1_gc_percent
+    String fastq_scan_r1_gc_percent_raw = fastq_scan_raw_reads.read1_gc_percent
+    String fastq_scan_r1_gc_percent_clean = fastq_scan_clean_reads.read1_gc_percent
     String fastq_scan_version = fastq_scan_raw_reads.fastq_scan_version
     File fastq_scan_raw1_json = fastq_scan_raw_reads.read1_fastq_scan_json
     File fastq_scan_clean1_json = fastq_scan_clean_reads.read1_fastq_scan_json
@@ -247,6 +248,7 @@ workflow theiacov_clearlabs {
     # VADR Annotation QC
     File?  vadr_alerts_list = morgana_magic.vadr_alerts_list
     String? vadr_num_alerts = morgana_magic.vadr_num_alerts
+    String? vadr_frameshift_stop_codon_num_alerts = morgana_magic.vadr_frameshift_stop_codon_num_alerts
     File? vadr_feature_tbl_pass = morgana_magic.vadr_feature_tbl_pass
     File? vadr_feature_tbl_fail = morgana_magic.vadr_feature_tbl_fail
     File? vadr_classification_summary_file = morgana_magic.vadr_classification_summary_file

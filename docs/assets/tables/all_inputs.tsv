@@ -73,6 +73,11 @@ ksnp3_workflow	samplename	Array[String]	The names of the samples being analyzed	
 ksnp4_workflow	assembly_fasta	Array[File]	The assembly files for your samples in FASTA format		Required	kSNP4	general	
 ksnp4_workflow	cluster_name	String	Free text string used to label output files		Required	kSNP4	general	
 ksnp4_workflow	samplename	Array[String]	The names of the samples being analyzed		Required	kSNP4	general	
+limsport_wf	config	File	The configuration file for LIMSport; can be made at <https://theiagen.github.io/limsport/v1.0.0/config-builder/index.html>		Required	LIMSport	general	
+limsport_wf	sample_names	Array[String]	The sample names to generate a LIMS report for (and any controls to perform QC with)		Required	LIMSport	general	
+limsport_wf	terra_project_name	String	The name of your Terra project. You can find this information in the URL of the webpage of your Terra dashboard. For example, if your URL contains #workspaces/example/my_workspace/ then your project name is example		Required	LIMSport	general	
+limsport_wf	terra_table_name	String	The name of the Terra table where your samples can be found. Do not include the entity: prefix, the _id suffix, or the _set_id suffix, just the name of the sample-level data table as listed in the sidebar on lefthand side of the Terra Data tab.		Required	LIMSport	general	
+limsport_wf	terra_workspace_name	String	The name of your Terra workspace where your samples can be found. For example, if your URL contains #workspaces/example/my_workspace/ then your workspace name is my_workspace		Required	LIMSport	general	
 lyveset_workflow	dataset_name	String	Free text string used to label output files		Required	Lyve_SET	general	
 lyveset_workflow	read1	Array[File]	FASTQ files containing read1 sequences; we recommend using cleaned reads instead of raw reads		Required	Lyve_SET	general	
 lyveset_workflow	read2	Array[File]	FASTQ files containing read2 sequences; we recommend using cleaned reads instead of raw reads		Required	Lyve_SET	general	
@@ -84,7 +89,7 @@ mercury_prep_n_batch	gcp_bucket_uri	String	Google bucket where your SRA reads wi
 mercury_prep_n_batch	sample_names	Array[String]	The samples you want to submit		Required	Mercury_Prep_N_Batch	general	
 mercury_prep_n_batch	terra_project_name	String	The name of your Terra project. You can find this information in the URL of the webpage of your Terra dashboard. For example, if your URL contains #workspaces/example/my_workspace/ then your project name is example		Required	Mercury_Prep_N_Batch	general	
 mercury_prep_n_batch	terra_table_name	String	The name of the Terra table where your samples can be found. Do not include the entity: prefix, the _id suffix, or the _set_id suffix, just the name of the sample-level data table as listed in the sidebar on lefthand side of the Terra Data tab.		Required	Mercury_Prep_N_Batch	general	
-mercury_prep_n_batch	terra_workspace_name	String	The name of your Terra workspace where your samples can be found. For example, if your URL contains #workspaces/example/my_workspace/ then your project name is my_workspace		Required	Mercury_Prep_N_Batch	general	
+mercury_prep_n_batch	terra_workspace_name	String	The name of your Terra workspace where your samples can be found. For example, if your URL contains #workspaces/example/my_workspace/ then your workspace name is my_workspace		Required	Mercury_Prep_N_Batch	general	
 metabuli_wf	metabuli_db	File			Required	Metabuli	general	
 metabuli_wf	read1	File	FASTQ file containing read1 sequences		Required	Metabuli	general	
 metabuli_wf	samplename	String	The name of the sample being analyzed		Required	Metabuli	general	
@@ -236,7 +241,7 @@ amrfinderplus_nuc	annotation_format	String	The format of the annotation files		O
 amrfinderplus_nuc	cpu	Int	Number of CPUs to allocate to the task	2	Optional	AMRFinderPlus	runtime	
 amrfinderplus_nuc	detailed_drug_class	Boolean	If set to true, amrfinderplus_amr_classes and amrfinderplus_amr_subclasses outputs will be created	False	Optional	AMRFinderPlus	general	
 amrfinderplus_nuc	disk_size	Int	Amount of storage (in GB) to allocate to the task	50	Optional	AMRFinderPlus	runtime	
-amrfinderplus_nuc	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/ncbi-amrfinderplus:4.2.7-2026-08-07.1	Optional	AMRFinderPlus	docker	
+amrfinderplus_nuc	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/ncbi-amrfinderplus:4.2.7-2026-10-29.1	Optional	AMRFinderPlus	docker	
 amrfinderplus_nuc	gff	File	GFF file provided by Prokka or Bakta when amrfinder_use_gff is set to true. This file is used to determine the location of AMR genes in the genome.		Optional	AMRFinderPlus	general	
 amrfinderplus_nuc	hide_point_mutations	Boolean	If set to true, the output File amrfinderplus_all_report will not include any POINT mutations identified by AMRFinderPlus.	False	Optional	AMRFinderPlus	general	
 amrfinderplus_nuc	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	AMRFinderPlus	runtime	
@@ -249,7 +254,7 @@ amrfinderplus_nuc	use_gff	Boolean	Whether or not to use the GFF and protein FAST
 amrfinderplus_task	cpu	Int	Number of CPUs to allocate to the task	2	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	runtime	
 amrfinderplus_task	detailed_drug_class	Boolean	If set to true, amrfinderplus_amr_classes and amrfinderplus_amr_subclasses outputs will be created	False	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	general	
 amrfinderplus_task	disk_size	Int	Amount of storage (in GB) to allocate to the task	50	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	runtime	
-amrfinderplus_task	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/ncbi-amrfinderplus:4.2.7-2026-08-07.1	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	docker	
+amrfinderplus_task	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/ncbi-amrfinderplus:4.2.7-2026-10-29.1	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	docker	
 amrfinderplus_task	hide_point_mutations	Boolean	If set to true, point mutations are not reported	False	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	general	
 amrfinderplus_task	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	runtime	
 amrfinderplus_task	min_percent_coverage	Float	Minimum proportion of reference gene covered for a BLAST-based hit (Methods BLAST or PARTIAL). Attribute should be a float ranging from 0-1, such as 0.6 (equal to 60% coverage)	0.5	Optional	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT	general	
@@ -522,6 +527,7 @@ clair3_variants_ont	clair3_enable_haploid_precise	Boolean	Enable haploid precise
 clair3_variants_ont	clair3_enable_long_indel	Boolean	Enable long indel calling	False	Optional	Clair3_Variants_ONT	general	
 clair3_variants_ont	clair3_include_all_contigs	Boolean	Call variants on all contigs, should always be true for non-human samples	True	Optional	Clair3_Variants_ONT	general	
 clair3_variants_ont	clair3_memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	Clair3_Variants_ONT	runtime	
+clair3_variants_ont	clair3_min_depth	Int	Minimum coverage required to call a variant (Clair3 --min_coverage)	2	Optional	Clair3_Variants_ONT	general	
 clair3_variants_ont	clair3_model	String	Model name for variant calling (see supported models for available options)	r1041_e82_400bps_sup_v500	Optional	Clair3_Variants_ONT	general	
 clair3_variants_ont	clair3_variant_quality	Int	Minimum variant quality score	2	Optional	Clair3_Variants_ONT	general	
 clean_check_reads	cpu	Int	Number of CPUs to allocate to the task	1	Optional	TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT	runtime	
@@ -688,10 +694,10 @@ dorado_trim	cpu	Int	Number of CPUs to allocate to the task	4	Optional	Dorado_Bas
 dorado_trim	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	Dorado_Basecalling	runtime	
 dorado_trim	docker	String	The Docker container to use for the task. This is not the most up-to-date image since there is a bug with this Dorado subcommand in v0.9.0	us-docker.pkg.dev/general-theiagen/staphb/dorado:0.8.3	Optional	Dorado_Basecalling	docker	
 dorado_trim	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	16	Optional	Dorado_Basecalling	runtime	
-download_terra_table	cpu	Int	Number of CPUs to allocate to the task	1	Optional	Mercury_Prep_N_Batch, Microreact_Export, Terra_2_ENA	runtime	
-download_terra_table	disk_size	Int	Amount of storage (in GB) to allocate to the task	10	Optional	Mercury_Prep_N_Batch, Microreact_Export, Terra_2_ENA	runtime	
-download_terra_table	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/terra-tools:2026-11-20	Optional	Mercury_Prep_N_Batch, Microreact_Export, Terra_2_ENA	docker	
-download_terra_table	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	2	Optional	Mercury_Prep_N_Batch, Microreact_Export, Terra_2_ENA	runtime	
+download_terra_table	cpu	Int	Number of CPUs to allocate to the task	1	Optional	LIMSport, Mercury_Prep_N_Batch, Microreact_Export, Terra_2_ENA	runtime	
+download_terra_table	disk_size	Int	Amount of storage (in GB) to allocate to the task	10	Optional	LIMSport, Mercury_Prep_N_Batch, Microreact_Export, Terra_2_ENA	runtime	
+download_terra_table	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/terra-tools:2026-11-20	Optional	LIMSport, Mercury_Prep_N_Batch, Microreact_Export, Terra_2_ENA	docker	
+download_terra_table	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	2	Optional	LIMSport, Mercury_Prep_N_Batch, Microreact_Export, Terra_2_ENA	runtime	
 est_genome_length	cpu	Int	Number of CPUs to allocate to the task	1	Optional	TheiaViral_Illumina_PE, TheiaViral_ONT	runtime	
 est_genome_length	disk_size	Int	Amount of storage (in GB) to allocate to the task	50	Optional	TheiaViral_Illumina_PE, TheiaViral_ONT	runtime	
 est_genome_length	docker	String	Docker image to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/ncbi-datasets:18.9.0-python-jq	Optional	TheiaViral_Illumina_PE, TheiaViral_ONT	docker	
@@ -921,7 +927,7 @@ freyja	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optio
 freyja	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/freyja:2.0.3	Optional	Freyja_FASTQ	docker	
 freyja	eps	Float	The minimum lineage abundance cut-off value	0.001	Optional	Freyja_FASTQ	general	
 freyja	freyja_lineage_yml	File	Lineage hierarchy file in yaml format used in conjunction with `depth_cutoff`		Optional	Freyja_FASTQ	general	
-freyja	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	Freyja_FASTQ	runtime	
+freyja	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	16	Optional	Freyja_FASTQ	runtime	
 freyja	number_bootstraps	Int	The number of bootstraps to perform (only used if bootstrap = true)	100	Optional	Freyja_FASTQ	general	
 freyja	update_db	Boolean	Updates the Freyja reference files (the usher barcodes and lineage metadata files) but will not save them as output (use Freyja_Update for that purpose). If set to true, the freyja_lineage_metadata and freyja_barcodes files are not required.	False	Optional	Freyja_FASTQ	general	True
 freyja_dashboard	dashboard_intro_text	File	A file containing the text to be contained at the top of the dashboard.	SARS-CoV-2 lineage de-convolution performed by the Freyja workflow (<https://github.com/andersen-lab/Freyja>).	Optional	Freyja_Dashboard	general	True
@@ -934,7 +940,7 @@ freyja_dashboard_task	memory	Int	Amount of memory/RAM (in GB) to allocate to the
 freyja_dashboard_task	mincov	Float	The minimum genome coverage used as a cut-off of data to include in the dashboard. Default is set to 60 by the freyja command-line tool (not a WDL task default, per se)		Optional	Freyja_Dashboard	general	
 freyja_dashboard_task	scale_by_viral_load	Boolean	If set to true, averages samples taken the same day while taking viral load into account	False	Optional	Freyja_Dashboard	general	
 freyja_dashboard_task	thresh	Float	The minimum lineage abundance cut-off value		Optional	Freyja_Dashboard	general	
-freyja_fastq	call_read_qc_trim	Boolean	When false QC steps will be skipped	True	Optional	Freyja_FASTQ	general	
+freyja_fastq	call_read_qc_trim	Boolean	When false QC steps will be skipped. Setting to false is incompatible with providing a qc_check_table	True	Optional	Freyja_FASTQ	general	
 freyja_fastq	collection_date	String	Collection date of wastewater sample (YYYY-MM-DD)		Optional	Freyja_FASTQ	general	
 freyja_fastq	collection_site	String	Collection site of wastewater sample		Optional	Freyja_FASTQ	general	
 freyja_fastq	depth_cutoff	Int	The minimum coverage depth with which to exclude sites below this value and group identical barcodes -- THIS MAY NOT WORK FOR NON-SARS-COV-2 ORGANISMS!		Optional	Freyja_FASTQ	general	
@@ -948,7 +954,7 @@ freyja_fastq	latitude	Float	Latitude of wastewater sample collection site		Optio
 freyja_fastq	longitude	Float	Longitude of wastewater sample collection site		Optional	Freyja_FASTQ	general	
 freyja_fastq	ont	Boolean	Indicates if the input data is derived from an ONT instrument.	False	Optional	Freyja_FASTQ	general	
 freyja_fastq	primer_bed	File	The bed file containing the primers used when sequencing was performed		Optional	Freyja_FASTQ	general	
-freyja_fastq	qc_check_table	File	TSV containing values to check quality control metrics		Optional	Freyja_FASTQ	general	
+freyja_fastq	qc_check_table	File	TSV containing values to check quality control metrics. Incompatible with setting call_read_qc_trim to false		Optional	Freyja_FASTQ	general	
 freyja_fastq	read2	File	Illumina reverse read file in FASTQ file format (compression optional)		Optional	Freyja_FASTQ	general	
 freyja_fastq	reference_gff	File	The GFF file for reference; should match the reference used for alignment (Wuhan-Hu-1)		Optional	Freyja_FASTQ	general	
 freyja_fastq	run_qualimap	Boolean	When set to true, will run qualimap and provide custom visuals	True	Optional	Freyja_FASTQ	general	
@@ -1195,6 +1201,15 @@ ksnp4_workflow	data_summary_terra_table	String	The name of the sample-level Terr
 ksnp4_workflow	data_summary_terra_workspace	String	The name of the Terra workspace you are in. This can be found at the top of the webpage, or in the URL after the billing project.		Optional	kSNP4	general	
 ksnp4_workflow	midpoint_root_tree	Boolean	If true, midpoint root the final tree	True	Optional	kSNP4	general	
 ksnp4_workflow	phandango_coloring	Boolean	Boolean variable that tells the data summary task and the reorder matrix task to include a suffix that enables consistent coloring on Phandango; by default, this suffix is not added. To add this suffix set this variable to true.	False	Optional	kSNP4	general	
+limsport	allow_file_parsing	Boolean	Set to true to allow for your configuration file to indicate additional file parsing bash commands.	False	Optional	LIMSport	general	
+limsport	cpu	Int	Number of CPUs to allocate to the task	1	Optional	LIMSport	runtime	
+limsport	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	LIMSport	runtime	
+limsport	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/limsport:1.0.0	Optional	LIMSport	docker	
+limsport	include_qc_fails	Boolean	Set to true to include QC fails in the LIMS report output	False	Optional	LIMSport	general	
+limsport	max_file_parsing_failures	Int	Set this to indicate the number of failures that are allowed to occur when parsing a file before ending the run (by default, there is no limit) 		Optional	LIMSport	general	
+limsport	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	2	Optional	LIMSport	runtime	
+limsport	output_delimiter	String	The column delimiter for the output file	,	Optional	LIMSport	general	
+limsport	output_prefix	String	The name to prefix the title of the output files	limsport	Optional	LIMSport	general	
 lyveset	allowedFlanking	Int	Allowed flanking distance in base pairs. Nucleotides this close together cannot be considered as high-quality.	0	Optional	Lyve_SET	general	
 lyveset	cpu	Int	Number of CPUs to allocate to the task	16	Optional	Lyve_SET	runtime	
 lyveset	disk_size	Int	Amount of storage (in GB) to allocate to the task	250	Optional	Lyve_SET	runtime	
@@ -1585,7 +1600,7 @@ morgana_magic	read2	File	Internal component, do not modify		Optional	TheiaCoV_Cl
 morgana_magic	reference_gene_locations_bed	File	Use to provide locations of interest where average coverage will be calculated		Optional	TheiaCoV_FASTA_Batch	general	
 morgana_magic	vadr_cpu	Int	Number of CPUs to allocate to the task	4	Optional	TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT	runtime	
 morgana_magic	vadr_disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT	runtime	
-morgana_magic	vadr_docker_image	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/vadr:1.6.4	Optional	TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT	docker	
+morgana_magic	vadr_docker_image	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/vadr:1.7.2-slim	Optional	TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT	docker	
 morgana_magic	vadr_max_length	Int	Maximum length for the fasta-trim-terminal-ambigs.pl VADR script		Optional	TheiaCoV_FASTA_Batch, TheiaViral_Illumina_PE, TheiaViral_ONT	general	
 morgana_magic	vadr_memory	Int	Amount of memory/RAM (in GB) to allocate to the task		Optional	TheiaCoV_FASTA_Batch, TheiaViral_Illumina_PE, TheiaViral_ONT	runtime	True
 morgana_magic	vadr_min_length	Int	Minimum length for the fasta-trim-terminal-ambigs.pl VADR script	50	Optional	TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT	general	
@@ -1598,12 +1613,12 @@ mutation_context	docker	String	The Docker container to use for the task	us-docke
 mutation_context	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	4	Optional	Augur	runtime	
 nanoplot_clean	cpu	Int	Number of CPUs to allocate to the task	4	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	runtime	
 nanoplot_clean	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	runtime	
-nanoplot_clean	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/nanoplot:1.40.0	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	docker	
+nanoplot_clean	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	docker	
 nanoplot_clean	max_length	Int	The maximum length of clean reads, for which reads longer than the length specified will be hidden.	100000	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	general	
 nanoplot_clean	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	16	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	runtime	
 nanoplot_raw	cpu	Int	Number of CPUs to allocate to the task	4	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	runtime	
 nanoplot_raw	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	runtime	
-nanoplot_raw	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/nanoplot:1.40.0	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	docker	
+nanoplot_raw	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	docker	
 nanoplot_raw	max_length	Int	The maximum length of clean reads, for which reads longer than the length specified will be hidden.	100000	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	general	
 nanoplot_raw	memory	Int	Amount of memory/RAM (in GB) to allocate to the task	16	Optional	Freyja_FASTQ, TheiaCoV_ONT, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_ONT	runtime	
 nanoq	cpu	Int	Number of CPUs to allocate to the task	2	Optional	TheiaViral_ONT	runtime	
@@ -2605,7 +2620,7 @@ theiaviral_ont	extract_unclassified	Boolean	True/False that determines if unclas
 theiaviral_ont	genome_length	Int	Expected genome length of taxon of interest		Optional	TheiaViral_ONT	general	
 theiaviral_ont	host	String	Host taxon/accession to dehost reads, if provided		Optional	TheiaViral_ONT	general	
 theiaviral_ont	min_allele_freq	Float	Minimum allele frequency required for a variant to populate the consensus sequence	0.6	Optional	TheiaViral_ONT	general	
-theiaviral_ont	min_depth	Int	Minimum read depth required for a variant to populate the consensus sequence	10	Optional	TheiaViral_ONT	general	
+theiaviral_ont	min_depth	Int	Minimum read depth required for a variant to populate the consensus sequence; also the minimum coverage for Clair3 to call a variant	10	Optional	TheiaViral_ONT	general	
 theiaviral_ont	min_map_quality	Int	Minimum mapping quality required for read alignments	20	Optional	TheiaViral_ONT	general	
 theiaviral_ont	read_extraction_rank	String	Taxonomic rank to use for read extraction - limits taxons to only those within the specified ranks.	family	Optional	TheiaViral_ONT	general	
 theiaviral_ont	reference_fasta	File	Reference genome in FASTA format		Optional	TheiaViral_ONT	general	
@@ -2663,7 +2678,7 @@ usher	reference_genome	File	Required for organisms other than sars-cov-2, mpox, 
 usher	subtree_size	Int	Indicates how many of the closest-related samples you want to show in a subtree; more subtrees are made if there is more sequence diversity in the set of input samples (multiple subtrees are only generated if this workflow is run on the set level).	20	Optional	Usher	general	
 vadr	cpu	Int	Number of CPUs to allocate to the task	4	Optional	VADR_Update	runtime	
 vadr	disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	VADR_Update	runtime	
-vadr	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/vadr:1.6.4	Optional	VADR_Update	docker	
+vadr	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/staphb/vadr:1.7.2-slim	Optional	VADR_Update	docker	
 vadr	min_length	Int	Minimum length subsequence to possibly replace Ns for the fasta-trim-terminal-ambigs.pl VADR script	50	Optional	VADR_Update	general	
 vadr_update	organism	String	Target organism for VADR	sars-cov-2	Optional	VADR_Update	general	
 vadr_update	vadr_max_length	Int	Maximum length for the fasta-trim-terminal-ambigs.pl VADR script	30000	Optional	VADR_Update	general	True
@@ -2671,8 +2686,8 @@ vadr_update	vadr_memory	Int	Amount of memory/RAM (in GB) to allocate to the task
 vadr_update	vadr_model_file	File	Path to the a tar + gzipped VADR model file	gs://theiagen-public-resources-rp/reference_data/databases/vadr_models/vadr-models-sarscov2-1.6.3-1.tar.gz	Optional	VADR_Update	database	True
 vadr_update	vadr_opts	String	Options for the v-annotate.pl VADR script	--noseqnamemax --glsearch -s -r --nomisc --mkey sarscov2 --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --out_allfasta	Optional	VADR_Update	general	True
 vadr_update	vadr_skip_length	Int	Minimum assembly length (unambiguous) to run VADR	10000	Optional	VADR_Update	general	True
-version_capture	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/alpine-plus-bash:3.20.0	Optional	AMRFinderPlus, AMR_Search, Allele_Clustering, Assembly_Fetch, Augur, Augur_Prep, BaseSpace_Fetch, Cauris_CladeTyper, Clair3_Variants_ONT, Concatenate_Column_Content, Concatenate_Illumina_Lanes, Core_Gene_SNP, Dorado_Basecalling, Fetch_SRR_Accession, Find_Shared_Variants, Freyja_Dashboard, Freyja_FASTQ, Freyja_Plot, Gambit_Query, Kraken_PE, Kraken_SE, Lyve_SET, MashTree_FASTA, Mercury_Prep_N_Batch, Metabuli, NCBI_Scrub_PE, NCBI_Scrub_SE, Nextclade_Batch, Pangolin_Update, PhyloCompare, RASUSA, Rename_FASTQ, SRA_Fetch, Snippy_Streamline, Snippy_Streamline_FASTA, Snippy_Tree, Snippy_Variants, TBProfiler_tNGS, Terra_2_ENA, Terra_2_NCBI, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaMeta_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT, TheiaValidate, TheiaViral_Illumina_PE, TheiaViral_ONT, TheiaViral_Panel, Transfer_Column_Content, Usher, VADR_Update, Zip_Column_Content, kSNP3, kSNP4	docker	
-version_capture	timezone	String	Set the time zone to get an accurate date of analysis (uses UTC by default)		Optional	AMRFinderPlus, AMR_Search, Allele_Clustering, Assembly_Fetch, Augur, Augur_Prep, BaseSpace_Fetch, Cauris_CladeTyper, Clair3_Variants_ONT, Concatenate_Column_Content, Concatenate_Illumina_Lanes, Core_Gene_SNP, Dorado_Basecalling, Fetch_SRR_Accession, Find_Shared_Variants, Freyja_Dashboard, Freyja_FASTQ, Freyja_Plot, Gambit_Query, Kraken_PE, Kraken_SE, Lyve_SET, MashTree_FASTA, Mercury_Prep_N_Batch, Metabuli, NCBI_Scrub_PE, NCBI_Scrub_SE, Nextclade_Batch, Pangolin_Update, PhyloCompare, RASUSA, Rename_FASTQ, SRA_Fetch, Snippy_Streamline, Snippy_Streamline_FASTA, Snippy_Tree, Snippy_Variants, TBProfiler_tNGS, Terra_2_ENA, Terra_2_NCBI, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaMeta_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT, TheiaValidate, TheiaViral_Illumina_PE, TheiaViral_ONT, TheiaViral_Panel, Transfer_Column_Content, Usher, VADR_Update, Zip_Column_Content, kSNP3, kSNP4	general	
+version_capture	docker	String	The Docker container to use for the task	us-docker.pkg.dev/general-theiagen/theiagen/alpine-plus-bash:3.20.0	Optional	AMRFinderPlus, AMR_Search, Allele_Clustering, Assembly_Fetch, Augur, Augur_Prep, BaseSpace_Fetch, Cauris_CladeTyper, Clair3_Variants_ONT, Concatenate_Column_Content, Concatenate_Illumina_Lanes, Core_Gene_SNP, Dorado_Basecalling, Fetch_SRR_Accession, Find_Shared_Variants, Freyja_Dashboard, Freyja_FASTQ, Freyja_Plot, Gambit_Query, Kraken_PE, Kraken_SE, LIMSport, Lyve_SET, MashTree_FASTA, Mercury_Prep_N_Batch, Metabuli, NCBI_Scrub_PE, NCBI_Scrub_SE, Nextclade_Batch, Pangolin_Update, PhyloCompare, RASUSA, Rename_FASTQ, SRA_Fetch, Snippy_Streamline, Snippy_Streamline_FASTA, Snippy_Tree, Snippy_Variants, TBProfiler_tNGS, Terra_2_ENA, Terra_2_NCBI, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaMeta_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT, TheiaValidate, TheiaViral_Illumina_PE, TheiaViral_ONT, TheiaViral_Panel, Transfer_Column_Content, Usher, VADR_Update, Zip_Column_Content, kSNP3, kSNP4	docker	
+version_capture	timezone	String	Set the time zone to get an accurate date of analysis (uses UTC by default)		Optional	AMRFinderPlus, AMR_Search, Allele_Clustering, Assembly_Fetch, Augur, Augur_Prep, BaseSpace_Fetch, Cauris_CladeTyper, Clair3_Variants_ONT, Concatenate_Column_Content, Concatenate_Illumina_Lanes, Core_Gene_SNP, Dorado_Basecalling, Fetch_SRR_Accession, Find_Shared_Variants, Freyja_Dashboard, Freyja_FASTQ, Freyja_Plot, Gambit_Query, Kraken_PE, Kraken_SE, LIMSport, Lyve_SET, MashTree_FASTA, Mercury_Prep_N_Batch, Metabuli, NCBI_Scrub_PE, NCBI_Scrub_SE, Nextclade_Batch, Pangolin_Update, PhyloCompare, RASUSA, Rename_FASTQ, SRA_Fetch, Snippy_Streamline, Snippy_Streamline_FASTA, Snippy_Tree, Snippy_Variants, TBProfiler_tNGS, Terra_2_ENA, Terra_2_NCBI, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaMeta_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT, TheiaValidate, TheiaViral_Illumina_PE, TheiaViral_ONT, TheiaViral_Panel, Transfer_Column_Content, Usher, VADR_Update, Zip_Column_Content, kSNP3, kSNP4	general	
 wf_microreact_export	access_token	String	Users token used to upload projects to their Microreact account		Optional	Microreact_Export	general	
 wf_microreact_export	date_column	String	Column within the input Terra table to be used as the date designation		Optional	Microreact_Export	general	
 wf_microreact_export	download_table	Boolean	When true, will download th specified Terra table	True	Optional	Microreact_Export	general	

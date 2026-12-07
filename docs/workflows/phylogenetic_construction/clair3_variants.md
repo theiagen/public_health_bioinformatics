@@ -88,6 +88,9 @@ The `Clair3_Variants` workflow processes Oxford Nanopore Technologies (ONT) sequ
     - Small insertions and deletions (indels)
     - Structural variants
 
+    ??? dna "`clair3_min_depth` input parameter"
+        This parameter sets the minimum coverage required for `clair3` to call a variant (`--min_coverage`). Positions with coverage below this value are not considered for variant calling. The default value is `2`, matching the Clair3 default.
+
     !!! techdetails "Clair3 Technical Details"
         |  | Links |
         | --- | --- |
