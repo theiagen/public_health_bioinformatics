@@ -27,6 +27,8 @@ task snpeff {
   # file suffixes reflect whether the extracted subset or the full VCF was annotated
   Boolean extract = defined(query_genes) || defined(bedfile)
   String vcf_scope = if extract then "extracted" else "full"
+  # cap the JVM heap at ~85% of the task memory, leaving headroom for metaspace and native memory
+  Int java_heap_mb = floor(memory * 1000 * 0.85)
   command <<<
     # fail hard
     set -euo pipefail
@@ -36,7 +38,7 @@ task snpeff {
     theiagene --version | cut -d ' ' -f 2 | tee THEIAGENE_VERSION
 
     # cap the JVM heap for every downstream snpeff call
-    export JAVA_TOOL_OPTIONS="-Xmx~{memory}G"
+    export JAVA_TOOL_OPTIONS="-Xmx~{java_heap_mb}m"
 
     # SnpEff genome IDs become config keys, so restrict the samplename to safe characters
     genome_id=$(echo "~{samplename}" | sed 's/[^A-Za-z0-9._-]/_/g')
