@@ -194,7 +194,7 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
         - `gene_reference_fasta_used`, `gene_reference_gff_used`, and `gene_query` report the FASTA, GFF, and query used by the gene-level modules
 
     !!! info "_C. auris_ genome-wide statistics derive from the genome reference"
-        The genome-wide outputs (`genome_mapping_*`, the `bwa_genome_variants_*`/`minimap2_genome_variants_*` alignment, and the `gatk_genome_variants_*`/`clair3_genome_variants_*` variants) are computed against `genome_reference_fasta_used` (the clade-specific reference by default), as are the `genome_mapping_*` metrics evaluated by `qc_check`. The gene-level outputs (`gene_coverage_*` and `snpeff_gene_variants_*`) are computed from a separate alignment against `gene_reference_fasta_used` (B11205 by default), which is not output, so the genome-wide alignment and variants may not reflect gene-level results.
+        The genome-wide outputs (`genome_mapping_*`, the `bwa_genome_variants_*`/`minimap2_genome_variants_*` alignment, and the `gatk_genome_variants_*`/`clair3_genome_variants_*` variants) are computed against `genome_reference_fasta_used` (the clade-specific reference by default), as are the `genome_mapping_*` metrics evaluated by `qc_check`. The gene-level outputs (`gene_coverage_*` and `snpeff_gene_variants_*`) are computed from a separate alignment against `gene_reference_fasta_used` (B11205 by default), so the genome-wide alignment and variants may not reflect gene-level results.
 
     The default gene query is:
 
