@@ -130,6 +130,9 @@
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/public_data_sharing/mercury_prep_n_batch/</loc>
       </url>
       <url>
+        <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/public_data_sharing/seqsender/</loc>
+      </url>
+      <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/public_data_sharing/terra_2_ena/</loc>
       </url>
       <url>
@@ -248,6 +251,9 @@
       </url>
       <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/standalone/rename_fastq/</loc>
+      </url>
+      <url>
+        <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/public_data_sharing/seqsender/</loc>
       </url>
       <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/data_import/sra_fetch/</loc>
@@ -488,6 +494,9 @@
       </url>
       <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/standalone/rename_fastq/</loc>
+      </url>
+      <url>
+        <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/public_data_sharing/seqsender/</loc>
       </url>
       <url>
         <loc>https://theiagen.github.io/public_health_bioinformatics/main/workflows/phylogenetic_construction/snippy_streamline/</loc>
