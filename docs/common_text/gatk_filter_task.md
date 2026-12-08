@@ -3,7 +3,7 @@ title: Task Fragment `gatk_filter`
 fragment: true
 ---
 ??? task "`gatk_filter`: Variant Filtering (Illumina)"
-    This task hard-filters the genotyped GVCF using [GATK](https://gatk.broadinstitute.org/) `VariantFiltration`, then extracts the filtered records with `SelectVariants`.
+    This task hard-filters the genotyped VCF using [GATK](https://gatk.broadinstitute.org/) `VariantFiltration`, then extracts the filtered records with `SelectVariants`.
 
     !!! info "Outputs"
         - `gatk_genome_variants_unfiltered_vcf` — the genotyped VCF from `gatk_variants`, before `VariantFiltration` is applied.

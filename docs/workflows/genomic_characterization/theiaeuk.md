@@ -117,7 +117,7 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
 
     Two data-type-specific tracks are supported:
 
-    - **Illumina (paired-end):** reads are aligned to the reference with `BWA`, variants are called with `gatk_variants`, and the genotyped GVCF is filtered with `gatk_filter`.
+    - **Illumina (paired-end):** reads are aligned to the reference with `BWA`, variants are called with `gatk_variants`, and the genotyped VCF is filtered with `gatk_filter`.
     - **ONT:** reads are aligned with `minimap2` and variants are called and filtered with `Clair3`.
 
     ??? dna "`reference_fasta` input parameter (whole genome variant calling)"
