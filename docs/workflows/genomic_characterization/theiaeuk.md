@@ -124,7 +124,7 @@ All input reads are processed through "core tasks" in the TheiaEuk workflows. Th
         The reference FASTA used for read alignment and whole genome variant calling. By default, an organism-specific reference genome is selected automatically. For _C. auris_, a clade-specific reference is identified by the CladeTyper task by default. For any other identified organism (e.g. _Candida albicans_), variant calling only runs if `reference_fasta` is supplied by the user.
 
     ??? dna "`reference_gff` input parameter (non-_C. auris_ gene variant reporting)"
-        The annotated reference (General Features Format, GFF) used by the `gene_coverage` and `snpeff_gene_variants` tasks to extract query genes into genomic coordinates. A user-supplied `reference_gff` always takes precedence. When it is not provided, an organism-specific default is selected automatically if a default organism is identified:
+        The annotated reference (General Features Format, GFF) used by the `gene_coverage` and `snpeff_gene_variants` tasks to extract query genes into genomic coordinates. A user-supplied `reference_gff` always takes precedence. When it is not provided, an organism-specific default is selected automatically if a default organism is identified (see the organism-specific sections below).
 
         !!! warning "Keep the FASTA and GFF matched"
             The reference FASTA and GFF must use the same assembly. If a custom `reference_fasta` is provided, an associated `reference_gff` must also be provided (and vice versa).
