@@ -22,7 +22,7 @@ task gene_coverage {
 
     String? organism # used to determine if S gene coverage should be reported for SARS-CoV-2
 
-    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/snpeff:5.4c-dev"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/snpeff:5.4c"
     Int disk_size = 100
     Int memory = 8
     Int cpu = 2

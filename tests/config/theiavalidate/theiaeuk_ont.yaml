@@ -34,6 +34,16 @@ columns:
     method: exact
   gambit_predicted_taxon_rank:
     method: exact
+  genome_mapping_percent_coverage:
+    mappings: ["theiaeuk_snippy_variants_percent_ref_coverage"] # <= 4.3.0 compatibility
+    method: percent_diff
+    threshold: 0.05
+    type: float
+  genome_mapping_percentage_mapped_reads:
+    mappings: ["theiaeuk_snippy_variants_num_reads_aligned"] # <= 4.3.0 compatibility
+    method: percent_diff
+    threshold: 0.05
+    type: float
   merlin_tag:
     method: exact
   n50_value:
