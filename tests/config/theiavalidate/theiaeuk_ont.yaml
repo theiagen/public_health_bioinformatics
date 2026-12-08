@@ -44,6 +44,11 @@ columns:
     method: percent_diff
     threshold: 0.05
     type: float
+  genome_mapping_total_variants:
+    mappings: ["theiaeuk_snippy_variants_num_variants"] # <= 4.3.0 compatibility
+    method: percent_diff
+    threshold: 0.05
+    type: float
   merlin_tag:
     method: exact
   n50_value:
