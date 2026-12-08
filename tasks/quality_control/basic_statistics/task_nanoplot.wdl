@@ -8,7 +8,7 @@ task nanoplot {
     Int? est_genome_length
 
     Int disk_size = 100
-    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit-dev"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit"
     Int memory = 16
     Int cpu = 4
   }
@@ -66,8 +66,8 @@ task nanoplot {
       echo "DEBUG: GC content in $(basename ~{read1}): $(cat GC_PERCENT)"
       # add GC content to the NanoStats file alongside the other summary statistics
       awk -F'\t' -v OFS='\t' -v gc="$(cat GC_PERCENT)" '{print} $1 == "median_qual" {print "gc_percent", gc}' \
-        ~{samplename}_NanoStats.txt > tmp.txt
-      mv tmp.txt ~{samplename}_NanoStats.txt
+        ~{samplename}_NanoStats.txt > tmp.txt \
+        && mv tmp.txt ~{samplename}_NanoStats.txt
 
       if [ ~{if defined(est_genome_length)  then "true" else "false" } == true ]; then
         # estimate coverage

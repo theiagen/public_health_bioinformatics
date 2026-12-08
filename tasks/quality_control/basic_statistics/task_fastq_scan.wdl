@@ -90,13 +90,13 @@ task fastq_scan {
     awk -F'\t' 'NR==2 {print $18}' seqkit_stats.tsv > READ1_GC_PERCENT
     echo "DEBUG: GC content in $(basename ~{read1}): $(cat READ1_GC_PERCENT)"
     # add GC content to the fastq-scan json alongside the other qc_stats
-    jq --arg gc "$(cat READ1_GC_PERCENT)" '.qc_stats.gc_percent = ($gc | tonumber? // null)' ~{read1_name}_fastq-scan.json > tmp.json
-    mv tmp.json ~{read1_name}_fastq-scan.json
+    jq --arg gc "$(cat READ1_GC_PERCENT)" '.qc_stats.gc_percent = ($gc | tonumber? // null)' ~{read1_name}_fastq-scan.json > tmp.json \
+      && mv tmp.json ~{read1_name}_fastq-scan.json
     if [[ -n "~{read2}" ]]; then
       awk -F'\t' 'NR==3 {print $18}' seqkit_stats.tsv > READ2_GC_PERCENT
       echo "DEBUG: GC content in $(basename ~{read2}): $(cat READ2_GC_PERCENT)"
-      jq --arg gc "$(cat READ2_GC_PERCENT)" '.qc_stats.gc_percent = ($gc | tonumber? // null)' ~{read2_name}_fastq-scan.json > tmp.json
-      mv tmp.json ~{read2_name}_fastq-scan.json
+      jq --arg gc "$(cat READ2_GC_PERCENT)" '.qc_stats.gc_percent = ($gc | tonumber? // null)' ~{read2_name}_fastq-scan.json > tmp.json \
+        && mv tmp.json ~{read2_name}_fastq-scan.json
     fi
 
     awk -v n1="${read1_seqs}" -v v1="$(cat READ1_MEAN_QUALITY)" -v n2="${read2_seqs}" -v v2="$(cat READ2_MEAN_QUALITY)" \

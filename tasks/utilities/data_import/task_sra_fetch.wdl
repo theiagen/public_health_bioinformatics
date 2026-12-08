@@ -4,7 +4,7 @@ version 1.0
 task fastq_dl_sra {
   input {
     String sra_accession
-    String docker = "us-docker.pkg.dev/general-theiagen/biocontainers/fastq-dl:2.0.4--pyhdfd78af_0"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/fastq-dl-enafree:2.0.4-patch1"
     Int disk_size = 100
     Int cpu = 2
     Int memory = 8
