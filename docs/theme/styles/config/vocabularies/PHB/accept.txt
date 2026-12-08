@@ -325,6 +325,7 @@ alleles
 amplicon
 amplicons
 antimicrobials
+aneuploid
 archaea
 asd
 assembly_fasta
@@ -342,6 +343,7 @@ basepairs
 baumannii
 bcftools
 bedtools
+bgzipped
 biocides
 bioinformatic
 bioinformatics
@@ -421,6 +423,7 @@ genotyping
 geospatial
 gisaid_credentials
 gonorrhoeae
+gzipped
 hac
 hicap
 homopolymer
