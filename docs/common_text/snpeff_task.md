@@ -45,7 +45,7 @@ fragment: true
         Variant annotation uses the same gene selection inputs as the `gene_coverage` task:
 
         - `query_genes` extracts gene coordinates from the reference GFF by matching the `product` or `locus_tag` qualifier of gene/CDS entries. Matching is substring-based and case-insensitive unless `query_exact_match` is set to `true`
-        - `query_genes_bed` supplies gene names from the fourth column of the BED file when `query_genes` is not supplied; coordinates are always taken from the reference GFF
+        - `query_genes_bed` takes precedence over `query_genes`; each BED region is used as written for the extraction coordinates and labelled by the BED name column (column 4). Regions must fall within a gene annotated in the reference GFF to be reported
         - If neither is supplied, the entire VCF is annotated
 
     ??? dna "`suppressed_variants` input parameter and synonymous mutations"
