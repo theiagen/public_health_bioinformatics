@@ -22,7 +22,7 @@ fragment: true
     | `gatk_filter_max_strand_odds_ratio` | `strand_odds_ratio_filter` | `SOR > value` | the strand odds ratio exceeds the threshold |
 
     ??? dna "`gatk_filter_expression` input parameter"
-        A free-form [JEXL expression](https://gatk.broadinstitute.org/hc/en-us/articles/360035891011-JEXL-filtering-expressions) for custom filtering (annotated with the filter name `user_filter`. Use this for compound or non-standard criteria not covered by the named threshold inputs).
+        A free-form [JEXL expression](https://gatk.broadinstitute.org/hc/en-us/articles/360035891011-JEXL-filtering-expressions) for custom filtering (annotated with the filter name `user_filter`). Use this for compound or non-standard criteria not covered by the named threshold inputs.
 
     !!! techdetails "GATK Filter Technical Details"
         |  | Links |

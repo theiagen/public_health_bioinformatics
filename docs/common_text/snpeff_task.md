@@ -28,7 +28,7 @@ fragment: true
 
     The `snpeff_gene_variants_hits_abbreviated` output condenses each entry into `<query>:<amino acid change>` using one-letter residue codes (e.g. `FKS1:S639F`), falling back to `<query>:<nucleotide change>` (e.g. `FKS1:428A>G`) for a variant with no protein change (e.g. a partial transcript or intron). When no variants are reported, both outputs read `No unsuppressed variants detected: <query_genes>`, with the `query_genes_bed` file name in place of `<query_genes>` when a BED is supplied.
 
-    Entries are omitted if: any of their consequence terms are listed in `suppressed_variants` (see below), they are not annotated against a transcript (e.g. `intergenic_region`, incomplete transcript, or lacking a stop codon), resolve to neither a coding nor a protein change, and if the variant cannot be traced back to a gene product in the reference GFF. The full set of annotations is retained in `snpeff_gene_variants_vcf`, alongside SnpEff's HTML summary (`snpeff_gene_variants_summary_html`). Every reported entry is also tabulated in `snpeff_gene_variants_report_tsv` as follows:
+    Entries are omitted if: any of their consequence terms are listed in `suppressed_variants` (see below), they are not annotated against a transcript (e.g. `intergenic_region`, incomplete transcript, or lacking a stop codon), resolve to neither a coding nor a protein change, or if the variant cannot be traced back to a gene product in the reference GFF. The full set of annotations is retained in `snpeff_gene_variants_vcf`, alongside SnpEff's HTML summary (`snpeff_gene_variants_summary_html`). Every reported entry is also tabulated in `snpeff_gene_variants_report_tsv` as follows:
 
     | Column | Content | Example |
     | --- | --- | --- |
@@ -46,7 +46,7 @@ fragment: true
 
         - `query_genes` extracts gene coordinates from the reference GFF by matching the `product` or `locus_tag` qualifier of gene/CDS entries. Matching is substring-based and case-insensitive unless `query_exact_match` is set to `true`
         - `query_genes_bed` takes precedence over `query_genes`; each BED region is used as written for the extraction coordinates and labelled by the BED name column (column 4). Regions must fall within a gene annotated in the reference GFF to be reported
-        - If neither is supplied, the entire VCF is annotated
+        - If neither is supplied, the entire VCF is annotated (a GFF is _required_ for TheiaEuk)
 
     ??? dna "`suppressed_variants` input parameter and synonymous mutations"
         `suppressed_variants` is a comma-delimited list of [SnpEff consequence terms](https://pcingola.github.io/SnpEff/snpeff/inputoutput/) whose annotations are excluded from `snpeff_gene_variants_hits`, `snpeff_gene_variants_hits_abbreviated`, and `snpeff_gene_variants_report_tsv`. An annotation is excluded if any of its consequence terms are listed. By default, `synonymous_variant` are suppressed and can be exposed if `suppressed_variants` is populated with different consequence terms or an empty string (`""`). Suppressed annotations are still retained in `snpeff_gene_variants_vcf`.

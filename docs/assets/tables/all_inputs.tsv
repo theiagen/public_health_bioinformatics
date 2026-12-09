@@ -1283,7 +1283,7 @@ medea_magic	clair3_enable_long_indel	Boolean	Enable long indel calling	False	Opt
 medea_magic	clair3_include_all_contigs	Boolean	Call variants on all contigs, should always be true for non-human samples	True	Optional	TheiaEuk_ONT	general	
 medea_magic	clair3_memory	Int	Amount of memory/RAM (in GB) to allocate to the task	8	Optional	TheiaEuk_ONT	runtime	
 medea_magic	clair3_min_depth	Int	Minimum coverage required for Clair3 to call a variant (--min_coverage)	2	Optional	TheiaEuk_ONT	general	
-medea_magic	clair3_min_variant_quality	Int	Minimum variant quality (QUAL) to declare a variant passing 	2	Optional	TheiaEuk_ONT	general	
+medea_magic	clair3_min_variant_quality	Int	Minimum variant quality (QUAL) to declare a variant passing	2	Optional	TheiaEuk_ONT	general	
 medea_magic	clair3_model	String	Model name for Clair3 variant calling (see supported models for available options)	r1041_e82_400bps_sup_v500	Optional	TheiaEuk_ONT	general	
 medea_magic	gatk_cpu	Int	Number of CPUs to allocate to the task	8	Optional	TheiaEuk_Illumina_PE	runtime	
 medea_magic	gatk_disk_size	Int	Amount of storage (in GB) to allocate to the task	100	Optional	TheiaEuk_Illumina_PE	runtime	
