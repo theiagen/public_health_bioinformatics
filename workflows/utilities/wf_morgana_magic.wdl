@@ -70,7 +70,8 @@ workflow morgana_magic {
     File? reference_gene_locations_bed
     File? gene_coverage_bam
     Int? gene_coverage_min_depth
-    Int? gene_coverage_min_quality
+    Int? gene_coverage_min_base_quality
+    Int? gene_coverage_min_map_quality
     Int? gene_coverage_cpu
     Int? gene_coverage_disk_size
     Int? gene_coverage_memory
@@ -168,7 +169,8 @@ workflow morgana_magic {
           samplename = samplename,
           organism = organism_parameters.standardized_organism,
           min_depth = gene_coverage_min_depth,
-          min_quality = gene_coverage_min_quality,
+          min_base_quality = gene_coverage_min_base_quality,
+          min_map_quality = gene_coverage_min_map_quality,
           ambiguous_contig = true, # this allows BED files to work for coordinates w/o direct tie to the reference
           cpu = gene_coverage_cpu,
           disk_size = gene_coverage_disk_size,
@@ -369,8 +371,8 @@ workflow morgana_magic {
     File? quasitools_hydra_vcf = quasitools.hydra_vcf
     File? quasitools_mutations_report = quasitools.mutations_report
     # Gene Coverage Outputs
-    Map[String, Float]? gene_coverage_depth_by_gene = gene_coverage.depth_by_gene
-    Map[String, Float]? gene_coverage_percent_coverage_by_gene = gene_coverage.breadth_by_gene
+    Map[String, String]? gene_coverage_depth_by_gene = gene_coverage.depth_by_gene
+    Map[String, String]? gene_coverage_percent_coverage_by_gene = gene_coverage.breadth_by_gene
     Float? sc2_s_gene_mean_coverage = gene_coverage.sc2_s_gene_depth
     Float? sc2_s_gene_percent_coverage = gene_coverage.sc2_s_gene_coverage
     File? gene_coverage_stats = gene_coverage.gene_coverage_stats

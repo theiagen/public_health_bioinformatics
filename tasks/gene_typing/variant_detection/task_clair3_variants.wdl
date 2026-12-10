@@ -5,7 +5,7 @@ task clair3_variants {
     File alignment_bam_file
     File alignment_bam_file_index
     File reference_genome_file
-    File reference_genome_file_index
+    File? reference_genome_file_index
     String sequencing_platform
     String samplename
     String clair3_model = "r1041_e82_400bps_sup_v500"
@@ -41,7 +41,13 @@ task clair3_variants {
     # in working directory, but fai not set explicitly, bam and bai coming from same task
     # so we can assume they are in the same directory
     cp ~{reference_genome_file} ~{ref_basename}
-    cp ~{reference_genome_file_index} ~{ref_basename}.fai
+
+    # index reference FASTA (fast enough to rerun w/o importing)
+    if [ -z "~{reference_genome_file_index}" ]; then
+      samtools faidx ~{ref_basename}
+    else
+      cp ~{reference_genome_file_index} ~{ref_basename}.fai
+    fi
 
     run_clair3.sh \
         --bam_fn=~{alignment_bam_file} \
@@ -64,6 +70,10 @@ task clair3_variants {
     gunzip ~{samplename}/merge_output.vcf.gz
     mv "~{samplename}/merge_output.vcf" ~{samplename}_merge_output.vcf
 
+    # mirror GATK SelectVariants --exclude-filtered: retain the header and records whose
+    # FILTER is PASS or "." (unfiltered), dropping Clair3's RefCall and LowQual records
+    awk -F'\t' '/^#/ || $7 == "PASS" || $7 == "."' ~{samplename}_merge_output.vcf > ~{samplename}_selected.vcf
+
     # If gvcf is enabled, move the gvcf file to the output directory
     if [ "~{enable_gvcf}" == "true" ]; then
       gunzip ~{samplename}/merge_output.gvcf.gz
@@ -73,6 +83,7 @@ task clair3_variants {
   output {
     String clair3_version = read_string("VERSION")
     File clair3_variants_vcf = "~{samplename}_merge_output.vcf"
+    File clair3_selected_vcf = "~{samplename}_selected.vcf"
     File? clair3_variants_gvcf = "~{samplename}_merge_output.gvcf"
     String clair3_variants_docker_image = docker
     String clair3_model_used = clair3_model

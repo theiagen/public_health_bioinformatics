@@ -56,6 +56,11 @@ columns:
     type: float
   gambit_predicted_taxon:
     method: exact
+  genome_mapping_total_variants:
+    mappings: ["theiaeuk_snippy_variants_num_variants"] # <= 4.3.0 compatibility
+    method: percent_diff
+    threshold: 0.01
+    type: float
   number_contigs:
     type: float
     any_of:
@@ -67,7 +72,8 @@ columns:
     method: percent_diff
     threshold: 0.01
     type: float
-  theiaeuk_snippy_variants_hits:
+  snpeff_gene_variants_hits:
+    mappings: ["gene_variants_annotations", "theiaeuk_snippy_variants_hits"] # <= 4.3.0 compatibility
     method: exact
     type: set[str]
     delimiter: ","

@@ -1,246 +1,335 @@
 version 1.0
 
-import "../../tasks/gene_typing/variant_detection/task_snippy_gene_query.wdl" as snippy_gene_query
-import "../../tasks/gene_typing/variant_detection/task_snippy_variants.wdl" as snippy
 import "../../tasks/species_typing/candidozyma/task_cauris_cladetyper.wdl" as cauris_cladetyper
 import "../../tasks/gene_typing/drug_resistance/task_amr_search.wdl" as amr_search_task
 import "../../tasks/quality_control/basic_statistics/task_gene_coverage.wdl" as gene_coverage_task
+import "../../tasks/quality_control/basic_statistics/task_mapping_stats.wdl" as mapping_stats_task
+import "../../tasks/quality_control/basic_statistics/task_vcf_stats.wdl" as vcf_stats_task
+import "../../tasks/gene_typing/variant_detection/task_snpeff.wdl" as snpeff_task
+import "../standalone_modules/wf_clair3_variants_ont.wdl" as clair3_variants_ont_workflow
+import "wf_gatk_variants_illumina.wdl" as gatk_variants_illumina_workflow
 
 workflow medea_magic {
   meta {
-    description: "Workflow for fungal species typing"
+    description: "Workflow for fungal species typing and reference-based variant calling"
   }
   input {
     String samplename
     String medea_tag
     File assembly
-    File? read1
+    File read1
     File? read2
-    Boolean run_amr_search = false
-    # subworkflow logic
-    Boolean assembly_only = false
-    String? amr_search_docker_image
-    String? cauris_cladetyper_docker_image
-    String? snippy_gene_query_docker_image
-    String? snippy_variants_docker_image
+    Boolean ont_data = false
     # amr_search options
     Int? amr_search_cpu
     Int? amr_search_memory
     Int? amr_search_disk_size
+    String? amr_search_docker_image
+    Boolean run_amr_search = false
     # cladetyper options - primarily files we host
+    String? cauris_cladetyper_docker_image
     Int? cladetyper_kmer_size
-    File? cladetyper_ref_clade1
-    File? cladetyper_ref_clade1_annotated
-    File? cladetyper_ref_clade2
-    File? cladetyper_ref_clade2_annotated
-    File? cladetyper_ref_clade3
-    File? cladetyper_ref_clade3_annotated
-    File? cladetyper_ref_clade4
-    File? cladetyper_ref_clade4_annotated
-    File? cladetyper_ref_clade5
-    File? cladetyper_ref_clade5_annotated
-    File? cladetyper_ref_clade6
-    File? cladetyper_ref_clade6_annotated
     Float? cladetyper_max_distance
-    # snippy options - mostly files we host
+    # user-supplied reference fasta; when provided, overrides the hosted/organism reference
+    # for C. auris, these only apply to the genome-wide track; gene-level characterization uses cauris_gene_reference_fasta/gff
+    File? reference_fasta
+    File? reference_gff
+    # C. auris gene-level characterization is standardized to this reference, independent of the
+    # genome-wide (cladetyper-selected or user-supplied) reference
+    # EFFECTIVE DEFAULTS ARE SET IN THE WF BELOW; not set here to streamline user-error checking
+    File? cauris_gene_reference_fasta
+    File? cauris_gene_reference_gff
+    # shared compute for the read_aligners (bwa for illumina, minimap2 for ont);
+    String? read_aligner_docker
+    Int? read_aligner_cpu
+    Int? read_aligner_memory
+    Int? read_aligner_disk_size
+    # shared options for the variant callers (gatk variants/filter and clair3)
+    String? gatk_docker
+    Int? gatk_cpu
+    Int? gatk_memory
+    Int? gatk_disk_size
+    # gatk-specific variant-calling options (illumina)
+    Int? gatk_ploidy
+    # gatk-specific filtering options (illumina)
+    Float? gatk_filter_min_variant_quality
+    Int? gatk_filter_min_depth
+    Float? gatk_filter_min_map_quality
+    Float? gatk_filter_min_quality_by_depth
+    Float? gatk_filter_max_fisher_strand_bias
+    Float? gatk_filter_max_strand_odds_ratio
+    String? gatk_filter_expression
+    # clair3 variant-calling & filtering options (ont)
+    String? clair3_model
+    Int? clair3_min_variant_quality
+    Int? clair3_min_depth
+    Boolean? clair3_include_all_contigs
+    Boolean? clair3_enable_haploid_precise
+    Boolean? clair3_disable_phasing
+    Boolean? clair3_enable_gvcf
+    Boolean? clair3_enable_long_indel
+    String? clair3_docker
+    Int? clair3_cpu
+    Int? clair3_memory
+    Int? clair3_disk_size
+    # gene coverage options; user-supplied inputs take priority
     String? query_genes
-    File afumigatus_reference_gbff = "gs://theiagen-public-resources-rp/reference_data/eukaryotic/aspergillus/Aspergillus_fumigatus_GCF_000002655.1_ASM265v1_genomic.gbff"
-    File cryptoneo_reference_gbff = "gs://theiagen-public-resources-rp/reference_data/eukaryotic/cryptococcus/Cryptococcus_neoformans_GCF_000091045.1_ASM9104v1_genomic.gbff"
-    Int? snippy_map_qual
-    Int? snippy_base_quality
-    Int? snippy_min_coverage
-    Float? snippy_min_frac
-    Int? snippy_min_quality
-    Int? snippy_maxsoft
-    # gene coverage options
-    String? gene_coverage_feature_type
-    String? gene_coverage_feature_qualifier
-    Int? gene_coverage_min_depth
-    Int? gene_coverage_min_quality
+    String? suppressed_variants # comma-delimited string of suppressed variants
+    Int? translation_table
+    File? query_genes_bed # takes precedence over query_genes and organism defaults
+    Boolean query_exact_match = false
+    Int min_gene_coverage_depth = 10 # mirror Snippy variants v4.6.0
+    Int min_gene_coverage_map_quality = 60 # mirror Snippy variants v4.6.0
+    Int min_gene_coverage_base_quality = 13 # mirror Snippy variants v4.6.0
   }
+  # ORGANISM-SPECIFIC PARAMETER SETTING AND TASK CALLS
   if (medea_tag == "Candidozyma auris" || medea_tag == "Candida auris") {
+    # C. auris reference selection is conducted via cladetyper
     call cauris_cladetyper.cauris_cladetyper as cladetyper {
       input:
         assembly_fasta = assembly,
         samplename = samplename,
         kmer_size = cladetyper_kmer_size,
-        ref_clade1 = cladetyper_ref_clade1,
-        ref_clade1_annotated = cladetyper_ref_clade1_annotated,
-        ref_clade2 = cladetyper_ref_clade2,
-        ref_clade2_annotated = cladetyper_ref_clade2_annotated,
-        ref_clade3 = cladetyper_ref_clade3,
-        ref_clade3_annotated = cladetyper_ref_clade3_annotated,
-        ref_clade4 = cladetyper_ref_clade4,
-        ref_clade4_annotated = cladetyper_ref_clade4_annotated,
-        ref_clade5 = cladetyper_ref_clade5,
-        ref_clade5_annotated = cladetyper_ref_clade5_annotated,
-        ref_clade6 = cladetyper_ref_clade6,
-        ref_clade6_annotated = cladetyper_ref_clade6_annotated,
         max_distance = cladetyper_max_distance,
         docker = cauris_cladetyper_docker_image
     }
-    # only run snippy if cladetyper retrieves an annotated_reference (e.g. non-functional for clade VI)
-    if (cladetyper.annotated_reference != "None") {
-      if (!assembly_only) {
-        call snippy.snippy_variants as snippy_cauris { # no ONT support right now
-          input:
-            reference_genome_file = cladetyper.annotated_reference,
-            read1 = select_first([read1]),
-            read2 = read2,
-            samplename = samplename,
-            map_qual = snippy_map_qual,
-            base_quality = snippy_base_quality,
-            min_coverage = snippy_min_coverage,
-            min_frac = snippy_min_frac,
-            min_quality = snippy_min_quality,
-            maxsoft = snippy_maxsoft,
-            docker = snippy_variants_docker_image
-        }
-      }
-      if (assembly_only) {
-        call snippy.snippy_variants as snippy_cauris_assembly {
-          input:
-            reference_genome_file = cladetyper.annotated_reference,
-            assembly_fasta = assembly,
-            samplename = samplename,
-            map_qual = snippy_map_qual,
-            base_quality = snippy_base_quality,
-            min_coverage = snippy_min_coverage,
-            min_frac = snippy_min_frac,
-            min_quality = snippy_min_quality,
-            maxsoft = snippy_maxsoft,
-            docker = snippy_variants_docker_image
-        }
-      }
-      call snippy_gene_query.snippy_gene_query as snippy_gene_query_cauris {
-        input:
-          samplename = samplename,
-          snippy_variants_results = select_first([snippy_cauris.snippy_variants_results, snippy_cauris_assembly.snippy_variants_results]),
-          reference = cladetyper.annotated_reference,
-          query_gene = select_first([query_genes, "FKS1,lanosterol.14-alpha.demethylase,uracil.phosphoribosyltransferase,B9J08_005340,B9J08_000401,B9J08_003102,B9J08_003737,B9J08_005343"]),
-          docker = snippy_gene_query_docker_image
-      }
-      call gene_coverage_task.gene_coverage as gene_coverage_cauris {
-        input:
-          samplename = samplename,
-          bam = select_first([snippy_cauris.snippy_variants_bam, snippy_cauris_assembly.snippy_variants_bam]),
-          bai = select_first([snippy_cauris.snippy_variants_bai, snippy_cauris_assembly.snippy_variants_bai]),
-          reference_gbff = cladetyper.annotated_reference,
-          query_genes = select_first([query_genes, "FKS1,lanosterol.14-alpha.demethylase,uracil.phosphoribosyltransferase,B9J08_005340,B9J08_000401,B9J08_003102,B9J08_003737,B9J08_005343"]),
-          feature_type = gene_coverage_feature_type,
-          feature_qualifier = gene_coverage_feature_qualifier,
-          min_depth = gene_coverage_min_depth,
-          min_quality = gene_coverage_min_quality
-      }
-    }
+    # B11205 (cauris_gene_reference_gff) defaults: product names, plus locus tags for genes annotated only as
+    # "hypothetical protein" (MEC3, ERG3, PSK74852)
+    String cauris_query_genes = "FKS1,lanosterol.14-alpha.demethylase,uracil.phosphoribosyltransferase,sterol.24-C-methyltransferase,FLO8,CJI82_01006,CJI82_00364,CJI82_03986"
   }
   if (medea_tag == "Aspergillus fumigatus") {
-    if (!assembly_only) {
-      call snippy.snippy_variants as snippy_afumigatus {
-        input:
-          reference_genome_file = afumigatus_reference_gbff,
-          read1 = select_first([read1]),
-          read2 = read2,
-          samplename = samplename,
-          map_qual = snippy_map_qual,
-          base_quality = snippy_base_quality,
-          min_coverage = snippy_min_coverage,
-          min_frac = snippy_min_frac,
-          min_quality = snippy_min_quality,
-          maxsoft = snippy_maxsoft,
-          docker = snippy_variants_docker_image
-      }
-    }
-    if (assembly_only) {
-      call snippy.snippy_variants as snippy_afumigatus_assembly {
-        input:
-          reference_genome_file = afumigatus_reference_gbff,
-          assembly_fasta = assembly,
-          samplename = samplename,
-          map_qual = snippy_map_qual,
-          base_quality = snippy_base_quality,
-          min_coverage = snippy_min_coverage,
-          min_frac = snippy_min_frac,
-          min_quality = snippy_min_quality,
-          maxsoft = snippy_maxsoft,
-          docker = snippy_variants_docker_image
-      }
-    }
-    call snippy_gene_query.snippy_gene_query as snippy_gene_query_afumigatus {
-      input:
-        samplename = samplename,
-        snippy_variants_results = select_first([snippy_afumigatus.snippy_variants_results, snippy_afumigatus_assembly.snippy_variants_results]),
-        reference = afumigatus_reference_gbff,
-        query_gene = select_first([query_genes, "Cyp51A,HapE,AFUA_4G08340"]), # AFUA_4G08340 is COX10 according to MARDy
-        docker = snippy_gene_query_docker_image
-    }
-    call gene_coverage_task.gene_coverage as gene_coverage_afumigatus {
-      input:
-        samplename = samplename,
-        bam = select_first([snippy_afumigatus.snippy_variants_bam, snippy_afumigatus_assembly.snippy_variants_bam]),
-        bai = select_first([snippy_afumigatus.snippy_variants_bai, snippy_afumigatus_assembly.snippy_variants_bai]),
-        reference_gbff = afumigatus_reference_gbff,
-        query_genes = select_first([query_genes, "Cyp51A,HapE,AFUA_4G08340"]),
-        feature_type = gene_coverage_feature_type,
-        feature_qualifier = gene_coverage_feature_qualifier,
-        min_depth = gene_coverage_min_depth,
-        min_quality = gene_coverage_min_quality
-    }
+    File afumigatus_reference_fasta = "gs://theiagen-public-resources-rp/reference_data/eukaryotic/aspergillus/Aspergillus_fumigatus_GCF_000002655.1_ASM265v1_genomic.fasta"
+    File afumigatus_reference_gff = "gs://theiagen-public-resources-rp/reference_data/eukaryotic/aspergillus/Aspergillus_fumigatus_GCF_000002655.1_ASM265v1_genomic.gff"
+    String afumigatus_query_genes = "AFUA_4G06890,AFUA_6G05300,AFUA_4G08340"
   }
   if (medea_tag == "Cryptococcus neoformans") {
-    if (!assembly_only) {
-      call snippy.snippy_variants as snippy_crypto {
+    File cryptoneo_reference_fasta = "gs://theiagen-public-resources-rp/reference_data/eukaryotic/cryptococcus/Cryptococcus_neoformans_GCF_000091045.1_ASM9104v1_genomic.fasta"
+    File cryptoneo_reference_gff = "gs://theiagen-public-resources-rp/reference_data/eukaryotic/cryptococcus/Cryptococcus_neoformans_GCF_000091045.1_ASM9104v1_genomic.gff"
+    String cryptoneo_query_genes = "sterol.14-demethylase"
+  }
+
+  # RESOLVE MULTI-SOURCE DOWNSTREAM INPUTS
+  # a user-supplied fasta takes precedence, otherwise the organism-specific reference is used
+  # (cladetyper fasta for C. auris, hosted fasta for A. fumigatus and C. neoformans).
+  # resolve the reference once; visible below (and in outputs) as File?
+  String resolved_reference_fasta = select_first([reference_fasta, cladetyper.assembly_reference, afumigatus_reference_fasta, cryptoneo_reference_fasta, ""])
+  # Species-agnostic GFF resolution. A user-supplied reference_gff takes precedence,
+  # otherwise the organism-specific reference is used (cladetyper outputs for
+  # C. auris when a clade matches, hosted references for A. fumigatus and C. neoformans).
+  # user cannot supply one reference file and not the other for GFF tasks to be functional
+  if ((defined(reference_gff) && defined(reference_fasta)) || (! defined(reference_gff) && ! defined(reference_fasta))) {
+    String resolved_reference_gff = select_first([reference_gff, cladetyper.annotated_reference_gff, afumigatus_reference_gff, cryptoneo_reference_gff, ""])
+  }
+  # A user-supplied query_genes_bed takes precedence over any query_genes list (user-supplied or organism default),
+  # so the queries are left empty and the BED supplies them; otherwise the user-supplied query_genes takes priority
+  # over the organism-specific default set (if any)
+  String resolved_query_genes = if defined(query_genes_bed) then "" else select_first([query_genes, cauris_query_genes, afumigatus_query_genes, cryptoneo_query_genes, ""])
+
+  # REFERENCE-BASED VARIANT CALLING
+  # variant calling runs automatically whenever a reference fasta and read1 are available;
+  # Illumina data additionally requires read2, as only paired-end reads are supported
+  if (resolved_reference_fasta != "" && defined(read1) && (ont_data || defined(read2))) {
+    # Illumina paired-end track: BWA alignment + GATK variant calling (gatk_variants_illumina)
+    if (!ont_data) {
+      call gatk_variants_illumina_workflow.gatk_variants_illumina as gatk_genome_variants {
         input:
-          reference_genome_file = cryptoneo_reference_gbff,
           read1 = select_first([read1]),
-          read2 = read2,
+          read2 = select_first([read2]),
+          reference_genome_file = resolved_reference_fasta,
           samplename = samplename,
-          map_qual = snippy_map_qual,
-          base_quality = snippy_base_quality,
-          min_coverage = snippy_min_coverage,
-          min_frac = snippy_min_frac,
-          min_quality = snippy_min_quality,
-          maxsoft = snippy_maxsoft,
-          docker = snippy_variants_docker_image
+          bwa_docker = read_aligner_docker,
+          bwa_cpu = read_aligner_cpu,
+          bwa_memory = read_aligner_memory,
+          bwa_disk_size = read_aligner_disk_size,
+          gatk_ploidy = gatk_ploidy,
+          gatk_filter_min_variant_quality = gatk_filter_min_variant_quality,
+          gatk_filter_min_depth = gatk_filter_min_depth,
+          gatk_filter_min_map_quality = gatk_filter_min_map_quality,
+          gatk_filter_min_quality_by_depth = gatk_filter_min_quality_by_depth,
+          gatk_filter_max_fisher_strand_bias = gatk_filter_max_fisher_strand_bias,
+          gatk_filter_max_strand_odds_ratio = gatk_filter_max_strand_odds_ratio,
+          gatk_filter_expression = gatk_filter_expression,
+          gatk_docker = gatk_docker,
+          gatk_cpu = gatk_cpu,
+          gatk_memory = gatk_memory,
+          gatk_disk_size = gatk_disk_size
       }
     }
-    if (assembly_only) {
-      call snippy.snippy_variants as snippy_crypto_assembly {
+    # ONT long-read track: minimap2 alignment + Clair3 variant calling (Clair3_Variants_ONT)
+    if (ont_data) {
+      call clair3_variants_ont_workflow.clair3_variants_ont as clair3_genome_variants {
         input:
-          reference_genome_file = cryptoneo_reference_gbff,
-          assembly_fasta = assembly,
+          read1 = select_first([read1]),
+          reference_genome_file = resolved_reference_fasta,
           samplename = samplename,
-          map_qual = snippy_map_qual,
-          base_quality = snippy_base_quality,
-          min_coverage = snippy_min_coverage,
-          min_frac = snippy_min_frac,
-          min_quality = snippy_min_quality,
-          maxsoft = snippy_maxsoft,
-          docker = snippy_variants_docker_image
+          minimap2_docker = read_aligner_docker,
+          minimap2_cpu = read_aligner_cpu,
+          minimap2_memory = read_aligner_memory,
+          minimap2_disk_size = read_aligner_disk_size,
+          clair3_model = clair3_model,
+          clair3_variant_quality = clair3_min_variant_quality,
+          clair3_min_depth = clair3_min_depth,
+          clair3_include_all_contigs = clair3_include_all_contigs,
+          clair3_enable_haploid_precise = clair3_enable_haploid_precise,
+          clair3_disable_phasing = clair3_disable_phasing,
+          clair3_enable_gvcf = clair3_enable_gvcf,
+          clair3_enable_long_indel = clair3_enable_long_indel,
+          clair3_docker = clair3_docker,
+          clair3_memory = clair3_memory,
+          clair3_cpu = clair3_cpu,
+          clair3_disk_size = clair3_disk_size
       }
     }
-    call snippy_gene_query.snippy_gene_query as snippy_gene_query_crypto {
+    # Resolve newly-generated alignment files for downstream use
+    File resolved_bam = select_first([gatk_genome_variants.gatk_aligned_bam, clair3_genome_variants.clair3_aligned_bam])
+    File resolved_bai = select_first([gatk_genome_variants.gatk_aligned_bai, clair3_genome_variants.clair3_aligned_bai])
+    File resolved_vcf = select_first([gatk_genome_variants.gatk_selected_vcf, clair3_genome_variants.clair3_selected_vcf])
+    # genome-wide read mapping statistics against the resolved reference
+    call mapping_stats_task.mapping_stats {
       input:
+        bamfile = resolved_bam,
         samplename = samplename,
-        snippy_variants_results = select_first([snippy_crypto.snippy_variants_results, snippy_crypto_assembly.snippy_variants_results]),
-        reference = cryptoneo_reference_gbff,
-        query_gene = select_first([query_genes, "CNA00300"]), # CNA00300 is ERG11 for this reference genome
-        docker = snippy_gene_query_docker_image
+        read1 = select_first([read1]),
+        read2 = read2
     }
-    call gene_coverage_task.gene_coverage as gene_coverage_cryptoneo {
+    # genome-wide variant statistics against the resolved reference
+    call vcf_stats_task.vcf_stats {
       input:
-        samplename = samplename,
-        bam = select_first([snippy_crypto.snippy_variants_bam, snippy_crypto_assembly.snippy_variants_bam]),
-        bai = select_first([snippy_crypto.snippy_variants_bai, snippy_crypto_assembly.snippy_variants_bai]),
-        reference_gbff = cryptoneo_reference_gbff,
-        query_genes = select_first([query_genes, "CNA00300"]),
-        feature_type = gene_coverage_feature_type,
-        feature_qualifier = gene_coverage_feature_qualifier,
-        min_depth = gene_coverage_min_depth,
-        min_quality = gene_coverage_min_quality
+        vcf = resolved_vcf
     }
   }
-  # Running AMR Search
+
+  # C. AURIS GENE REFERENCE VARIANT CALLING
+  # C. auris variant calling is bifurcated: genome-wide variants are called against the cladetyper-selected (or
+  # user-supplied) reference above, while gene-level characterization is standardized to cauris_gene_reference_fasta
+  # and cauris_gene_reference_gff (B11205 by default). Reads are additionally called against cauris_gene_reference_fasta
+  # unless it matches (by basename) the genome-wide reference, in which case the genome-wide alignment and VCF are
+  # reused. The gene reference alignment and VCF are only used by the gene-centric modules and are not exposed.
+  if (medea_tag == "Candidozyma auris" || medea_tag == "Candida auris") {
+    # GATE USER-ERROR:
+    # skip gene reference calling if only one gene reference file is defined because this can cause reference discrepancy errors
+    Boolean cauris_gene_reference_unpaired = defined(cauris_gene_reference_fasta) != defined(cauris_gene_reference_gff)
+    # set the default
+    File resolved_cauris_gene_reference_fasta = select_first([cauris_gene_reference_fasta, "gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1-B11205_GCA_016772135.1_ASM1677213v1_genomic.fasta"])
+    File resolved_cauris_gene_reference_gff = select_first([cauris_gene_reference_gff, "gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1-B11205_GCA_016772135.1_ASM1677213v1_genomic.gff"])
+    String resolved_reference_basename = if resolved_reference_fasta != "" then basename(resolved_reference_fasta) else ""
+    # This is a weak check:
+    # skip redundant variant calling if the basenames are the same
+    if (basename(resolved_cauris_gene_reference_fasta) != resolved_reference_basename) {
+      if (! cauris_gene_reference_unpaired) {
+        if (! ont_data) {
+          call gatk_variants_illumina_workflow.gatk_variants_illumina as cauris_gatk_gene_variants {
+            input:
+              read1 = select_first([read1]),
+              read2 = select_first([read2]),
+              reference_genome_file = resolved_cauris_gene_reference_fasta,
+              samplename = samplename,
+              bwa_docker = read_aligner_docker,
+              bwa_cpu = read_aligner_cpu,
+              bwa_memory = read_aligner_memory,
+              bwa_disk_size = read_aligner_disk_size,
+              gatk_ploidy = gatk_ploidy,
+              gatk_filter_min_variant_quality = gatk_filter_min_variant_quality,
+              gatk_filter_min_depth = gatk_filter_min_depth,
+              gatk_filter_min_map_quality = gatk_filter_min_map_quality,
+              gatk_filter_min_quality_by_depth = gatk_filter_min_quality_by_depth,
+              gatk_filter_max_fisher_strand_bias = gatk_filter_max_fisher_strand_bias,
+              gatk_filter_max_strand_odds_ratio = gatk_filter_max_strand_odds_ratio,
+              gatk_filter_expression = gatk_filter_expression,
+              gatk_docker = gatk_docker,
+              gatk_cpu = gatk_cpu,
+              gatk_memory = gatk_memory,
+              gatk_disk_size = gatk_disk_size
+          }
+        }
+        if (ont_data) {
+          call clair3_variants_ont_workflow.clair3_variants_ont as cauris_clair3_gene_variants {
+            input:
+              read1 = select_first([read1]),
+              reference_genome_file = resolved_cauris_gene_reference_fasta,
+              samplename = samplename,
+              minimap2_docker = read_aligner_docker,
+              minimap2_cpu = read_aligner_cpu,
+              minimap2_memory = read_aligner_memory,
+              minimap2_disk_size = read_aligner_disk_size,
+              clair3_model = clair3_model,
+              clair3_variant_quality = clair3_min_variant_quality,
+              clair3_min_depth = clair3_min_depth,
+              clair3_include_all_contigs = clair3_include_all_contigs,
+              clair3_enable_haploid_precise = clair3_enable_haploid_precise,
+              clair3_disable_phasing = clair3_disable_phasing,
+              clair3_enable_gvcf = clair3_enable_gvcf,
+              clair3_enable_long_indel = clair3_enable_long_indel,
+              clair3_docker = clair3_docker,
+              clair3_memory = clair3_memory,
+              clair3_cpu = clair3_cpu,
+              clair3_disk_size = clair3_disk_size
+          }
+        }
+        File cauris_gene_reference_bam = select_first([cauris_gatk_gene_variants.gatk_aligned_bam, cauris_clair3_gene_variants.clair3_aligned_bam])
+        File cauris_gene_reference_bai = select_first([cauris_gatk_gene_variants.gatk_aligned_bai, cauris_clair3_gene_variants.clair3_aligned_bai])
+        File cauris_gene_reference_vcf = select_first([cauris_gatk_gene_variants.gatk_selected_vcf, cauris_clair3_gene_variants.clair3_selected_vcf])
+      }
+    }
+  }
+
+  # GENE-CENTRIC INPUT RESOLUTION
+  # C. auris always uses the cauris gene references; its gene reference alignment and VCF take priority when generated,
+  # otherwise (other organisms and C. auris samples whose gene reference matches the genome-wide reference) the
+  # genome-wide alignment and VCF are used
+  String gene_reference_fasta = select_first([resolved_cauris_gene_reference_fasta, resolved_reference_fasta])
+  String gene_reference_gff = select_first([resolved_cauris_gene_reference_gff, resolved_reference_gff, ""])
+  if (gene_reference_fasta != "") {
+    File used_gene_fasta = gene_reference_fasta
+  }
+  if (gene_reference_gff != "") {
+    File used_gene_reference_gff = gene_reference_gff
+    # a supplied BED is the coordinate source for gene coverage, so the GFF is only passed without a BED
+    if (! defined(query_genes_bed)) {
+      File gene_coverage_reference_gff = gene_reference_gff
+    }
+  }
+
+  # GENE-CENTRIC COVERAGE CALCULATIONS AND VARIANT ANNOTATION
+  # a GFF is required alongside the queries (query_genes or query_genes_bed)
+  if (gene_reference_gff != "" && (resolved_query_genes != "" || defined(query_genes_bed))) {
+    if (defined(cauris_gene_reference_bam) || defined(resolved_bam)) {
+      # GATE USER-ERROR for C. auris:
+      # skip gene coverage and annotation if only one gene reference file is defined because this can cause reference discrepancy errors
+      if (select_first([cauris_gene_reference_unpaired, false]) == false) {
+        call gene_coverage_task.gene_coverage {
+          input:
+            bam = select_first([cauris_gene_reference_bam, resolved_bam]),
+            bai = select_first([cauris_gene_reference_bai, resolved_bai]),
+            samplename = samplename,
+            reference_gff = gene_coverage_reference_gff,
+            bedfile = query_genes_bed,
+            query_genes = resolved_query_genes,
+            exact_match = query_exact_match,
+            min_map_quality = min_gene_coverage_map_quality,
+            min_base_quality = min_gene_coverage_base_quality,
+            min_depth = min_gene_coverage_depth
+        }
+        if (defined(cauris_gene_reference_vcf) || defined(resolved_vcf)) {
+          call snpeff_task.snpeff as snpeff_gene_variants {
+            input:
+              samplename = samplename,
+              organism = medea_tag,
+              reference_fasta = gene_reference_fasta,
+              reference_gff = gene_reference_gff,
+              translation_table = translation_table,
+              query_genes = resolved_query_genes,
+              exact_match = query_exact_match,
+              suppress = suppressed_variants,
+              vcf = select_first([cauris_gene_reference_vcf, resolved_vcf]),
+              bedfile = query_genes_bed
+          }
+        }
+      }
+    }
+  }
+
+  # ANTIMICROBIAL RESISTANCE ANNOTATION
   if (run_amr_search) {
     # Map containing the taxon tag reported by typing paired with it's taxon code for AMR search.
     Map[String, String] taxon_code = {
@@ -261,6 +350,15 @@ workflow medea_magic {
       }
     }
   }
+
+  # OUTPUT FORMATTING
+  if (resolved_reference_fasta != "") {
+    File used_reference_fasta = resolved_reference_fasta
+  }
+  # undefined when only one of reference_fasta/reference_gff is supplied
+  if (select_first([resolved_reference_gff, ""]) != "") {
+    File used_reference_gff = select_first([resolved_reference_gff])
+  }
   output {
     # AMR_Search
     File? amr_search_results = amr_search.amr_search_json_output
@@ -274,26 +372,59 @@ workflow medea_magic {
     String? clade_type = cladetyper.gambit_cladetype
     String? cladetyper_version = cladetyper.gambit_version
     String? cladetyper_docker_image = cladetyper.gambit_cladetyper_docker_image
-    String? cladetype_annotated_ref = cladetyper.annotated_reference
-    # snippy variants
-    String snippy_variants_reference_genome = select_first([snippy_cauris.snippy_variants_reference_genome, snippy_cauris_assembly.snippy_variants_reference_genome, snippy_afumigatus.snippy_variants_reference_genome, snippy_afumigatus_assembly.snippy_variants_reference_genome, snippy_crypto.snippy_variants_reference_genome, snippy_crypto_assembly.snippy_variants_reference_genome, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    String snippy_variants_version = select_first([snippy_cauris.snippy_variants_version, snippy_cauris_assembly.snippy_variants_version,snippy_afumigatus.snippy_variants_version, snippy_afumigatus_assembly.snippy_variants_version, snippy_crypto.snippy_variants_version, snippy_crypto_assembly.snippy_variants_version, "No matching taxon detected"])
-    String snippy_variants_query = select_first([snippy_gene_query_cauris.snippy_variants_query, snippy_gene_query_afumigatus.snippy_variants_query, snippy_gene_query_crypto.snippy_variants_query, "No matching taxon detected"])
-    String snippy_variants_query_check = select_first([snippy_gene_query_cauris.snippy_variants_query_check, snippy_gene_query_afumigatus.snippy_variants_query_check, snippy_gene_query_crypto.snippy_variants_query_check, "No matching taxon detected"])
-    String snippy_variants_hits = select_first([snippy_gene_query_cauris.snippy_variants_hits, snippy_gene_query_afumigatus.snippy_variants_hits, snippy_gene_query_crypto.snippy_variants_hits, "No matching taxon detected"])
-    String snippy_variants_gene_query_results = select_first([snippy_gene_query_cauris.snippy_variants_gene_query_results, snippy_gene_query_afumigatus.snippy_variants_gene_query_results, snippy_gene_query_crypto.snippy_variants_gene_query_results, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    String snippy_variants_outdir_tarball = select_first([snippy_cauris.snippy_variants_outdir_tarball, snippy_cauris_assembly.snippy_variants_outdir_tarball, snippy_afumigatus.snippy_variants_outdir_tarball, snippy_afumigatus_assembly.snippy_variants_outdir_tarball, snippy_crypto.snippy_variants_outdir_tarball, snippy_crypto_assembly.snippy_variants_outdir_tarball, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    String snippy_variants_results = select_first([snippy_cauris.snippy_variants_results, snippy_cauris_assembly.snippy_variants_results,snippy_afumigatus.snippy_variants_results, snippy_afumigatus_assembly.snippy_variants_results, snippy_crypto.snippy_variants_results, snippy_crypto_assembly.snippy_variants_results, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    String snippy_variants_bam = select_first([snippy_cauris.snippy_variants_bam, snippy_cauris_assembly.snippy_variants_bam, snippy_afumigatus.snippy_variants_bam, snippy_afumigatus_assembly.snippy_variants_bam, snippy_crypto.snippy_variants_bam, snippy_crypto_assembly.snippy_variants_bam, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    String snippy_variants_bai = select_first([snippy_cauris.snippy_variants_bai, snippy_cauris_assembly.snippy_variants_bai, snippy_afumigatus.snippy_variants_bai, snippy_afumigatus_assembly.snippy_variants_bai, snippy_crypto.snippy_variants_bai, snippy_crypto_assembly.snippy_variants_bai, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    String snippy_variants_summary = select_first([snippy_cauris.snippy_variants_summary, snippy_cauris_assembly.snippy_variants_summary, snippy_afumigatus.snippy_variants_summary, snippy_afumigatus_assembly.snippy_variants_summary, snippy_crypto.snippy_variants_summary, snippy_crypto_assembly.snippy_variants_summary, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    String snippy_variants_num_reads_aligned = select_first([snippy_cauris.snippy_variants_num_reads_aligned, snippy_cauris_assembly.snippy_variants_num_reads_aligned, snippy_afumigatus.snippy_variants_num_reads_aligned, snippy_afumigatus_assembly.snippy_variants_num_reads_aligned, snippy_crypto.snippy_variants_num_reads_aligned, snippy_crypto_assembly.snippy_variants_num_reads_aligned, "No matching taxon detected"])
-    String snippy_variants_coverage_tsv = select_first([snippy_cauris.snippy_variants_coverage_tsv, snippy_cauris_assembly.snippy_variants_coverage_tsv, snippy_afumigatus.snippy_variants_coverage_tsv, snippy_afumigatus_assembly.snippy_variants_coverage_tsv, snippy_crypto.snippy_variants_coverage_tsv, snippy_crypto_assembly.snippy_variants_coverage_tsv, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    String snippy_variants_num_variants = select_first([snippy_cauris.snippy_variants_num_variants, snippy_cauris_assembly.snippy_variants_num_variants, snippy_afumigatus.snippy_variants_num_variants, snippy_afumigatus_assembly.snippy_variants_num_variants, snippy_crypto.snippy_variants_num_variants, snippy_crypto_assembly.snippy_variants_num_variants, "No matching taxon detected"])
-    String snippy_variants_percent_ref_coverage = select_first([snippy_cauris.snippy_variants_percent_ref_coverage, snippy_cauris_assembly.snippy_variants_percent_ref_coverage, snippy_afumigatus.snippy_variants_percent_ref_coverage, snippy_afumigatus_assembly.snippy_variants_percent_ref_coverage, snippy_crypto.snippy_variants_percent_ref_coverage, snippy_crypto_assembly.snippy_variants_percent_ref_coverage, "No matching taxon detected"])
+    # species-agnostic genome-wide reference FASTA and GFF actually used (user-supplied or organism-derived);
+    # the genome-wide alignment, VCF, mapping stats, and vcf stats derive from this FASTA
+    File? genome_reference_fasta_used = used_reference_fasta
+    File? genome_reference_gff_used = used_reference_gff
+    # FASTA and GFF used by the gene-centric modules (cauris_gene_reference_fasta/cauris_gene_reference_gff for C. auris)
+    File? gene_reference_fasta_used = used_gene_fasta
+    File? gene_reference_gff_used = used_gene_reference_gff
+    # variant calling - illumina (bwa alignment + gatk)
+    String? bwa_version = gatk_genome_variants.bwa_version
+    String? gatk_genome_variants_version = gatk_genome_variants.gatk_version
+    File? gatk_genome_variants_genotype_vcf = gatk_genome_variants.gatk_genotype_vcf
+    File? gatk_genome_variants_genotype_vcf_index = gatk_genome_variants.gatk_genotype_vcf_index
+    File? gatk_genome_variants_selected_vcf = gatk_genome_variants.gatk_selected_vcf
+    File? gatk_genome_variants_selected_vcf_index = gatk_genome_variants.gatk_selected_vcf_index
+    Float? gatk_genome_variants_percent_passing = gatk_genome_variants.gatk_percent_passing
+    # variant calling - ont (minimap2 alignment + clair3)
+    String? minimap2_version = clair3_genome_variants.minimap2_version
+    File? variant_calling_bam = resolved_bam
+    File? variant_calling_bai = resolved_bai
+    String? clair3_genome_variants_version = clair3_genome_variants.clair3_version
+    File? clair3_genome_variants_vcf = clair3_genome_variants.clair3_variants_vcf
+    File? clair3_genome_variants_selected_vcf = clair3_genome_variants.clair3_selected_vcf
+    File? clair3_genome_variants_gvcf = clair3_genome_variants.clair3_variants_gvcf
+    String? clair3_genome_variants_docker = clair3_genome_variants.clair3_docker_image
+    String? clair3_genome_variants_model_used = clair3_genome_variants.clair3_model_used
+    # read mapping statistics
+    String? mapping_stats_samtools_version = mapping_stats.samtools_version
+    Float? mapping_stats_percentage_mapped_reads = mapping_stats.percentage_mapped_reads
+    Float? mapping_stats_depth = mapping_stats.depth
+    Float? mapping_stats_coverage = mapping_stats.coverage
+    File? mapping_stats_stats = mapping_stats.stats
+    File? mapping_stats_cov_hist = mapping_stats.cov_hist
+    File? mapping_stats_cov_stats = mapping_stats.cov_stats
+    File? mapping_stats_flagstat = mapping_stats.flagstat
+    # variant statistics
+    Int? vcf_stats_total_variants = vcf_stats.total_variants
+    # gene query actually used: the query_genes_bed basename when supplied, else the user-supplied or organism-derived query_genes
+    String gene_query = if defined(query_genes_bed) then select_first([query_genes_bed]) else resolved_query_genes
     # gene coverage
-    File gene_coverage_stats = select_first([gene_coverage_cauris.gene_coverage_stats, gene_coverage_afumigatus.gene_coverage_stats, gene_coverage_cryptoneo.gene_coverage_stats, "gs://theiagen-public-resources-rp/empty_files/no_match_detected.txt"])
-    Map[String, Float] depth_by_gene = select_first([gene_coverage_cauris.depth_by_gene, gene_coverage_afumigatus.depth_by_gene, gene_coverage_cryptoneo.depth_by_gene, {"": 0}])
-    Map[String, Float] percent_coverage_by_gene = select_first([gene_coverage_cauris.breadth_by_gene, gene_coverage_afumigatus.breadth_by_gene, gene_coverage_cryptoneo.breadth_by_gene, {"": 0}])
+    File? gene_coverage_stats = gene_coverage.gene_coverage_stats
+    Map[String, String]? gene_coverage_depth_by_gene = gene_coverage.depth_by_gene
+    Map[String, String]? gene_coverage_breadth_by_gene = gene_coverage.breadth_by_gene
+    Map[String, String]? gene_coverage_reads_by_gene = gene_coverage.reads_by_gene
+    String? gene_coverage_query_check = gene_coverage.gene_coverage_query_check
+    String? gene_coverage_query_check_status = gene_coverage.gene_coverage_query_check_status
+    # snpeff gene variant annotation
+    String? snpeff_gene_variants_version = snpeff_gene_variants.snpeff_version
+    File? snpeff_gene_variants_vcf = snpeff_gene_variants.snpeff_annotated_vcf
+    File? snpeff_gene_variants_summary_html = snpeff_gene_variants.snpeff_summary_html
+    File? snpeff_gene_variants_report_tsv = snpeff_gene_variants.snpeff_variant_report_tsv
+    String? snpeff_gene_variants_hits = snpeff_gene_variants.snpeff_variant_hits
+    String? snpeff_gene_variants_hits_abbreviated = snpeff_gene_variants.snpeff_variant_hits_abbreviated
+    # suppressed SnpEff consequence terms actually used (user-supplied or task default)
+    String? suppressed_variants_used = snpeff_gene_variants.suppressed_variants_used
   }
 }

@@ -33,6 +33,12 @@ fragment: true
         - The `min_depth` parameter is passed to `clair3` as `--min_coverage`, so variants are not called at positions with coverage below `min_depth` (default: `10`, rather than the Clair3 default of `2`). `min_depth` is applied again during consensus genome construction.
         - The `min_allele_freq` parameter is applied after variant calling during consensus genome construction.
 <!-- endif -->
+<!-- if: theiaeuk -->
+
+    !!! info "Outputs"
+        - `clair3_genome_variants_unfiltered_vcf` — the unfiltered Clair3 VCF, including `RefCall` and `LowQual` records.
+        - `clair3_genome_variants_selected_vcf` — the records with a `PASS` (or unset) `FILTER`. This VCF is used for downstream variant annotation.
+<!-- endif -->
 
     !!! techdetails "Clair3 Technical Details"
         |  | Links |
