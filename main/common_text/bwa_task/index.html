@@ -6504,6 +6504,10 @@
 <div class="language-text highlight"><pre><span></span><code>BWA (Burrows-Wheeler Aligner) is used to align the cleaned read files to a reference genome either selected by skani or provided by the user with the `reference_fasta` input. This creates a BAM file which is then sorted using samtools.
 </code></pre></div>
 <!-- endif -->
+<!-- if: theiaeuk -->
+<div class="language-text highlight"><pre><span></span><code>BWA (Burrows-Wheeler Aligner) is used to align the cleaned Illumina paired-end reads to the resolved reference genome (either the user-supplied `reference_fasta` or the organism-specific default). The resulting sorted BAM file is passed to the GATK variant-calling tasks.
+</code></pre></div>
+<!-- endif -->
 <div class="language-text highlight"><pre><span></span><code>!!! techdetails "BWA Technical Details"
     |  | Links |
     | --- | --- |

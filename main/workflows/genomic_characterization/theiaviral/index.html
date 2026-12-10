@@ -9304,7 +9304,7 @@
 <td><strong>gene_coverage_docker</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23.1</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/snpeff:5.4c</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -9317,6 +9317,14 @@
 </tr>
 <tr>
 <td>morgana_magic</td>
+<td><strong>gene_coverage_min_base_quality</strong></td>
+<td>Int</td>
+<td>Minimum base quality to consider a base in gene coverage calculations</td>
+<td>0</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>morgana_magic</td>
 <td><strong>gene_coverage_min_depth</strong></td>
 <td>Int</td>
 <td>The minimum depth to determine if a position was covered</td>
@@ -9325,9 +9333,9 @@
 </tr>
 <tr>
 <td>morgana_magic</td>
-<td><strong>gene_coverage_min_quality</strong></td>
+<td><strong>gene_coverage_min_map_quality</strong></td>
 <td>Int</td>
-<td>The minimum alignment quality to determine if a position was covered</td>
+<td>The minimum read mapping quality to determine if a position was covered</td>
 <td>0</td>
 <td>Optional</td>
 </tr>
@@ -9848,7 +9856,7 @@
 <td><strong>docker</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23.2</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -11066,7 +11074,7 @@
 <td><strong>gene_coverage_docker</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23.1</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/snpeff:5.4c</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -11079,6 +11087,14 @@
 </tr>
 <tr>
 <td>morgana_magic</td>
+<td><strong>gene_coverage_min_base_quality</strong></td>
+<td>Int</td>
+<td>Minimum base quality to consider a base in gene coverage calculations</td>
+<td>0</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>morgana_magic</td>
 <td><strong>gene_coverage_min_depth</strong></td>
 <td>Int</td>
 <td>The minimum depth to determine if a position was covered</td>
@@ -11087,9 +11103,9 @@
 </tr>
 <tr>
 <td>morgana_magic</td>
-<td><strong>gene_coverage_min_quality</strong></td>
+<td><strong>gene_coverage_min_map_quality</strong></td>
 <td>Int</td>
-<td>The minimum alignment quality to determine if a position was covered</td>
+<td>The minimum read mapping quality to determine if a position was covered</td>
 <td>0</td>
 <td>Optional</td>
 </tr>
@@ -11906,7 +11922,7 @@
 <td><strong>docker</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23.2</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -16986,12 +17002,12 @@
 </tr>
 <tr>
 <td>gene_coverage_depth_by_gene</td>
-<td>Map[String,Float]</td>
+<td>Map[String,String]</td>
 <td>A JSON map relating gene queries to their depth of coverage</td>
 </tr>
 <tr>
 <td>gene_coverage_percent_coverage_by_gene</td>
-<td>Map[String,Float]</td>
+<td>Map[String,String]</td>
 <td>A JSON map relating gene queries to their percent breadth of coverage</td>
 </tr>
 <tr>
@@ -17976,12 +17992,12 @@
 </tr>
 <tr>
 <td>gene_coverage_depth_by_gene</td>
-<td>Map[String,Float]</td>
+<td>Map[String,String]</td>
 <td>A JSON map relating gene queries to their depth of coverage</td>
 </tr>
 <tr>
 <td>gene_coverage_percent_coverage_by_gene</td>
-<td>Map[String,Float]</td>
+<td>Map[String,String]</td>
 <td>A JSON map relating gene queries to their percent breadth of coverage</td>
 </tr>
 <tr>

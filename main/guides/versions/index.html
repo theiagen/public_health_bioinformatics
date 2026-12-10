@@ -7406,6 +7406,12 @@
 <td>Clair3_Variants_ONT</td>
 </tr>
 <tr>
+<td>clair3_variants_ont</td>
+<td><strong>minimap2_docker</strong></td>
+<td>us-docker.pkg.dev/general-theiagen/staphb/minimap2:2.22</td>
+<td>Clair3_Variants_ONT</td>
+</tr>
+<tr>
 <td>clean_check_reads</td>
 <td><strong>docker</strong></td>
 <td>us-docker.pkg.dev/general-theiagen/bactopia/gather_samples:2.0.2</td>
@@ -7515,26 +7521,8 @@
 </tr>
 <tr>
 <td>digger_denovo</td>
-<td><strong>megahit_docker</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/megahit:1.2.9</td>
-<td>TheiaEuk_Illumina_PE, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
 <td><strong>pilon_docker</strong></td>
 <td>us-docker.pkg.dev/general-theiagen/biocontainers/pilon:1.24--hdfd78af_0</td>
-<td>TheiaEuk_Illumina_PE, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>skesa_docker</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/skesa:2.4.0</td>
-<td>TheiaEuk_Illumina_PE, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>spades_docker</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/spades:4.3.0</td>
 <td>TheiaEuk_Illumina_PE, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE</td>
 </tr>
 <tr>
@@ -7810,7 +7798,7 @@
 <tr>
 <td>gene_coverage</td>
 <td><strong>docker</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23.1</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/snpeff:5.4c</td>
 <td>Freyja_FASTQ</td>
 </tr>
 <tr>
@@ -8001,15 +7989,15 @@
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>snippy_gene_query_docker_image</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/terra-tools:2026-11-20</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
+<td><strong>clair3_docker</strong></td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/clair3-extra-models:1.0.10</td>
+<td>TheiaEuk_ONT</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>snippy_variants_docker_image</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/snippy:4.6.0</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
+<td><strong>gatk_docker</strong></td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/gatk:4.6.2.0</td>
+<td>TheiaEuk_Illumina_PE</td>
 </tr>
 <tr>
 <td>megahit</td>
@@ -8261,7 +8249,7 @@
 <td>minimap2</td>
 <td><strong>docker</strong></td>
 <td>us-docker.pkg.dev/general-theiagen/staphb/minimap2:2.22</td>
-<td>Clair3_Variants_ONT, Freyja_FASTQ, TheiaViral_ONT</td>
+<td>Freyja_FASTQ, TheiaViral_ONT</td>
 </tr>
 <tr>
 <td>minimap2_assembly</td>
@@ -8296,7 +8284,7 @@
 <tr>
 <td>morgana_magic</td>
 <td><strong>gene_coverage_docker</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23.1</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/snpeff:5.4c</td>
 <td>TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_FASTA_Batch, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT</td>
 </tr>
 <tr>
@@ -8483,7 +8471,7 @@
 <td>qc_check_task</td>
 <td><strong>docker</strong></td>
 <td>us-docker.pkg.dev/general-theiagen/theiagen/terra-tools:2026-11-20</td>
-<td>Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT</td>
+<td>Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT</td>
 </tr>
 <tr>
 <td>qualimap</td>
@@ -8602,7 +8590,7 @@
 <tr>
 <td>read_mapping_stats</td>
 <td><strong>docker</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/pysam:1.23.2</td>
 <td>TheiaViral_Illumina_PE, TheiaViral_ONT</td>
 </tr>
 <tr>
@@ -8676,12 +8664,6 @@
 <td><strong>docker</strong></td>
 <td>us-docker.pkg.dev/general-theiagen/staphb/samtools:1.17</td>
 <td>Clair3_Variants_ONT, Freyja_FASTQ, TheiaMeta_Illumina_PE</td>
-</tr>
-<tr>
-<td>samtools_faidx</td>
-<td><strong>docker</strong></td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/samtools:1.17</td>
-<td>Clair3_Variants_ONT</td>
 </tr>
 <tr>
 <td>semibin</td>
@@ -8973,15 +8955,15 @@
 <td><strong>ref_clade1</strong></td>
 <td>File</td>
 <td>The reference assembly for clade 1</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1_GCA_002759435.3_Cand_auris_B8441_V3_genomic.fasta</td>
+<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1-B11205_GCA_016772135.1_ASM1677213v1_genomic.fasta</td>
 <td>Cauris_CladeTyper</td>
 </tr>
 <tr>
 <td>cladetyper</td>
-<td><strong>ref_clade1_annotated</strong></td>
-<td>String</td>
-<td>The path to the annotated reference for clade 1</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1_GCA_002759435.3_Cand_auris_B8441_V3_genomic.gbff</td>
+<td><strong>ref_clade1_gff</strong></td>
+<td>File</td>
+<td>The reference GFF for clade 1</td>
+<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1-B11205_GCA_016772135.1_ASM1677213v1_genomic.gff</td>
 <td>Cauris_CladeTyper</td>
 </tr>
 <tr>
@@ -8994,10 +8976,10 @@
 </tr>
 <tr>
 <td>cladetyper</td>
-<td><strong>ref_clade2_annotated</strong></td>
-<td>String</td>
-<td>The path to the annotated reference for clade 2</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade2_GCA_003013715.2_ASM301371v2_genomic.gbff</td>
+<td><strong>ref_clade2_gff</strong></td>
+<td>File</td>
+<td>The reference GFF for clade 2</td>
+<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade2_GCA_003013715.2_ASM301371v2_genomic.gff</td>
 <td>Cauris_CladeTyper</td>
 </tr>
 <tr>
@@ -9005,15 +8987,15 @@
 <td><strong>ref_clade3</strong></td>
 <td>File</td>
 <td>The reference assembly for clade 3</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCF_002775015.1_Cand_auris_B11221_V1_genomic.fasta</td>
+<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCA_002775015.1_Cand_auris_B11221_V1_genomic.fasta</td>
 <td>Cauris_CladeTyper</td>
 </tr>
 <tr>
 <td>cladetyper</td>
-<td><strong>ref_clade3_annotated</strong></td>
-<td>String</td>
-<td>The path to the annotated reference for clade 3</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCF_002775015.1_Cand_auris_B11221_V1_genomic.gbff</td>
+<td><strong>ref_clade3_gff</strong></td>
+<td>File</td>
+<td>The reference GFF for clade 3</td>
+<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCA_002775015.1_Cand_auris_B11221_V1_genomic.gff</td>
 <td>Cauris_CladeTyper</td>
 </tr>
 <tr>
@@ -9026,10 +9008,10 @@
 </tr>
 <tr>
 <td>cladetyper</td>
-<td><strong>ref_clade4_annotated</strong></td>
-<td>String</td>
-<td>The path to the annotated reference for clade 4</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade4_GCA_003014415.1_Cand_auris_B11243_genomic.gbff</td>
+<td><strong>ref_clade4_gff</strong></td>
+<td>File</td>
+<td>The reference GFF for clade 4</td>
+<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade4_GCA_003014415.1_Cand_auris_B11243_genomic.gff</td>
 <td>Cauris_CladeTyper</td>
 </tr>
 <tr>
@@ -9042,10 +9024,10 @@
 </tr>
 <tr>
 <td>cladetyper</td>
-<td><strong>ref_clade5_annotated</strong></td>
-<td>String</td>
-<td>The path to the annotated reference for clade 5</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade5_GCA_016809505.1_ASM1680950v1_genomic.gbff</td>
+<td><strong>ref_clade5_gff</strong></td>
+<td>File</td>
+<td>The reference GFF for clade 5</td>
+<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade5_GCA_016809505.1_ASM1680950v1_genomic.gff</td>
 <td>Cauris_CladeTyper</td>
 </tr>
 <tr>
@@ -9127,110 +9109,6 @@
 <td>The reference fasta for the PB2 segment in influenza</td>
 <td>gs://theiagen-public-resources-rp/reference_data/viral/flu/reference_pb2.fasta</td>
 <td>TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>afumigatus_reference_gbff</strong></td>
-<td>File</td>
-<td>GenBank flat file depicting the reference genome for <em>Aspergillus fumigatus</em></td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/aspergillus/Aspergillus_fumigatus_GCF_000002655.1_ASM265v1_genomic.gbff</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade1</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade1</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1_GCA_002759435.3_Cand_auris_B8441_V3_genomic.fasta</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade1_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade1</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1_GCA_002759435.3_Cand_auris_B8441_V3_genomic.gbff</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade2</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade2</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade2_GCA_003013715.2_ASM301371v2_genomic.fasta</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade2_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade2</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade2_GCA_003013715.2_ASM301371v2_genomic.gbff</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade3</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade3</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCF_002775015.1_Cand_auris_B11221_V1_genomic.fasta</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade3_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade3</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCF_002775015.1_Cand_auris_B11221_V1_genomic.gbff</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade4</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade4</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade4_GCA_003014415.1_Cand_auris_B11243_genomic.fasta</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade4_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade4</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade4_GCA_003014415.1_Cand_auris_B11243_genomic.gbff</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade5</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade5</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade5_GCA_016809505.1_ASM1680950v1_genomic.fasta</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade5_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade5</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade5_GCA_016809505.1_ASM1680950v1_genomic.gbff</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade6</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade6</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade6_GCA_032714025.1_ASM3271402v1_genomic.fasta</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cryptoneo_reference_gbff</strong></td>
-<td>File</td>
-<td>GenBank flat file depicting the reference genome for <em>Cryptococcus neoformans</em></td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/cryptococcus/Cryptococcus_neoformans_GCF_000091045.1_ASM9104v1_genomic.gbff</td>
-<td>TheiaEuk_Illumina_PE, TheiaEuk_ONT</td>
 </tr>
 <tr>
 <td>morgana_magic</td>

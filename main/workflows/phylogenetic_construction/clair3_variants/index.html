@@ -6962,6 +6962,14 @@
 </tr>
 <tr>
 <td>clair3_variants</td>
+<td><strong>reference_genome_file_index</strong></td>
+<td>File</td>
+<td>Internal component, do not modify</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>clair3_variants</td>
 <td><strong>snp_min_af</strong></td>
 <td>Float</td>
 <td>Minimum SNP AF required for a candidate variant</td>
@@ -7050,6 +7058,14 @@
 </tr>
 <tr>
 <td>clair3_variants_ont</td>
+<td><strong>clair3_min_depth</strong></td>
+<td>Int</td>
+<td>Minimum coverage required to call a variant (Clair3 --min_coverage)</td>
+<td>2</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>clair3_variants_ont</td>
 <td><strong>clair3_model</strong></td>
 <td>String</td>
 <td>Model name for variant calling (see supported models for available options)</td>
@@ -7065,34 +7081,34 @@
 <td>Optional</td>
 </tr>
 <tr>
-<td>minimap2</td>
-<td><strong>cpu</strong></td>
+<td>clair3_variants_ont</td>
+<td><strong>minimap2_cpu</strong></td>
 <td>Int</td>
-<td>Number of CPUs to allocate to the task</td>
+<td>Number of CPUs to allocate to the minimap2 task</td>
 <td>2</td>
 <td>Optional</td>
 </tr>
 <tr>
-<td>minimap2</td>
-<td><strong>disk_size</strong></td>
+<td>clair3_variants_ont</td>
+<td><strong>minimap2_disk_size</strong></td>
 <td>Int</td>
-<td>Amount of storage (in GB) to allocate to the task</td>
+<td>Amount of storage (in GB) to allocate to the minimap2 task</td>
 <td>100</td>
 <td>Optional</td>
 </tr>
 <tr>
-<td>minimap2</td>
-<td><strong>docker</strong></td>
+<td>clair3_variants_ont</td>
+<td><strong>minimap2_docker</strong></td>
 <td>String</td>
-<td>The Docker container to use for the task</td>
+<td>The Docker container to use for the minimap2 task</td>
 <td>us-docker.pkg.dev/general-theiagen/staphb/minimap2:2.22</td>
 <td>Optional</td>
 </tr>
 <tr>
-<td>minimap2</td>
-<td><strong>memory</strong></td>
+<td>clair3_variants_ont</td>
+<td><strong>minimap2_memory</strong></td>
 <td>Int</td>
-<td>Amount of memory/RAM (in GB) to allocate to the task</td>
+<td>Amount of memory/RAM (in GB) to allocate to the minimap2 task</td>
 <td>8</td>
 <td>Optional</td>
 </tr>
@@ -7142,38 +7158,6 @@
 <td>Int</td>
 <td>Minimum quality score for reads to be included in the analysis</td>
 <td></td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>samtools_faidx</td>
-<td><strong>cpu</strong></td>
-<td>Int</td>
-<td>Number of CPUs to allocate to the task</td>
-<td>1</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>samtools_faidx</td>
-<td><strong>disk_size</strong></td>
-<td>Int</td>
-<td>Amount of storage (in GB) to allocate to the task</td>
-<td>100</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>samtools_faidx</td>
-<td><strong>docker</strong></td>
-<td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/samtools:1.17</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>samtools_faidx</td>
-<td><strong>memory</strong></td>
-<td>Int</td>
-<td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>8</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -7235,39 +7219,6 @@
 <details class="task">
 <summary><code>samtools</code>: BAM Processing</summary>
 <p>The bam processing step aligns files through several coordinate-based steps to prepare for variant calling. The task converts SAM format to BAM, sorts the BAM file by coordinate, and creates a BAM index file. This processed BAM is required for Clair3's variant calling pipeline.</p>
-<div class="admonition techdetails">
-<p class="admonition-title">samtools Technical Details</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Links</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Task</td>
-<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/utilities/data_handling/task_parse_mapping.wdl">task_parse_mapping.wdl</a></td>
-</tr>
-<tr>
-<td>Software Source Code</td>
-<td><a href="https://github.com/samtools/samtools">samtools on GitHub</a></td>
-</tr>
-<tr>
-<td>Software Documentation</td>
-<td><a href="https://www.htslib.org/doc/samtools.html">samtools</a></td>
-</tr>
-<tr>
-<td>Original Publication(s)</td>
-<td><a href="https://doi.org/10.1093/bioinformatics/btp352">The Sequence Alignment/Map format and SAMtools</a><br><a href="https://doi.org/10.1093/gigascience/giab008">Twelve Years of SAMtools and BCFtools</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-<details class="task">
-<summary><code>samtools faidx</code>: Reference Genome Indexing</summary>
-<p><code>samtools faidx</code> creates necessary index files for the reference. This indexing step is essential for enabling efficient random access to the reference sequence during variant calling.</p>
 <div class="admonition techdetails">
 <p class="admonition-title">samtools Technical Details</p>
 <table>
@@ -7361,11 +7312,6 @@
 <td>Sorted BAM file containing the alignments of reads to the reference genome</td>
 </tr>
 <tr>
-<td>clair3_aligned_fai</td>
-<td>File</td>
-<td>Index file for the reference genome</td>
-</tr>
-<tr>
 <td>clair3_docker_image</td>
 <td>String</td>
 <td>Version of the Docker container used for Clair3 variant calling</td>
@@ -7374,6 +7320,11 @@
 <td>clair3_model_used</td>
 <td>String</td>
 <td>Name of the Clair3 model used for variant calling</td>
+</tr>
+<tr>
+<td>clair3_selected_vcf</td>
+<td>File</td>
+<td>Records from the Clair3 VCF with a PASS (or unset) FILTER - removes RefCall and LowQual entries</td>
 </tr>
 <tr>
 <td>clair3_variants_gvcf</td>
@@ -7394,6 +7345,11 @@
 <td>clair3_version</td>
 <td>String</td>
 <td>Clair3 Version being used</td>
+</tr>
+<tr>
+<td>minimap2_version</td>
+<td>String</td>
+<td>The version of minimap2</td>
 </tr>
 <tr>
 <td>samtools_version</td>

@@ -6512,6 +6512,13 @@
     - The `min_allele_freq` parameter is applied after variant calling during consensus genome construction.
 </code></pre></div>
 <!-- endif -->
+<!-- if: theiaeuk -->
+
+<div class="language-text highlight"><pre><span></span><code>!!! info "Outputs"
+    - `clair3_genome_variants_unfiltered_vcf` — the unfiltered Clair3 VCF, including `RefCall` and `LowQual` records.
+    - `clair3_genome_variants_selected_vcf` — the records with a `PASS` (or unset) `FILTER`. This VCF is used for downstream variant annotation.
+</code></pre></div>
+<!-- endif -->
 
 <div class="language-text highlight"><pre><span></span><code>!!! techdetails "Clair3 Technical Details"
     |  | Links |

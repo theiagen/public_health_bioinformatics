@@ -68,6 +68,7 @@ Dorado
 ECtyper
 ENA
 EcOH
+Ensembl
 Enterobacter
 Entrez
 Escherichia
@@ -298,6 +299,7 @@ VADR
 VADR_Update
 VCF
 VCFs
+VEP
 VFDB
 VSCode
 Varghese
@@ -324,6 +326,7 @@ alleles
 amplicon
 amplicons
 antimicrobials
+aneuploid
 archaea
 asd
 assembly_fasta
@@ -341,6 +344,7 @@ basepairs
 baumannii
 bcftools
 bedtools
+bgzipped
 biocides
 bioinformatic
 bioinformatics
@@ -415,10 +419,12 @@ fumigatus
 genome_annotations
 genome_sets
 genotype
+genotyped
 genotyping
 geospatial
 gisaid_credentials
 gonorrhoeae
+gzipped
 hac
 hicap
 homopolymer
@@ -495,8 +501,10 @@ phylogenies
 phylogeny
 plasmid
 plasmids
+ploidy
 pneumoniae
 pneumophila
+polyploid
 polytomy
 prefilter
 prokaryote
@@ -575,11 +583,8 @@ vadr_model_file
 vadr_opts
 virulence
 wgMLST
-<<<<<<< HEAD
 whipplei
-=======
 Hansenula
 polymorpha
 Cenococcum
 geophilum
->>>>>>> origin/main

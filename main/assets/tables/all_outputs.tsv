@@ -103,7 +103,7 @@ artic_pipeline_docker	String	Docker image used for the ARTIC pipeline	TheiaCoV_C
 artic_pipeline_reference	String	Reference genome used for the ARTIC pipeline	TheiaCoV_ClearLabs, TheiaCoV_ONT
 artic_version	String	Version of the Artic software used for read trimming and conesnsus genome assembly	TheiaCoV_ClearLabs, TheiaCoV_ONT
 assembled_viruses	Int	Number of viruses assembled from sample	TheiaViral_Panel
-assembler	String	Assembler used in digger_denovo subworkflow	TheiaEuk_Illumina_PE, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE
+assembler_used	String	Assembler used in digger_denovo subworkflow	TheiaEuk_Illumina_PE, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE
 assembler_version	String	Version of the assembler used in digger_denovo	TheiaEuk_Illumina_PE, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE
 assemblies	Array[File]	Assembly files generated during the workflow	TheiaViral_Panel
 assembly_consensus_fasta	File	Final consensus assembly in FASTA format	TheiaViral_Illumina_PE, TheiaViral_ONT
@@ -199,6 +199,8 @@ busco_docker	String	BUSCO docker image used	TheiaEuk_Illumina_PE, TheiaEuk_ONT, 
 busco_report	File	A plain text summary of the results in BUSCO notation	TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 busco_results	String	BUSCO results (see relevant toggle in [this block](https://theiagen.github.io/public_health_bioinformatics/latest/workflows/genomic_characterization/theiaprok/#post-assembly-tasks))	TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 busco_version	String	BUSCO software version used	TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
+bwa_genome_variants_bai	File	Read mapping BAM index file used for variant calling	TheiaEuk_Illumina_PE
+bwa_genome_variants_bam	File	Read mapping BAM file used for variant calling	TheiaEuk_Illumina_PE
 bwa_read1_aligned	File	Forward reads aligned to reference	TheiaViral_Illumina_PE
 bwa_read1_unaligned	File	Forward reads not aligned to reference	TheiaViral_Illumina_PE
 bwa_read2_aligned	File	Reverse reads aligned to reference	TheiaViral_Illumina_PE
@@ -208,7 +210,7 @@ bwa_sorted_bai	File	Sorted BAM index file of reads aligned to reference	TheiaVir
 bwa_sorted_bam	File	Sorted BAM file of reads aligned to reference	TheiaViral_Illumina_PE
 bwa_sorted_bam_unaligned	File	A BAM file that only contains reads that did not align to the reference	TheiaViral_Illumina_PE
 bwa_sorted_bam_unaligned_bai	File	Index companion file to a BAM file that only contains reads that did not align to the reference	TheiaViral_Illumina_PE
-bwa_version	String	Version of BWA software used	Freyja_FASTQ, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_Illumina_PE
+bwa_version	String	Version of BWA software used	Freyja_FASTQ, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_ONT, TheiaViral_Illumina_PE
 bwa_warning	String	Populated with an error if no reads aligned to the reference genome with BWA; when populated, primer trimming, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped	Freyja_FASTQ
 cauris_cladetyper_wf_analysis_date	String	Date of analysis	Cauris_CladeTyper
 cauris_cladetyper_wf_version	String	Version of PHB used for the analysis	Cauris_CladeTyper
@@ -230,20 +232,26 @@ checkv_denovo_total_genes	String	Number of genes detected in de novo assembly by
 checkv_denovo_version	String	Version of CheckV used for de novo assembly	TheiaViral_Illumina_PE, TheiaViral_ONT
 checkv_denovo_weighted_completeness	String	Weighted completeness score for de novo assembly from CheckV	TheiaViral_Illumina_PE, TheiaViral_ONT
 checkv_denovo_weighted_contamination	String	Weighted contamination score for de novo assembly from CheckV	TheiaViral_Illumina_PE, TheiaViral_ONT
-cladetype_annotated_ref	String	The annotated reference file for the identified clade, "None" if no clade was identified/no annotation is inputted	TheiaEuk_ONT
-cladetyper_annotated_reference	String	The annotated reference file for the identified clade, "None" if no clade was identified/no annotation is inputted	Cauris_CladeTyper, TheiaEuk_Illumina_PE
+cladetyper_annotated_reference_gff	File	Path to the clade-specific reference GFF selected by cladetyper for downstream variant calling	Cauris_CladeTyper
+cladetyper_assembly_reference	File	Path to the clade-specific reference FASTA selected by cladetyper for downstream variant calling	Cauris_CladeTyper
 cladetyper_clade	String	The clade assigned to the input assembly	Cauris_CladeTyper, TheiaEuk_Illumina_PE, TheiaEuk_ONT
 cladetyper_docker_image	String	The Docker container used for the task	Cauris_CladeTyper, TheiaEuk_Illumina_PE, TheiaEuk_ONT
 cladetyper_gambit_version	String	The version of GAMBIT used for the analysis	Cauris_CladeTyper, TheiaEuk_Illumina_PE
 cladetyper_version	String	The version of Cladetyper used for the analysis	TheiaEuk_ONT
 clair3_aligned_bai	File	Index companion file to the bam file generated during the consensus assembly process	Clair3_Variants_ONT
 clair3_aligned_bam	File	Sorted BAM file containing the alignments of reads to the reference genome	Clair3_Variants_ONT
-clair3_aligned_fai	File	Index file for the reference genome	Clair3_Variants_ONT
 clair3_docker	String	Docker image used for Clair3	TheiaViral_ONT
 clair3_docker_image	String	Version of the Docker container used for Clair3 variant calling	Clair3_Variants_ONT
+clair3_genome_variants_docker	String	Docker image used for Clair3	TheiaEuk_ONT
+clair3_genome_variants_model_used	String	Name of the Clair3 model used for variant calling	TheiaEuk_ONT
+clair3_genome_variants_selected_vcf	File	Records from the Clair3 VCF with a PASS (or unset) FILTER - removes RefCall and LowQual entries	TheiaEuk_ONT
+clair3_genome_variants_unfiltered_gvcf	File	Optional genome VCF file containing information about all genomic positions, including non-variant sites	TheiaEuk_ONT
+clair3_genome_variants_unfiltered_vcf	File	Final merged VCF file containing high-confidence variant calls, combining results from both pileup and full-alignment approaches	TheiaEuk_ONT
+clair3_genome_variants_version	String	Clair3 Version being used	TheiaEuk_ONT
 clair3_gvcf	File	Genomic VCF file from Clair3	TheiaViral_ONT
 clair3_model	String	Model used for Clair3 variant calling	TheiaViral_ONT
 clair3_model_used	String	Name of the Clair3 model used for variant calling	Clair3_Variants_ONT
+clair3_selected_vcf	File	Records from the Clair3 VCF with a PASS (or unset) FILTER - removes RefCall and LowQual entries	Clair3_Variants_ONT
 clair3_variants_gvcf	File	Optional genome VCF file containing information about all genomic positions, including non-variant sites	Clair3_Variants_ONT
 clair3_variants_vcf	File	Final merged VCF file containing high-confidence variant calls, combining results from both pileup and full-alignment approaches	Clair3_Variants_ONT
 clair3_variants_wf_version	String	Version of the PHB workflow used	Clair3_Variants_ONT
@@ -437,7 +445,7 @@ flu_rimantadine_resistance	String	resistance mutations to rimantadine	TheiaCoV_F
 flu_xofluza_resistance	String	resistance mutations to xofluza (Baloxavir marboxil)	TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT
 flu_zanamivir_resistance	String	resistance mutations to zanamivir (Relenza®)	TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT
 flye_assembly_info	String	Information file from Flye assembly	TheiaEuk_ONT, TheiaProk_ONT
-flye_assembly_status	String	Status of Flye assembly	TheiaEuk_ONT, TheiaProk_ONT
+flye_assembly_status	String	Status of Flye assembly	TheiaProk_ONT
 flye_denovo_docker	String	Docker image used for Flye	TheiaViral_ONT
 flye_denovo_info	File	Information file from Flye assembly	TheiaViral_ONT
 flye_denovo_status	String	Status of Flye assembly	TheiaViral_ONT
@@ -497,16 +505,35 @@ gamma_fasta	File	The FASTA file reporting gene matches if boolean was set to tru
 gamma_gff	File	The GFF file reporting gene matches if boolean was set to true	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 gamma_results	File	The .gamma file reporting gene matches	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 gamma_version	String	The version of GAMMA used	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
+gatk_genome_variants_percent_passing	Float	Percent of variant records that passed filtering	TheiaEuk_Illumina_PE
+gatk_genome_variants_selected_vcf	File	Uncompressed records extracted from the filtered VCF by GATK SelectVariants - removes entries that failed filtration	TheiaEuk_Illumina_PE
+gatk_genome_variants_unfiltered_vcf	File	VCF annotated with the raw, unfiltered variant calls	TheiaEuk_Illumina_PE
+gatk_genome_variants_version	String	Version of GATK used for variant calling and filtering	TheiaEuk_Illumina_PE
 genbank_fasta	File	**Only for SARS-CoV-2 submission**: GenBank fasta file for upload	Mercury_Prep_N_Batch
 genbank_metadata	File	**Only for SARS-CoV-2 submission**: GenBank metadata for upload	Mercury_Prep_N_Batch
-gene_coverage_depth_by_gene	Map[String,Float]	A JSON map relating gene queries to their depth of coverage	Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
-gene_coverage_percent_coverage_by_gene	Map[String,Float]	A JSON map relating gene queries to their percent breadth of coverage	Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
+gene_coverage_breadth_by_gene	Map[String,String]	A JSON map relating gene queries to their percent breadth of coverage	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+gene_coverage_depth_by_gene	Map[String,String]	A JSON map relating gene queries to their depth of coverage	Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
+gene_coverage_percent_coverage_by_gene	Map[String,String]	A JSON map relating gene queries to their percent breadth of coverage	Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
+gene_coverage_query_check	String	Comma-delimited report of whether each gene query was found in the reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+gene_coverage_reads_by_gene	Map[String,String]	A JSON map relating gene queries to the number of reads mapped	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 gene_coverage_stats	File	A tab-delimited table depicting gene coverage depth and breadth on a gene-by-gene basis	TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
+gene_query	String	Comma-delimited gene query used for gene coverage and gene variant annotation, or the query_genes_bed file when a BED was used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+gene_reference_fasta_used	String	Reference FASTA used in gene variant annotation and coverage calculations; cauris_gene_reference_fasta for C. auris	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+gene_reference_gff_used	String	Reference GFF used in gene variant annotation and coverage calculations; cauris_gene_reference_gff for C. auris	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 generated_accessions	File	Text file mapping the BioSample accession with its sample name.	Terra_2_NCBI
 genoflu_all_segments	String	The genotypes for each individual flu segment	TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
 genoflu_genotype	String	The genotype of the whole genome, based off of the individual segments types	TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
 genoflu_output_tsv	File	The output file from GenoFLU	TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
 genoflu_version	String	The version of GenoFLU used	TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_ONT, TheiaViral_Illumina_PE, TheiaViral_ONT
+genome_mapping_cov_hist	File	Coverage histogram from read mapping to the reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_mapping_cov_stats	File	Coverage statistics from read mapping to the reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_mapping_depth	Float	Mean depth of coverage of the reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_mapping_percent_coverage	Float	Percent breadth of coverage of reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_mapping_percentage_mapped_reads	Float	Percent of cleaned reads mapped to the reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_mapping_samtools_version	String	samtools version used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_mapping_total_variants	Int	Number of unfiltered (PASS/".") variant sites relative to the reference genome, akin to Snippy's VariantTotal. Counts SNPs, multi-nucleotide variants, indels, and complex variants; a site counts once even when its alleles are split across records.	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_reference_fasta_used	String	Reference FASTA used in genome-wide read alignment and variant calling, from which the genome-wide BAM, VCF, and genome_mapping statistics derive; C. auris gene-level results are instead called against gene_reference_fasta_used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+genome_reference_gff_used	String	Reference GFF paired with genome_reference_fasta_used; for C. auris, gene-level modules instead use gene_reference_gff_used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 genotyphi_final_genotype	String	Final genotype call from GenoTyphi	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 genotyphi_genotype_confidence	String	Confidence in the final genotype call made by GenoTyphi	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 genotyphi_mykrobe_json	File	JSON file of GenoTyphi output, described <https://github.com/katholt/genotyphi#explanation-of-columns-in-the-output>	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
@@ -714,7 +741,7 @@ meanmapq_trim	String	Mean quality of the mapped reads to the reference genome af
 meanmapq_trim	Float	Mean quality of the mapped reads to the reference genome after primer trimming	TheiaCoV_ClearLabs, TheiaCoV_Illumina_SE, TheiaCoV_ONT
 medaka_model	String	Model used by Medaka	TheiaEuk_ONT, TheiaProk_ONT
 medaka_version	String	Version of Medaka used	TheiaEuk_ONT, TheiaProk_ONT
-medea_tag	String	Curated name of GAMBIT predicted taxon	TheiaEuk_ONT
+medea_tag	String	Taxon used to activate taxon-specific submodules: the user-provided expected_taxon if provided, otherwise the curated name of the GAMBIT predicted taxon	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 megahit_docker	String	Docker image used for MEGAHIT	TheiaViral_Illumina_PE
 megahit_status	String	Status of the MEGAHIT assembly	TheiaViral_Illumina_PE
 megahit_version	String	Version of MEGAHIT used	TheiaViral_Illumina_PE
@@ -768,8 +795,10 @@ midas_secondary_genus	String	Genus of the next most abundant species after remov
 midas_secondary_genus_abundance	Float	Relative abundance of secondary genus	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE
 midas_secondary_genus_coverage	Float	Absolute coverage of secondary genus	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE
 minimap2_docker	String	The Docker image of minimap2	Freyja_FASTQ, TheiaMeta_Illumina_PE, TheiaViral_ONT
+minimap2_genome_variants_bai	File	Read mapping BAM index file used for variant calling	TheiaEuk_ONT
+minimap2_genome_variants_bam	File	Read mapping BAM file used for variant calling	TheiaEuk_ONT
 minimap2_out	File	Output file from Minimap2 alignment	TheiaViral_ONT
-minimap2_version	String	The version of minimap2	Freyja_FASTQ, TheiaMeta_Illumina_PE, TheiaViral_ONT
+minimap2_version	String	The version of minimap2	Clair3_Variants_ONT, Freyja_FASTQ, TheiaEuk_ONT, TheiaMeta_Illumina_PE, TheiaViral_ONT
 minimap2_warning	String	Populated with an error if no reads aligned to the reference genome with Minimap2; when populated, primer trimming, Freyja, gene coverage, Qualimap, and Freyja long-format are skipped	Freyja_FASTQ
 morgana_magic_organism	String	Standardized organism name used for characterization	TheiaViral_Illumina_PE, TheiaViral_ONT
 n50_value	Int	N50 of assembly calculated by QUAST	TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
@@ -951,8 +980,8 @@ prokka_gbk	File	GenBank file produced from Prokka annotation of input FASTA	Thei
 prokka_gff	File	Prokka output GFF3 file containing sequence and annotation (you can view this in IGV)	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 prokka_sqn	File	A Sequin file for GenBank submission	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 prokka_version	String	Version of Prokka used	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
-qc_check	String	A string that indicates whether or not the sample passes a set of pre-determined and user-provided QC thresholds	Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
-qc_standard	File	The file used in the QC Check task containing the QC thresholds.	Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
+qc_check	String	A string that indicates whether or not the sample passes a set of pre-determined and user-provided QC thresholds	Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
+qc_standard	File	The file used in the QC Check task containing the QC thresholds.	Freyja_FASTQ, TheiaCoV_ClearLabs, TheiaCoV_FASTA, TheiaCoV_Illumina_PE, TheiaCoV_Illumina_SE, TheiaCoV_ONT, TheiaEuk_Illumina_PE, TheiaEuk_ONT, TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 qualimap_coverage_plots_html	File	Interactive HTML Plots of Coverage Across the Genome	Freyja_FASTQ
 qualimap_docker	String	Qualimap docker image used	Freyja_FASTQ
 qualimap_reports_bundle	File	Zipped bundle of Qualimap reports and plots	Freyja_FASTQ
@@ -1230,6 +1259,12 @@ snippy_wg_snp_matrix	File	CSV file of whole genome pairwise SNP distances betwee
 snp_sites_docker	String	Docker file used for SNP-sites	Core_Gene_SNP
 snp_sites_multifasta	File	Post-processed multifasta output by SNP-sites	Core_Gene_SNP
 snp_sites_version	String	Version of SNP-sites used	Core_Gene_SNP
+snpeff_gene_variants_hits	String	A comma-delimited list of SnpEff variant annotations detected in the query gene regions	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+snpeff_gene_variants_hits_abbreviated	String	A comma-delimited list of abbreviated SnpEff variant annotations (GENE:protein change, else GENE:nucleotide change) detected in the query gene regions	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+snpeff_gene_variants_report_tsv	File	A TSV file depicting SnpEff variant reporting for the query gene regions	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+snpeff_gene_variants_summary_html	File	SnpEff HTML summary of the annotated variants in the query gene regions	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+snpeff_gene_variants_vcf	File	SnpEff-annotated VCF of variant calls overlapping the query gene regions	TheiaEuk_Illumina_PE, TheiaEuk_ONT
+snpeff_gene_variants_version	String	Version of SnpEff used for gene variant annotation	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 sonneityping_final_genotype	String	Final genotype call from Mykrobe, via sonneityper	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 sonneityping_final_report_tsv	File	Detailed TSV report from mykrobe, via sonneityper (see <https://github.com/katholt/sonneityping#example-output>)	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 sonneityping_genotype_confidence	String	Confidence in the final genotype call from sonneityper	TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
@@ -1295,6 +1330,7 @@ stxtyper_partial_hits	String	Possible outputs "stx1", "stx2", or "stx1,stx2". Te
 stxtyper_report	File	Raw results TSV file produced by StxTyper	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 stxtyper_stx_frameshifts_or_internal_stop_hits	String	Comma-separated list of matches that have the OPERON output of "FRAMESHIFT" or "INTERNAL_STOP". Possible outputs "stx1", "stx2", or "stx1,stx2"	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
 stxtyper_version	String	Version of StxTyper used	TheiaProk_FASTA, TheiaProk_Illumina_PE, TheiaProk_Illumina_SE, TheiaProk_ONT
+suppressed_variants_used	String	Comma-delimited SnpEff consequence terms excluded from the snpeff_gene_variants report and hits outputs	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 submission_fasta	File	FASTA file of the passing samples' assemblies, combined for submission to GenBank	SeqSender
 submission_metadata	File	SeqSender metadata CSV of the passing samples, combined for submission to NCBI	SeqSender
 taxon_avg_genome_length	String	Average genome length for taxon obtained from NCBI datasets summary	TheiaViral_Illumina_PE, TheiaViral_ONT
@@ -1349,21 +1385,6 @@ theiaeuk_illumina_pe_analysis_date	String	Date of TheiaEuk PE workflow execution
 theiaeuk_illumina_pe_version	String	TheiaEuk PE workflow version used	TheiaEuk_Illumina_PE
 theiaeuk_ont_analysis_date	String	Date of TheiaEuk_ONT workflow execution	TheiaEuk_ONT
 theiaeuk_ont_version	String	TheiaEuk_ONT workflow version used	TheiaEuk_ONT
-theiaeuk_snippy_variants_bai	String	Indexed bam file of the reads aligned to the reference	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_bam	String	BAM file of reads aligned to the reference	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_coverage_tsv	String	Coverage statistics TSV file output by the `samtools coverage` command, providing genome-wide metrics such as the proportion of bases covered (depth â‰¥ 1), mean depth, and other related statistics.	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_gene_query_results	String	CSV file detailing results for mutations associated with the query strings specified by the user	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_hits	String	A summary of mutations associated with the query strings specified by the user	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_num_reads_aligned	String	Number of reads that aligned to the reference genome as calculated by `samtools view -c` command	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_num_variants	String	Number of variants detected between sample and reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_outdir_tarball	String	A compressed file containing the whole directory of snippy output files. This is used when running Snippy_Tree	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_percent_ref_coverage	String	Proportion of the reference genome covered by reads with a depth greater than or equal to the `min_coverage` threshold (default is 10).	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_query	String	Gene query strings specified by the user when running the workflow	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_query_check	String	Verification that query strings are found in the reference genome	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_reference_genome	String	The reference genome used in the alignment and variant calling	TheiaEuk_Illumina_PE
-theiaeuk_snippy_variants_results	String	CSV file detailing results for all mutations identified relative to the reference	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_summary	String	A summary TXT fie showing the number of mutations identified for each mutation type	TheiaEuk_Illumina_PE, TheiaEuk_ONT
-theiaeuk_snippy_variants_version	String	Version of Snippy used	TheiaEuk_Illumina_PE, TheiaEuk_ONT
 theiameta_illumina_pe_analysis_date	String	The date of analysis	TheiaMeta_Illumina_PE
 theiameta_illumina_pe_version	String	The version of TheiaMeta used during execution	TheiaMeta_Illumina_PE
 theiaprok_fasta_analysis_date	String	Date of TheiaProk FASTA workflow execution	TheiaProk_FASTA

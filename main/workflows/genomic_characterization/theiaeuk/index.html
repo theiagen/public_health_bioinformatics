@@ -6881,8 +6881,23 @@
 </tbody>
 </table>
 <h2 id="theiaeuk-workflows">TheiaEuk Workflows<a class="headerlink" href="#theiaeuk-workflows" title="Permanent link">&para;</a></h2>
-<p><strong>The TheiaEuk workflows are for the assembly, quality assessment, and characterization of fungal genomes.</strong> It is designed to accept Illumina paired-end sequencing data or base-called ONT reads as the primary input. <strong>It is currently intended only for <mark>haploid</mark> fungal genomes like <em>Candidozyma auris</em>.</strong> Analyzing diploid genomes using TheiaEuk should be attempted only with expert attention to the resulting genome quality.</p>
+<p><strong>The TheiaEuk workflows are for the assembly, quality assessment, and characterization of fungal genomes.</strong> It is designed to accept Illumina paired-end sequencing data or base-called ONT reads as the primary input. It is currently intended only for <mark>haploid</mark> fungal genomes, like <em>Candidozyma auris</em>, due to technical limitations of short-read <em>de novo</em> assembly. Variant calling in TheiaEuk accounts for variable ploidy, but assembling diploid/polyploid genomes using TheiaEuk should be attempted only with expert attention to the resulting genome quality.</p>
 <p>All input reads are processed through "core tasks" in each workflow. The core tasks include raw read quality assessment, read cleaning (quality trimming and adapter removal), de novo assembly, assembly quality assessment, species taxon identification, and antimicrobial resistance (AMR) <em>in silico</em> prediction. For some taxa identified, taxa-specific sub-workflows will be automatically activated, undertaking additional taxa-specific characterization steps, including clade-typing and/or antifungal resistance detection.</p>
+<details class="warning">
+<summary>Diploid and polyploid organisms</summary>
+<p>Taxonomic identification of diploid, polyploid, and aneuploid fungi is functional with TheiaEuk, though there are multiple conceptual challenges that affect the broader usage of the <em>de novo</em> assembly, variant reporting, and downstream phylogenetic analysis of non-haploid fungi:</p>
+<ul>
+<li>
+<p><strong><em>De novo</em> assemblies</strong> may have highly similar duplicate contigs that depict different haplotypes of the same chromosome or some haplotypes may be masked because they are collapsed into a single position by the assembler. This will also lead to longer than expected assemblies and high BUSCO duplicate content.</p>
+</li>
+<li>
+<p><strong>Variant calling</strong> in TheiaEuk can account for ploidy within the generated VCFs, but allelic diversity is collapsed to a single nucleotide in downstream gene variant reporting.</p>
+</li>
+<li>
+<p><strong>Phylogenetic analysis</strong> often assumes homozygosity at all positions, which disregards haplotype allelic diversity. This may have little effect on multispecies phylogenetic analysis, but makes intraspecies evolutionary analysis via SNP-based phylogenies misleading.</p>
+</li>
+</ul>
+</details>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="theiaeuk_illumina_pe" name="__tabbed_1" type="radio" /><input id="theiaeuk_ont" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="theiaeuk_illumina_pe">TheiaEuk_Illumina_PE</label><label for="theiaeuk_ont">TheiaEuk_ONT</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -6901,7 +6916,7 @@
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Before running TheiaEuk</p>
-<p>For some taxa, TheiaEuk_Illumina_PE relies on <a href="#organism-specific-characterization">Snippy</a> to perform variant calling on the cleaned read dataset and then queries the resulting file for specific mutations that are known to confirm antifungal resistance (see <a href="#organism-specific-characterization">Organism-specific characterization</a> section). This behavior has been replicated in TheiaEuk_ONT but the variant calling is performed directly on the resulting assemblies. Therefore, the read support reported is, at the moment, non-reliable. Future improvements will include improvements on this module.</p>
+<p>For some taxa, TheiaEuk performs reference-based variant calling on the cleaned read dataset and then summarizes coverage and variants across genes associated with antifungal resistance (see the <a href="#organism-specific-characterization">Organism-specific characterization</a> section). TheiaEuk_Illumina_PE aligns reads with <code>BWA</code> and calls/filters variants with <code>GATK</code> (<code>gatk_variants</code> + <code>gatk_filter</code>), while TheiaEuk_ONT aligns with <code>minimap2</code> and calls variants with <code>Clair3</code>.</p>
 </div>
 <h3 id="inputs">Inputs<a class="headerlink" href="#inputs" title="Permanent link">&para;</a></h3>
 <div class="admonition dna">
@@ -7058,14 +7073,6 @@
 </tr>
 <tr>
 <td>digger_denovo</td>
-<td><strong>assembler</strong></td>
-<td>String</td>
-<td>Assembler to use (spades, skesa, megahit)</td>
-<td>skesa</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
 <td><strong>assembler_options</strong></td>
 <td>String</td>
 <td>Assembler-specific options that you might choose for the selected assembler</td>
@@ -7186,38 +7193,6 @@
 </tr>
 <tr>
 <td>digger_denovo</td>
-<td><strong>megahit_cpu</strong></td>
-<td>Int</td>
-<td>Number of CPUs to allocate to the task</td>
-<td>4</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>megahit_disk_size</strong></td>
-<td>Int</td>
-<td>Amount of storage (in GB) to allocate to the task</td>
-<td>100</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>megahit_docker</strong></td>
-<td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/megahit:1.2.9</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>megahit_memory</strong></td>
-<td>Int</td>
-<td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>16</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
 <td><strong>pilon_cpu</strong></td>
 <td>Int</td>
 <td>Number of CPUs to allocate to the task</td>
@@ -7290,70 +7265,6 @@
 </tr>
 <tr>
 <td>digger_denovo</td>
-<td><strong>skesa_cpu</strong></td>
-<td>Int</td>
-<td>Number of CPUs to allocate to the task</td>
-<td>4</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>skesa_disk_size</strong></td>
-<td>Int</td>
-<td>Amount of storage (in GB) to allocate to the task</td>
-<td>100</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>skesa_docker</strong></td>
-<td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/skesa:2.4.0</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>skesa_memory</strong></td>
-<td>Int</td>
-<td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>16</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>spades_cpu</strong></td>
-<td>Int</td>
-<td>Number of CPUs to allocate to the task</td>
-<td>4</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>spades_disk_size</strong></td>
-<td>Int</td>
-<td>Amount of storage (in GB) to allocate to the task</td>
-<td>100</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>spades_docker</strong></td>
-<td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/spades:4.3.0</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
-<td><strong>spades_memory</strong></td>
-<td>Int</td>
-<td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>16</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>digger_denovo</td>
 <td><strong>spades_timeout</strong></td>
 <td>Int</td>
 <td>Timeout, in minutes, to kill SPAdes runs - 0 disables this function</td>
@@ -7382,14 +7293,6 @@
 <td>String</td>
 <td>The Docker container to use for the task</td>
 <td>us-docker.pkg.dev/general-theiagen/staphb/gambit:1.0.0</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>afumigatus_reference_gbff</strong></td>
-<td>File</td>
-<td>GenBank flat file depicting the reference genome for <em>Aspergillus fumigatus</em></td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/aspergillus/Aspergillus_fumigatus_GCF_000002655.1_ASM265v1_genomic.gbff</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -7426,18 +7329,26 @@
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>assembly_only</strong></td>
-<td>Boolean</td>
-<td>Set to true to run Snippy variants only on the assembly for supported taxa</td>
-<td>False</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
 <td><strong>cauris_cladetyper_docker_image</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
 <td>us-docker.pkg.dev/general-theiagen/staphb/gambit:1.0.0</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>cauris_gene_reference_fasta</strong></td>
+<td>File</td>
+<td>C. auris reference FASTA for gene-level variant calling and coverage; independent of the genome-wide cladetyper/user reference. If its file name matches the genome-wide reference, the genome-wide alignment and VCF are reused</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>cauris_gene_reference_gff</strong></td>
+<td>File</td>
+<td>C. auris reference GFF matching cauris_gene_reference_fasta, used for gene coordinate extraction and gene variant annotation; a non-default GFF requires a matching query_genes or query_genes_bed</td>
+<td></td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -7458,145 +7369,193 @@
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>cladetyper_ref_clade1</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade1</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1_GCA_002759435.3_Cand_auris_B8441_V3_genomic.fasta</td>
+<td><strong>gatk_cpu</strong></td>
+<td>Int</td>
+<td>Number of CPUs to allocate to the task</td>
+<td>8</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>cladetyper_ref_clade1_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade1</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1_GCA_002759435.3_Cand_auris_B8441_V3_genomic.gbff</td>
+<td><strong>gatk_disk_size</strong></td>
+<td>Int</td>
+<td>Amount of storage (in GB) to allocate to the task</td>
+<td>100</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>cladetyper_ref_clade2</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade2</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade2_GCA_003013715.2_ASM301371v2_genomic.fasta</td>
+<td><strong>gatk_docker</strong></td>
+<td>String</td>
+<td>The Docker container to use for the task</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/gatk:4.6.2.0</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>cladetyper_ref_clade2_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade2</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade2_GCA_003013715.2_ASM301371v2_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade3</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade3</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCF_002775015.1_Cand_auris_B11221_V1_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade3_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade3</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCF_002775015.1_Cand_auris_B11221_V1_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade4</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade4</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade4_GCA_003014415.1_Cand_auris_B11243_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade4_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade4</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade4_GCA_003014415.1_Cand_auris_B11243_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade5</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade5</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade5_GCA_016809505.1_ASM1680950v1_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade5_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade5</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade5_GCA_016809505.1_ASM1680950v1_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade6</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade6</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade6_GCA_032714025.1_ASM3271402v1_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade6_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade6</td>
+<td><strong>gatk_filter_expression</strong></td>
+<td>String</td>
+<td>Custom JEXL filter expression applied by GATK VariantFiltration (annotated with the filter name 'user_filter')</td>
 <td></td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>cryptoneo_reference_gbff</strong></td>
-<td>File</td>
-<td>GenBank flat file depicting the reference genome for <em>Cryptococcus neoformans</em></td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/cryptococcus/Cryptococcus_neoformans_GCF_000091045.1_ASM9104v1_genomic.gbff</td>
+<td><strong>gatk_filter_max_fisher_strand_bias</strong></td>
+<td>Float</td>
+<td>Maximum Phred-scaled p-value for strand bias derived from Fisher's Exact Test</td>
+<td>60</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>gene_coverage_feature_qualifier</strong></td>
-<td>String</td>
-<td>GenBank flat file feature qualifier to parse for query region names</td>
-<td>product</td>
+<td><strong>gatk_filter_max_strand_odds_ratio</strong></td>
+<td>Float</td>
+<td>Maximum strand odds ratio for strand bias</td>
+<td>3</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>gene_coverage_feature_type</strong></td>
-<td>String</td>
-<td>GenBank flat file feature type to parse for query region coordinates</td>
-<td>CDS</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>gene_coverage_min_depth</strong></td>
+<td><strong>gatk_filter_min_depth</strong></td>
 <td>Int</td>
-<td>Minimum read depth to consider a region covered for breadth of coverage calculations</td>
+<td>Minimum read depth (DP); variants below this threshold are flagged by GATK VariantFiltration</td>
 <td>10</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>gene_coverage_min_quality</strong></td>
+<td><strong>gatk_filter_min_map_quality</strong></td>
+<td>Float</td>
+<td>Minimum RMS mapping quality (MQ); variants below this threshold are flagged by GATK VariantFiltration</td>
+<td>40</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>gatk_filter_min_quality_by_depth</strong></td>
+<td>Float</td>
+<td>Minimum quality-by-depth (QD); variants below this threshold are flagged by GATK VariantFiltration</td>
+<td>2.0</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>gatk_filter_min_variant_quality</strong></td>
+<td>Float</td>
+<td>Minimum variant quality (QUAL); variants below this threshold are flagged by GATK VariantFiltration</td>
+<td>30</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>gatk_memory</strong></td>
 <td>Int</td>
-<td>Minimum base quality to consider a region covered for breadth of coverage calculations</td>
-<td>0</td>
+<td>Amount of memory/RAM (in GB) to allocate to the task</td>
+<td>32</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>gatk_ploidy</strong></td>
+<td>Int</td>
+<td>Sample ploidy (N) used by GATK HaplotypeCaller; defaults to 1 (haploid)</td>
+<td>1</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>min_gene_coverage_base_quality</strong></td>
+<td>Int</td>
+<td>Minimum basecalling quality to consider a base in gene coverage statistics</td>
+<td>13</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>min_gene_coverage_depth</strong></td>
+<td>Int</td>
+<td>Minimum depth of coverage to consider a base in gene coverage statistics</td>
+<td>10</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>min_gene_coverage_map_quality</strong></td>
+<td>Int</td>
+<td>Minimum mapping quality to consider a base in gene coverage statistics</td>
+<td>60</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>query_exact_match</strong></td>
+<td>Boolean</td>
+<td>Only reference query genes that exactly match the query genes and exclude partial matches</td>
+<td>False</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
 <td><strong>query_genes</strong></td>
 <td>String</td>
-<td>Comma-separated list of query genes to parse GBFF/BED file for region coordinates</td>
+<td>Comma-separated list of query genes to parse from the GFF (reference_gff/cauris_gene_reference_gff) for region coordinates; ignored when query_genes_bed is provided</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>query_genes_bed</strong></td>
+<td>File</td>
+<td>A BED file depicting query genes and their coordinates</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>read_aligner_cpu</strong></td>
+<td>Int</td>
+<td>Number of CPUs to allocate to the task</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>read_aligner_disk_size</strong></td>
+<td>Int</td>
+<td>Amount of storage (in GB) to allocate to the task</td>
+<td>100</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>read_aligner_docker</strong></td>
+<td>String</td>
+<td>The Docker container to use for the task</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>read_aligner_memory</strong></td>
+<td>Int</td>
+<td>Amount of memory/RAM (in GB) to allocate to the task</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>reference_fasta</strong></td>
+<td>File</td>
+<td>Reference genome FASTA used for variant calling, variant annotation, and gene coordinate extraction. For C. auris, this only replaces the clade-specific genome-wide reference; gene-level variants are called against cauris_gene_reference_fasta</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>reference_gff</strong></td>
+<td>File</td>
+<td>Reference GFF annotation matching reference_fasta, used for gene coordinate extraction and variant annotation. Not used for C. auris, whose gene-level modules use cauris_gene_reference_gff</td>
 <td></td>
 <td>Optional</td>
 </tr>
@@ -7610,66 +7569,18 @@
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>snippy_base_quality</strong></td>
-<td>Int</td>
-<td>Minimum quality for a nucelotide to be used in variant calling</td>
-<td>13</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_gene_query_docker_image</strong></td>
+<td><strong>suppressed_variants</strong></td>
 <td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/terra-tools:2026-11-20</td>
+<td>Comma-delimited SnpEff consequence terms (e.g. synonymous_variant) to exclude from the snpeff_gene_variants report and hits outputs</td>
+<td>synonymous_variant</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>snippy_map_qual</strong></td>
+<td><strong>translation_table</strong></td>
 <td>Int</td>
-<td>Minimum mapping quality to accept in variant calling</td>
-<td>60</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_maxsoft</strong></td>
-<td>Int</td>
-<td>Number of bases of alignment to soft-clip before discarding the alignment</td>
-<td>10</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_min_coverage</strong></td>
-<td>Int</td>
-<td>Minimum read coverage of a position to identify a mutation</td>
-<td>10</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_min_frac</strong></td>
-<td>Float</td>
-<td>Minimum fraction of bases at a given position to identify a mutation</td>
-<td>0</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_min_quality</strong></td>
-<td>Int</td>
-<td>Minimum VCF variant call "quality"</td>
-<td>100</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_variants_docker_image</strong></td>
-<td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/snippy:4.6.0</td>
+<td>Integer-based codon translation table (https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi)</td>
+<td></td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -8058,6 +7969,46 @@
 </tr>
 <tr>
 <td>theiaeuk_illumina_pe</td>
+<td><strong>assembler</strong></td>
+<td>String</td>
+<td>Assembler to use (spades, skesa, megahit)</td>
+<td>skesa</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>theiaeuk_illumina_pe</td>
+<td><strong>assembler_cpu</strong></td>
+<td>Int</td>
+<td>Number of CPUs to allocate to the task</td>
+<td>4</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>theiaeuk_illumina_pe</td>
+<td><strong>assembler_disk_size</strong></td>
+<td>Int</td>
+<td>Amount of storage (in GB) to allocate to the task</td>
+<td>100</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>theiaeuk_illumina_pe</td>
+<td><strong>assembler_docker</strong></td>
+<td>String</td>
+<td>The Docker container to use for the task</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>theiaeuk_illumina_pe</td>
+<td><strong>assembler_memory</strong></td>
+<td>Int</td>
+<td>Amount of memory/RAM (in GB) to allocate to the task</td>
+<td>32</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>theiaeuk_illumina_pe</td>
 <td><strong>busco_docker_image</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
@@ -8092,7 +8043,7 @@
 <td>theiaeuk_illumina_pe</td>
 <td><strong>expected_taxon</strong></td>
 <td>String</td>
-<td>If provided, this input will override the taxonomic assignment made by GAMBIT and launch the relevant taxon-specific submodules. It will also modify the organism flag used by AMRFinderPlus. Example format: "Salmonella enterica"</td>
+<td>If provided, this input will override the taxonomic assignment made by GAMBIT, launching the relevant taxon-specific submodules and selecting the QC Check thresholds. Example format: "Candidozyma auris"</td>
 <td></td>
 <td>Optional</td>
 </tr>
@@ -8908,14 +8859,6 @@
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>afumigatus_reference_gbff</strong></td>
-<td>File</td>
-<td>GenBank flat file depicting the reference genome for <em>Aspergillus fumigatus</em></td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/aspergillus/Aspergillus_fumigatus_GCF_000002655.1_ASM265v1_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
 <td><strong>amr_search_cpu</strong></td>
 <td>Int</td>
 <td>Number of CPUs to allocate to the task</td>
@@ -8956,6 +8899,22 @@
 </tr>
 <tr>
 <td>medea_magic</td>
+<td><strong>cauris_gene_reference_fasta</strong></td>
+<td>File</td>
+<td>C. auris reference FASTA for gene-level variant calling and coverage; independent of the genome-wide cladetyper/user reference. If its file name matches the genome-wide reference, the genome-wide alignment and VCF are reused</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>cauris_gene_reference_gff</strong></td>
+<td>File</td>
+<td>C. auris reference GFF matching cauris_gene_reference_fasta, used for gene coordinate extraction and gene variant annotation; a non-default GFF requires a matching query_genes or query_genes_bed</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
 <td><strong>cladetyper_kmer_size</strong></td>
 <td>Int</td>
 <td>Kmer size for GAMBIT classification</td>
@@ -8972,153 +8931,145 @@
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>cladetyper_ref_clade1</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade1</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1_GCA_002759435.3_Cand_auris_B8441_V3_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade1_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade1</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade1_GCA_002759435.3_Cand_auris_B8441_V3_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade2</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade2</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade2_GCA_003013715.2_ASM301371v2_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade2_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade2</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade2_GCA_003013715.2_ASM301371v2_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade3</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade3</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCF_002775015.1_Cand_auris_B11221_V1_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade3_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade3</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade3_GCF_002775015.1_Cand_auris_B11221_V1_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade4</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade4</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade4_GCA_003014415.1_Cand_auris_B11243_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade4_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade4</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade4_GCA_003014415.1_Cand_auris_B11243_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade5</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade5</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade5_GCA_016809505.1_ASM1680950v1_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade5_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade5</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade5_GCA_016809505.1_ASM1680950v1_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade6</strong></td>
-<td>File</td>
-<td>Reference genome FASTA for <em>Candidozyma auris</em> clade6</td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/candidozyma/Cauris_Clade6_GCA_032714025.1_ASM3271402v1_genomic.fasta</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cladetyper_ref_clade6_annotated</strong></td>
-<td>File</td>
-<td>Reference GBFF annotation for <em>Candidozyma auris</em> clade6</td>
-<td></td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>cryptoneo_reference_gbff</strong></td>
-<td>File</td>
-<td>GenBank flat file depicting the reference genome for <em>Cryptococcus neoformans</em></td>
-<td>gs://theiagen-public-resources-rp/reference_data/eukaryotic/cryptococcus/Cryptococcus_neoformans_GCF_000091045.1_ASM9104v1_genomic.gbff</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>gene_coverage_feature_qualifier</strong></td>
-<td>String</td>
-<td>GenBank flat file feature qualifier to parse for query region names</td>
-<td>product</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>gene_coverage_feature_type</strong></td>
-<td>String</td>
-<td>GenBank flat file feature type to parse for query region coordinates</td>
-<td>CDS</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>gene_coverage_min_depth</strong></td>
+<td><strong>clair3_cpu</strong></td>
 <td>Int</td>
-<td>Minimum read depth to consider a region covered for breadth of coverage calculations</td>
+<td>Number of CPUs to allocate to the task</td>
+<td>4</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_disable_phasing</strong></td>
+<td>Boolean</td>
+<td>Disable whatshap phasing</td>
+<td>True</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_disk_size</strong></td>
+<td>Int</td>
+<td>Amount of storage (in GB) to allocate to the task</td>
+<td>100</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_docker</strong></td>
+<td>String</td>
+<td>The Docker container to use for the task</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/clair3-extra-models:1.0.10</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_enable_gvcf</strong></td>
+<td>Boolean</td>
+<td>Output gVCF format</td>
+<td>False</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_enable_haploid_precise</strong></td>
+<td>Boolean</td>
+<td>Enable haploid precise calling, only 1/1 is considered as a variant</td>
+<td>True</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_enable_long_indel</strong></td>
+<td>Boolean</td>
+<td>Enable long indel calling</td>
+<td>False</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_include_all_contigs</strong></td>
+<td>Boolean</td>
+<td>Call variants on all contigs, should always be true for non-human samples</td>
+<td>True</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_memory</strong></td>
+<td>Int</td>
+<td>Amount of memory/RAM (in GB) to allocate to the task</td>
+<td>8</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_min_depth</strong></td>
+<td>Int</td>
+<td>Minimum coverage required for Clair3 to call a variant (--min_coverage)</td>
+<td>2</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_min_variant_quality</strong></td>
+<td>Int</td>
+<td>Minimum variant quality (QUAL) to declare a variant passing</td>
+<td>2</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>clair3_model</strong></td>
+<td>String</td>
+<td>Model name for Clair3 variant calling (see supported models for available options)</td>
+<td>r1041_e82_400bps_sup_v500</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>min_gene_coverage_base_quality</strong></td>
+<td>Int</td>
+<td>Minimum basecalling quality to consider a base in gene coverage statistics</td>
+<td>13</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>min_gene_coverage_depth</strong></td>
+<td>Int</td>
+<td>Minimum depth of coverage to consider a base in gene coverage statistics</td>
 <td>10</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>gene_coverage_min_quality</strong></td>
+<td><strong>min_gene_coverage_map_quality</strong></td>
 <td>Int</td>
-<td>Minimum base quality to consider a region covered for breadth of coverage calculations</td>
-<td>0</td>
+<td>Minimum mapping quality to consider a base in gene coverage statistics</td>
+<td>60</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>query_exact_match</strong></td>
+<td>Boolean</td>
+<td>Only reference query genes that exactly match the query genes and exclude partial matches</td>
+<td>False</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
 <td><strong>query_genes</strong></td>
 <td>String</td>
-<td>Comma-separated list of query genes to parse GBFF/BED file for region coordinates</td>
+<td>Comma-separated list of query genes to parse from the GFF (reference_gff/cauris_gene_reference_gff) for region coordinates; ignored when query_genes_bed is provided</td>
 <td></td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>read1</strong></td>
+<td><strong>query_genes_bed</strong></td>
 <td>File</td>
-<td>Internal component, do not modify</td>
+<td>A BED file depicting query genes and their coordinates</td>
 <td></td>
 <td>Optional</td>
 </tr>
@@ -9132,6 +9083,54 @@
 </tr>
 <tr>
 <td>medea_magic</td>
+<td><strong>read_aligner_cpu</strong></td>
+<td>Int</td>
+<td>Number of CPUs to allocate to the task</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>read_aligner_disk_size</strong></td>
+<td>Int</td>
+<td>Amount of storage (in GB) to allocate to the task</td>
+<td>100</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>read_aligner_docker</strong></td>
+<td>String</td>
+<td>The Docker container to use for the task</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>read_aligner_memory</strong></td>
+<td>Int</td>
+<td>Amount of memory/RAM (in GB) to allocate to the task</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>reference_fasta</strong></td>
+<td>File</td>
+<td>Reference genome FASTA used for variant calling, variant annotation, and gene coordinate extraction. For C. auris, this only replaces the clade-specific genome-wide reference; gene-level variants are called against cauris_gene_reference_fasta</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
+<td><strong>reference_gff</strong></td>
+<td>File</td>
+<td>Reference GFF annotation matching reference_fasta, used for gene coordinate extraction and variant annotation. Not used for C. auris, whose gene-level modules use cauris_gene_reference_gff</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>medea_magic</td>
 <td><strong>run_amr_search</strong></td>
 <td>Boolean</td>
 <td>Set to true to run AMR_Search workflow for support taxa. See AMR_Search documentation</td>
@@ -9140,146 +9139,138 @@
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>snippy_base_quality</strong></td>
-<td>Int</td>
-<td>Minimum quality for a nucelotide to be used in variant calling</td>
-<td>13</td>
+<td><strong>suppressed_variants</strong></td>
+<td>String</td>
+<td>Comma-delimited SnpEff consequence terms (e.g. synonymous_variant) to exclude from the snpeff_gene_variants report and hits outputs</td>
+<td>synonymous_variant</td>
 <td>Optional</td>
 </tr>
 <tr>
 <td>medea_magic</td>
-<td><strong>snippy_gene_query_docker_image</strong></td>
+<td><strong>translation_table</strong></td>
+<td>Int</td>
+<td>Integer-based codon translation table (https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi)</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_clean</td>
+<td><strong>cpu</strong></td>
+<td>Int</td>
+<td>Number of CPUs to allocate to the task</td>
+<td>4</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_clean</td>
+<td><strong>disk_size</strong></td>
+<td>Int</td>
+<td>Amount of storage (in GB) to allocate to the task</td>
+<td>100</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_clean</td>
+<td><strong>docker</strong></td>
+<td>String</td>
+<td>The Docker container to use for the task</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_clean</td>
+<td><strong>max_length</strong></td>
+<td>Int</td>
+<td>The maximum length of clean reads, for which reads longer than the length specified will be hidden.</td>
+<td>100000</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_clean</td>
+<td><strong>memory</strong></td>
+<td>Int</td>
+<td>Amount of memory/RAM (in GB) to allocate to the task</td>
+<td>16</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_raw</td>
+<td><strong>cpu</strong></td>
+<td>Int</td>
+<td>Number of CPUs to allocate to the task</td>
+<td>4</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_raw</td>
+<td><strong>disk_size</strong></td>
+<td>Int</td>
+<td>Amount of storage (in GB) to allocate to the task</td>
+<td>100</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_raw</td>
+<td><strong>docker</strong></td>
+<td>String</td>
+<td>The Docker container to use for the task</td>
+<td>us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_raw</td>
+<td><strong>max_length</strong></td>
+<td>Int</td>
+<td>The maximum length of clean reads, for which reads longer than the length specified will be hidden.</td>
+<td>100000</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>nanoplot_raw</td>
+<td><strong>memory</strong></td>
+<td>Int</td>
+<td>Amount of memory/RAM (in GB) to allocate to the task</td>
+<td>16</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>qc_check_task</td>
+<td><strong>cpu</strong></td>
+<td>Int</td>
+<td>Number of CPUs to allocate to the task</td>
+<td>4</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>qc_check_task</td>
+<td><strong>disk_size</strong></td>
+<td>Int</td>
+<td>Amount of storage (in GB) to allocate to the task</td>
+<td>100</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>qc_check_task</td>
+<td><strong>docker</strong></td>
 <td>String</td>
 <td>The Docker container to use for the task</td>
 <td>us-docker.pkg.dev/general-theiagen/theiagen/terra-tools:2026-11-20</td>
 <td>Optional</td>
 </tr>
 <tr>
-<td>medea_magic</td>
-<td><strong>snippy_map_qual</strong></td>
-<td>Int</td>
-<td>Minimum mapping quality to accept in variant calling</td>
-<td>60</td>
+<td>qc_check_task</td>
+<td><strong>irma_qc_table</strong></td>
+<td>File</td>
+<td>Internal component, do not modify</td>
+<td></td>
 <td>Optional</td>
 </tr>
 <tr>
-<td>medea_magic</td>
-<td><strong>snippy_maxsoft</strong></td>
-<td>Int</td>
-<td>Number of bases of alignment to soft-clip before discarding the alignment</td>
-<td>10</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_min_coverage</strong></td>
-<td>Int</td>
-<td>Minimum read coverage of a position to identify a mutation</td>
-<td>10</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_min_frac</strong></td>
-<td>Float</td>
-<td>Minimum fraction of bases at a given position to identify a mutation</td>
-<td>0</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_min_quality</strong></td>
-<td>Int</td>
-<td>Minimum VCF variant call "quality"</td>
-<td>100</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>medea_magic</td>
-<td><strong>snippy_variants_docker_image</strong></td>
-<td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/staphb/snippy:4.6.0</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_clean</td>
-<td><strong>cpu</strong></td>
-<td>Int</td>
-<td>Number of CPUs to allocate to the task</td>
-<td>4</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_clean</td>
-<td><strong>disk_size</strong></td>
-<td>Int</td>
-<td>Amount of storage (in GB) to allocate to the task</td>
-<td>100</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_clean</td>
-<td><strong>docker</strong></td>
-<td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_clean</td>
-<td><strong>max_length</strong></td>
-<td>Int</td>
-<td>The maximum length of clean reads, for which reads longer than the length specified will be hidden.</td>
-<td>100000</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_clean</td>
+<td>qc_check_task</td>
 <td><strong>memory</strong></td>
 <td>Int</td>
 <td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>16</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_raw</td>
-<td><strong>cpu</strong></td>
-<td>Int</td>
-<td>Number of CPUs to allocate to the task</td>
-<td>4</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_raw</td>
-<td><strong>disk_size</strong></td>
-<td>Int</td>
-<td>Amount of storage (in GB) to allocate to the task</td>
-<td>100</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_raw</td>
-<td><strong>docker</strong></td>
-<td>String</td>
-<td>The Docker container to use for the task</td>
-<td>us-docker.pkg.dev/general-theiagen/theiagen/nanoplot:1.48.0-seqkit</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_raw</td>
-<td><strong>max_length</strong></td>
-<td>Int</td>
-<td>The maximum length of clean reads, for which reads longer than the length specified will be hidden.</td>
-<td>100000</td>
-<td>Optional</td>
-</tr>
-<tr>
-<td>nanoplot_raw</td>
-<td><strong>memory</strong></td>
-<td>Int</td>
-<td>Amount of memory/RAM (in GB) to allocate to the task</td>
-<td>16</td>
+<td>8</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -9660,6 +9651,14 @@
 </tr>
 <tr>
 <td>theiaeuk_ont</td>
+<td><strong>expected_taxon</strong></td>
+<td>String</td>
+<td>If provided, this input will override the taxonomic assignment made by GAMBIT, launching the relevant taxon-specific submodules and selecting the QC Check thresholds. Example format: "Candidozyma auris"</td>
+<td></td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>theiaeuk_ont</td>
 <td><strong>gambit_db_genomes</strong></td>
 <td>File</td>
 <td>User-provided database of assembled query genomes; requires complementary signatures file. If not provided, uses default database, "/gambit-db"</td>
@@ -9720,6 +9719,14 @@
 <td>Int</td>
 <td>Minimum number of reads to pass read screening</td>
 <td>5000</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>theiaeuk_ont</td>
+<td><strong>qc_check_table</strong></td>
+<td>File</td>
+<td>TSV value with taxons for rows and QC values for columns; internal cells represent user-determined QC thresholds; if provided, turns on the QC Check task. See below for an example QC Check table.</td>
+<td></td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -10428,6 +10435,7 @@
 <p>To activate this task, provide a <code>qc_check_table</code> as input.</p>
 <p>The QC Check task compares generated QC metrics against user-defined thresholds for each metric. This task will run if the user provides a <code>qc_check_table</code> TSV file. If all QC metrics meet the threshold, the <code>qc_check</code> output variable will read <code>QC_PASS</code>. Otherwise, the output will read <code>QC_NA</code> if the task could not proceed or <code>QC_ALERT</code> followed by a string indicating what metric failed.</p>
 <p>The QC Check applies quality thresholds according to the sample taxa. The sample taxa is taken from the <code>gambit_predicted_taxon</code> value inferred by the GAMBIT module OR can be manually provided by the user using the <code>expected_taxon</code> workflow input.</p>
+<p>Read GC content thresholds are checked against the <code>fastq_scan</code> combined GC percentages (<code>combined_gc_percent_*</code>) in TheiaEuk_Illumina_PE and against the <code>NanoPlot</code> GC percentages (<code>r1_gc_percent_*</code>) in TheiaEuk_ONT. The <code>genome_mapping_percent_coverage</code>, <code>genome_mapping_depth</code>, and <code>genome_mapping_percentage_mapped_reads</code> thresholds are checked against the reference-based read mapping statistics, which are only generated for taxa with an organism-specific reference or when a reference is provided by the user (see the <a href="#organism-specific-characterization">Organism-specific characterization</a> section); leave these columns blank for other taxa.</p>
 <details class="toggle">
 <summary>Formatting the <em>qc_check_table.tsv</em></summary>
 <ul>
@@ -10439,7 +10447,8 @@
 <details class="toggle">
 <summary>Template <em>qc_check_table.tsv</em> files</summary>
 <ul>
-<li>TheiaEuk_Illumina_PE_PHB: <a href="../../../assets/files/TheiaEuk_qc_check_template.tsv">theiaeuk_qc_check_template.tsv</a></li>
+<li>TheiaEuk_Illumina_PE_PHB: <a href="../../../assets/files/TheiaEuk_Illumina_qc_check_template.tsv">theiaeuk_illumina_qc_check_template.tsv</a></li>
+<li>TheiaEuk_ONT_PHB: <a href="../../../assets/files/TheiaEuk_ONT_qc_check_template.tsv">theiaeuk_ont_qc_check_template.tsv</a></li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Example Purposes Only</p>
@@ -11075,6 +11084,50 @@
 </table>
 </div>
 </details>
+<details class="task">
+<summary><code>qc_check</code>: Check QC Metrics Against User-Defined Thresholds (optional)</summary>
+<p>To activate this task, provide a <code>qc_check_table</code> as input.</p>
+<p>The QC Check task compares generated QC metrics against user-defined thresholds for each metric. This task will run if the user provides a <code>qc_check_table</code> TSV file. If all QC metrics meet the threshold, the <code>qc_check</code> output variable will read <code>QC_PASS</code>. Otherwise, the output will read <code>QC_NA</code> if the task could not proceed or <code>QC_ALERT</code> followed by a string indicating what metric failed.</p>
+<p>The QC Check applies quality thresholds according to the sample taxa. The sample taxa is taken from the <code>gambit_predicted_taxon</code> value inferred by the GAMBIT module OR can be manually provided by the user using the <code>expected_taxon</code> workflow input.</p>
+<p>Read GC content thresholds are checked against the <code>fastq_scan</code> combined GC percentages (<code>combined_gc_percent_*</code>) in TheiaEuk_Illumina_PE and against the <code>NanoPlot</code> GC percentages (<code>r1_gc_percent_*</code>) in TheiaEuk_ONT. The <code>genome_mapping_percent_coverage</code>, <code>genome_mapping_depth</code>, and <code>genome_mapping_percentage_mapped_reads</code> thresholds are checked against the reference-based read mapping statistics, which are only generated for taxa with an organism-specific reference or when a reference is provided by the user (see the <a href="#organism-specific-characterization">Organism-specific characterization</a> section); leave these columns blank for other taxa.</p>
+<details class="toggle">
+<summary>Formatting the <em>qc_check_table.tsv</em></summary>
+<ul>
+<li>The first column of the qc_check_table lists the <code>organism</code> that the task will assess and the header of this column must be "<strong>taxon</strong>".</li>
+<li>Any genus or species can be included as a row of the qc_check_table. However, these taxa must <strong>uniquely</strong> match the sample taxa, meaning that the file can include multiple species from the same genus (Vibrio_cholerae and Vibrio_vulnificus), but not both a genus row and species within that genus (Vibrio and Vibrio cholerae). <strong>The taxa should be formatted with the first letter capitalized and underscores in lieu of spaces.</strong></li>
+<li>Each subsequent column indicates a QC metric and lists a threshold for each organism that will be checked. <strong>The column names must exactly match expected values, so we highly recommend copy and pasting the header from the template file below as a starting place.</strong></li>
+</ul>
+</details>
+<details class="toggle">
+<summary>Template <em>qc_check_table.tsv</em> files</summary>
+<ul>
+<li>TheiaEuk_Illumina_PE_PHB: <a href="../../../assets/files/TheiaEuk_Illumina_qc_check_template.tsv">theiaeuk_illumina_qc_check_template.tsv</a></li>
+<li>TheiaEuk_ONT_PHB: <a href="../../../assets/files/TheiaEuk_ONT_qc_check_template.tsv">theiaeuk_ont_qc_check_template.tsv</a></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Example Purposes Only</p>
+<div class="language-text highlight"><pre><span></span><code>The QC threshold values shown in the file above are for example purposes only and should not be presumed to be sufficient for every dataset.
+</code></pre></div>
+</div>
+</details>
+<div class="admonition techdetails">
+<p class="admonition-title">qc_check Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/quality_control/comparisons/task_qc_check_phb.wdl">task_qc_check_phb.wdl</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
 <div class="admonition dna">
 <p>These tasks assemble the reads into a <em>de novo</em> assembly and assess the quality of the assembly.</p>
 </div>
@@ -11589,36 +11642,406 @@
 </details>
 <h4 id="organism-specific-characterization">Organism-specific characterization<a class="headerlink" href="#organism-specific-characterization" title="Permanent link">&para;</a></h4>
 <div class="admonition tip">
-<p>The TheiaEuk workflow automatically activates taxa-specific tasks after identification of the relevant taxa using <code>GAMBIT</code>. Many of these taxa-specific tasks do not require any additional inputs from the user.</p>
+<p>The TheiaEuk workflow automatically activates taxa-specific tasks after identification of the relevant taxa using <code>GAMBIT</code>. If an <code>expected_taxon</code> is provided (e.g., "Candidozyma auris"), it overrides the <code>GAMBIT</code> taxonomic assignment. Default taxa (<em>Candidozyma auris</em>, <em>Cryptococcus neoformans</em>, or <em>Aspergillus fumigatus</em>) do not require user input to run characterization modules, and other taxa can undergo reference-based variant calling and gene characterization by inputting a <code>reference_fasta</code>, <code>reference_gff</code>, and <code>query_genes</code>/<code>query_genes_bed</code>.</p>
+</div>
+<details class="toggle">
+<summary>Reference-based whole genome and AMR gene variant calling</summary>
+<p>After taxonomic identification, TheiaEuk performs reference-based variant calling whenever a <code>reference_fasta</code> is provided or a default organism is selected (user input takes precedence). The resulting variants are summarized with respect to target regions if a <code>reference_gff</code>/<code>cauris_gene_reference_gff</code> and <code>query_genes</code>/<code>query_genes_bed</code> are populated, which are also populated automatically for default organisms.</p>
+<p><em>C. auris</em> variant calling is conducted separately for whole genome variants and gene-level variants (e.g., antimicrobial resistance (AMR) genes). A clade-specific reference is determined by default for whole genome variant calling, whereas the standardized B11205 reference is used for gene-level variant reporting. See <code>reference_fasta</code> below for whole genome variant calling and <code>cauris_gene_reference_fasta</code>/<code>cauris_gene_reference_gff</code> for gene-level variants.</p>
+<p>Default values are depicted for default organisms in their respective sections below.</p>
+<p>Two data-type-specific tracks are supported:</p>
+<ul>
+<li><strong>Illumina (paired-end):</strong> reads are aligned to the reference with <code>BWA</code>, variants are called with <code>gatk_variants</code>, and the genotyped VCF is filtered with <code>gatk_filter</code>.</li>
+<li><strong>ONT:</strong> reads are aligned with <code>minimap2</code> and variants are called and filtered with <code>Clair3</code>.</li>
+</ul>
+<details class="dna">
+<summary><code>reference_fasta</code> input parameter (whole genome variant calling)</summary>
+<p>The reference FASTA used for read alignment and whole genome variant calling. By default, an organism-specific reference genome is selected automatically. For <em>C. auris</em>, a clade-specific reference is identified by the CladeTyper task by default. For any other identified organism (e.g. <em>Candida albicans</em>), variant calling only runs if <code>reference_fasta</code> is supplied by the user.</p>
+</details>
+<details class="dna">
+<summary><code>reference_gff</code> input parameter (non-<em>C. auris</em> gene variant reporting)</summary>
+<p>The annotated reference (General Features Format, GFF) used by the <code>gene_coverage</code> and <code>snpeff_gene_variants</code> tasks to extract query genes into genomic coordinates. A user-supplied <code>reference_gff</code> always takes precedence. When it is not provided, an organism-specific default is selected automatically if a default organism is identified (see the organism-specific sections below).</p>
+<div class="admonition warning">
+<p class="admonition-title">Keep the FASTA and GFF matched</p>
+<p>The reference FASTA and GFF must use the same assembly. If a custom <code>reference_fasta</code> is provided, an associated <code>reference_gff</code> must also be provided (and vice versa).</p>
+<p>If only one of these inputs is provided, gene coverage calculations and gene-centric variant reporting will not run under the assumption there is a discrepancy.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title"><em>C. auris</em> uses a separate gene reference</p>
+<p>For <em>C. auris</em>, gene coverage and gene-centric variant reporting always use <code>cauris_gene_reference_fasta</code> and <code>cauris_gene_reference_gff</code> (B11205 by default) instead, so <code>reference_gff</code> is not used and <code>reference_fasta</code> only affects genome-wide variant calling (see the <code>cauris_gene_reference_fasta</code>/<code>cauris_gene_reference_gff</code> and <em>Candidozyma auris</em> sections below).</p>
+</div>
+</details>
+<details class="dna">
+<summary><code>cauris_gene_reference_fasta</code>/<code>cauris_gene_reference_gff</code> input parameters (<em>C. auris</em> gene variant calling)</summary>
+<p>The reference FASTA and GFF used for gene-level variant calling and coverage of the genes defined by <code>query_genes</code>/<code>query_genes_bed</code>. By default, the B11205 reference is used to enable standardized <em>C. auris</em> AMR gene reporting. <code>reference_fasta</code> will modify the whole genome variants called, whereas <code>cauris_gene_reference_fasta</code> affects the gene-specific variant calling modules.</p>
+<div class="admonition warning">
+<p class="admonition-title">Keep the FASTA and GFF matched</p>
+<p>The <em>C. auris</em> FASTA and GFF must use the same assembly. If a custom <code>cauris_gene_reference_fasta</code> is provided, an associated <code>cauris_gene_reference_gff</code> must also be provided (and vice versa).</p>
+<p>If only one of these inputs is provided, gene coverage calculations and gene-centric variant reporting will not run under the assumption there is a discrepancy.</p>
+</div>
+</details>
+<details class="dna">
+<summary><code>query_genes</code> and <code>query_genes_bed</code> input parameter</summary>
+<p>The gene-level modules (<code>gene_coverage</code> and <code>snpeff_gene_variants</code>) target the regions defined by either <code>query_genes</code> or <code>query_genes_bed</code>. These inputs are mutually exclusive: if <code>query_genes_bed</code> is provided, it takes precedence and both <code>query_genes</code> and the organism default query are ignored.</p>
+<p><code>query_genes</code> is a comma-delimited list of query genes to extract from the <code>reference_gff</code> supplied by default/the user. These <code>query_genes</code> <em>must</em> correspond to the associated "product" or "locus_tag" field of gene/CDS entries within the <code>reference_gff</code>. By default, "FKS1" will match "1,3-beta-D-glucan synthase_complex_FKS1", though exact product matching can be enforced by setting <code>query_exact_match</code> to "true".</p>
+<div class="admonition warning">
+<p class="admonition-title">Replace ',' in query names with '.'</p>
+<p>Commas within <code>query_genes</code> inputs can be replaced with "." to properly resolve the query name(s).</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title"><code>query_exact_match</code> input parameter</p>
+<p><code>query_exact_match</code> is set to "false" by default, which enables gene shorthand names to be used when they correspond to entries within the <code>reference_gff</code>. However, this can lead to substring matching, where "ERG11" can match entries with the name "ERG112". To prevent this, completely enter the exact product name of desired genes by referencing the GFF.</p>
+</div>
+<p><code>query_genes_bed</code> is a BED file whose regions are used directly as the query coordinates, rather than resolving gene coordinates from the GFF:</p>
+<ul>
+<li>At least four columns are required: contig, start (0-based), end, and region name.</li>
+<li>Contig names and coordinates must correspond to the gene-level reference: <code>cauris_gene_reference_fasta</code> (B11205 by default) for <em>C. auris</em>, otherwise the default or user-supplied <code>reference_fasta</code></li>
+<li>Regions must belong to a gene annotated within the GFF: coverage is quantified over each region as written, and every variant within a region is annotated.</li>
+<li><code>query_exact_match</code> does not apply to BED regions</li>
+</ul>
+</details>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="theiaeuk_illumina_pe_4" name="__tabbed_5" type="radio" /><input id="theiaeuk_ont_4" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="theiaeuk_illumina_pe_4">TheiaEuk_Illumina_PE</label><label for="theiaeuk_ont_4">TheiaEuk_ONT</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<details class="task">
+<summary><code>BWA</code>: Read Alignment to the Assembly</summary>
+<p>BWA (Burrows-Wheeler Aligner) is used to align the cleaned Illumina paired-end reads to the resolved reference genome (either the user-supplied <code>reference_fasta</code> or the organism-specific default). The resulting sorted BAM file is passed to the GATK variant-calling tasks.</p>
+<div class="admonition techdetails">
+<p class="admonition-title">BWA Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/alignment/task_bwa.wdl">task_bwa.wdl</a></td>
+</tr>
+<tr>
+<td>Software Source Code</td>
+<td><a href="https://github.com/lh3/bwa">BWA on GitHub</a></td>
+</tr>
+<tr>
+<td>Software Documentation</td>
+<td><a href="https://bio-bwa.sourceforge.net/">BWA Documentation</a></td>
+</tr>
+<tr>
+<td>Original Publication(s)</td>
+<td><a href="https://doi.org/10.1093/bioinformatics/btp324">Fast and accurate short read alignment with Burrows-Wheeler transform</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="task">
+<summary><code>gatk_variants</code>: Variant Calling (Illumina)</summary>
+<p>This task calls variants from an Illumina alignment (BAM) against the resolved reference genome using <a href="https://gatk.broadinstitute.org/">GATK</a>.</p>
+<p>Variant calling consists of two GATK steps:</p>
+<ul>
+<li><code>HaplotypeCaller</code> performs local <em>de novo</em> assembly of haplotypes in active (variable) regions to identify single-nucleotide polymorphisms (SNPs) and indels, emitting an intermediate per-sample GVCF.</li>
+<li><code>GenotypeGVCFs</code> converts genotype likelihoods produced by the previous step into the final genotyped VCF used for filtering.</li>
+</ul>
+<p>A set of read filters are automatically applied to the data via GATK, please see the Read Filter section <a href="https://gatk.broadinstitute.org/hc/en-us/articles/360037225632-HaplotypeCaller">here</a>.</p>
+<details class="dna">
+<summary><code>gatk_ploidy</code> input parameter</summary>
+<p>Sample ploidy (N) passed to <code>HaplotypeCaller</code>. The default is <code>1</code> (haploid), which is appropriate for most default TheiaEuk use-cases. However, results can suffer if it is incorrectly called. We recommend altering this value if a diploid or polyploid genome is assembled via TheiaEuk.</p>
+</details>
+<div class="admonition warning">
+<p class="admonition-title">Multiple read groups are treated as one</p>
+<p>If a FASTQ file of reads includes multiple sequencing sources, these reads will be uniformly assigned to one group and treated similarly during variant calling.</p>
+</div>
+<div class="admonition techdetails">
+<p class="admonition-title">GATK Variants Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_gatk_variants.wdl">task_gatk_variants.wdl</a></td>
+</tr>
+<tr>
+<td>Software Source Code</td>
+<td><a href="https://github.com/broadinstitute/gatk">GATK on GitHub</a></td>
+</tr>
+<tr>
+<td>Software Documentation</td>
+<td><a href="https://gatk.broadinstitute.org/hc/en-us">GATK Documentation</a></td>
+</tr>
+<tr>
+<td>Original Publication(s)</td>
+<td><a href="https://doi.org/10.1038/ng.806">A framework for variation discovery and genotyping using next-generation DNA sequencing data</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="task">
+<summary><code>gatk_filter</code>: Variant Filtering (Illumina)</summary>
+<p>This task hard-filters the genotyped VCF using <a href="https://gatk.broadinstitute.org/">GATK</a> <code>VariantFiltration</code>, then extracts the filtered records with <code>SelectVariants</code>.</p>
+<div class="admonition info">
+<p class="admonition-title">Outputs</p>
+<ul>
+<li><code>gatk_genome_variants_unfiltered_vcf</code> — the genotyped VCF from <code>gatk_variants</code>, before <code>VariantFiltration</code> is applied.</li>
+<li><code>gatk_genome_variants_selected_vcf</code> — the records annotated with <code>PASS</code> extracted by <code>SelectVariants</code>, always written uncompressed. This VCF is used for downstream variant annotation.</li>
+<li><code>gatk_genome_variants_percent_passing</code> — the percentage of <code>VariantFiltration</code>-annotated records marked <code>PASS</code>.</li>
+</ul>
+</div>
+<p><code>VariantFiltration</code> annotates the <code>FILTER</code> column of each record with the name of any filter it fails (records passing all filters are marked <code>PASS</code>). Optional threshold inputs, depicted below, are automatically converted to filter expressions, though users can also input their own <a href="https://gatk.broadinstitute.org/hc/en-us/articles/360035891011-JEXL-filtering-expressions">JEXL-formatted expression</a> via the <code>gatk_filter_expression</code> input:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Filter name</th>
+<th>Expression</th>
+<th>Flags a variant when…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gatk_filter_min_variant_quality</code></td>
+<td><code>variant_quality_filter</code></td>
+<td><code>QUAL &lt; value</code></td>
+<td>variant quality is below the threshold</td>
+</tr>
+<tr>
+<td><code>gatk_filter_min_depth</code></td>
+<td><code>depth_filter</code></td>
+<td><code>DP &lt; value</code></td>
+<td>read depth is below the threshold</td>
+</tr>
+<tr>
+<td><code>gatk_filter_min_map_quality</code></td>
+<td><code>mapping_quality_filter</code></td>
+<td><code>MQ &lt; value</code></td>
+<td>RMS mapping quality is below the threshold</td>
+</tr>
+<tr>
+<td><code>gatk_filter_min_quality_by_depth</code></td>
+<td><code>quality_by_depth_filter</code></td>
+<td><code>QD &lt; value</code></td>
+<td>quality-by-depth is below the threshold</td>
+</tr>
+<tr>
+<td><code>gatk_filter_max_fisher_strand_bias</code></td>
+<td><code>fisher_strand_bias_filter</code></td>
+<td><code>FS &gt; value</code></td>
+<td>Fisher's strand bias exceeds the threshold</td>
+</tr>
+<tr>
+<td><code>gatk_filter_max_strand_odds_ratio</code></td>
+<td><code>strand_odds_ratio_filter</code></td>
+<td><code>SOR &gt; value</code></td>
+<td>the strand odds ratio exceeds the threshold</td>
+</tr>
+</tbody>
+</table>
+<details class="dna">
+<summary><code>gatk_filter_expression</code> input parameter</summary>
+<p>A free-form <a href="https://gatk.broadinstitute.org/hc/en-us/articles/360035891011-JEXL-filtering-expressions">JEXL expression</a> for custom filtering (annotated with the filter name <code>user_filter</code>). Use this for compound or non-standard criteria not covered by the named threshold inputs.</p>
+</details>
+<div class="admonition techdetails">
+<p class="admonition-title">GATK Filter Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_gatk_filter.wdl">task_gatk_filter.wdl</a></td>
+</tr>
+<tr>
+<td>Software Source Code</td>
+<td><a href="https://github.com/broadinstitute/gatk">GATK on GitHub</a></td>
+</tr>
+<tr>
+<td>Software Documentation</td>
+<td><a href="https://gatk.broadinstitute.org/hc/en-us/articles/360037434691-VariantFiltration">GATK VariantFiltration</a></td>
+</tr>
+<tr>
+<td>Original Publication(s)</td>
+<td><a href="https://doi.org/10.1038/ng.806">A framework for variation discovery and genotyping using next-generation DNA sequencing data</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</div>
+<div class="tabbed-block">
+<details class="task">
+<summary><code>Minimap2</code>: Read Alignment</summary>
+<p>Minimap2 is a popular aligner that is used to align reads (or assemblies) to an assembly file. In Minimap2, "modes" are a group of preset options.</p>
+<p>The mode used in this task is <code>map-ont</code> with additional long-read-specific parameters (the <code>-L --cs --MD</code> flags) to align ONT reads to the reference genome. These specialized parameters are essential for proper handling of long read error profiles, generation of detailed alignment information, and improved mapping accuracy for long reads.</p>
+<p><code>map-ont</code> is the default mode for long reads and it indicates that long reads of ~10% error rates should be aligned to the reference genome. The output file is in SAM format.</p>
+<p>For more information regarding modes and the available options for Minimap2, please see the <a href="https://lh3.github.io/minimap2/minimap2.html">Minimap2 manpage</a>.</p>
+<div class="admonition techdetails">
+<p class="admonition-title">Minimap2 Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/alignment/task_minimap2.wdl">task_minimap2.wdl</a></td>
+</tr>
+<tr>
+<td>Software Source Code</td>
+<td><a href="https://github.com/lh3/minimap2">Minimap2 on GitHub</a></td>
+</tr>
+<tr>
+<td>Software Documentation</td>
+<td><a href="https://lh3.github.io/minimap2">Minimap2</a></td>
+</tr>
+<tr>
+<td>Original Publication(s)</td>
+<td><a href="https://academic.oup.com/bioinformatics/article/34/18/3094/4994778">Minimap2: pairwise alignment for nucleotide sequences</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="task">
+<summary><code>Clair3</code>: Variant Detection</summary>
+<p>Clair3 performs deep learning-based variant detection using a multi-stage approach. The process begins with pileup-based calling for initial variant identification, followed by full-alignment analysis for comprehensive variant detection. Results are merged into a final high-confidence call set.</p>
+<div class="admonition info">
+<p class="admonition-title">Outputs</p>
+<ul>
+<li><code>clair3_genome_variants_unfiltered_vcf</code> — the unfiltered Clair3 VCF, including <code>RefCall</code> and <code>LowQual</code> records.</li>
+<li><code>clair3_genome_variants_selected_vcf</code> — the records with a <code>PASS</code> (or unset) <code>FILTER</code>. This VCF is used for downstream variant annotation.</li>
+</ul>
+</div>
+<div class="admonition techdetails">
+<p class="admonition-title">Clair3 Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_clair3_variants.wdl">task_clair3_variants.wdl</a></td>
+</tr>
+<tr>
+<td>Software Source Code</td>
+<td><a href="https://github.com/HKU-BAL/Clair3">Clair3 on GitHub</a></td>
+</tr>
+<tr>
+<td>Software Documentation</td>
+<td><a href="https://github.com/HKU-BAL/Clair3?tab=readme-ov-file#usage">Clair3 Documentation</a></td>
+</tr>
+<tr>
+<td>Original Publication(s)</td>
+<td><a href="https://doi.org/10.1101/2021.12.29.474431">Symphonizing pileup and full-alignment for deep learning-based long-read variant calling</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</div>
+</div>
+</div>
+<details class="task">
+<summary><code>mapping_stats</code>: Read Mapping Statistics</summary>
+<p>The Read Mapping Statistics task generates mapping statistics from a BAM file. It uses samtools to generate a summary of the mapping statistics, which includes coverage, depth, average base quality, average mapping quality, and other relevant metrics. These statistics are also reported on a per sequence basis.</p>
+<div class="admonition techdetails">
+<p class="admonition-title">Read Mapping Statistics Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/quality_control/basic_statistics/task_mapping_stats.wdl">task_mapping_stats.wdl</a></td>
+</tr>
+<tr>
+<td>Software Source Code</td>
+<td><a href="https://github.com/samtools/samtools">samtools on GitHub</a></td>
+</tr>
+<tr>
+<td>Software Documentation</td>
+<td><a href="https://www.htslib.org/doc/samtools.html">samtools</a></td>
+</tr>
+<tr>
+<td>Original Publication(s)</td>
+<td><a href="https://doi.org/10.1093/bioinformatics/btp352">The Sequence Alignment/Map format and SAMtools</a><br><a href="https://doi.org/10.1093/gigascience/giab008">Twelve Years of SAMtools and BCFtools</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="task">
+<summary><code>vcf_stats</code>: Variant Statistics</summary>
+<p>The Variant Statistics task counts the variant sites in a VCF (uncompressed, bgzipped, or gzipped).</p>
+<p>Records count only when their <code>FILTER</code> is <code>PASS</code> or <code>.</code> and at least one <code>ALT</code> allele is an actual variant: missing (<code>.</code>), spanning deletion (<code>*</code>), and gVCF reference block (<code>&lt;*&gt;</code>, <code>&lt;NON_REF&gt;</code>) alleles are ignored. SNPs, multi-nucleotide variants, indels, and complex variants are all counted, and each contig position counts once even when its alleles are split across records.</p>
+<div class="admonition techdetails">
+<p class="admonition-title">Variant Statistics Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/quality_control/basic_statistics/task_vcf_stats.wdl">task_vcf_stats.wdl</a></td>
+</tr>
+<tr>
+<td>Software Source Code</td>
+<td><a href="https://github.com/pysam-developers/pysam">pysam on GitHub</a></td>
+</tr>
+<tr>
+<td>Software Documentation</td>
+<td><a href="https://pysam.readthedocs.io/en/latest/">pysam</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
 <details class="task">
 <summary><code>gene_coverage</code>: Depth and Breadth of Coverage Calculations</summary>
-<p>This task calculates average read depth and the percent of a region (typically genes) covered above a minimum depth and quality using samtools (Pysam) and basic arithmetic.</p>
-<p>Outputs are reported as JSON-based "maps" that relate gene names to their breadth and depth of coverage. For example:</p>
-<p><code>percent_coverage_by_gene</code>:
+<p>This task calculates average read depth, the percent of a region (typically genes) covered above a minimum depth and quality (breadth), and number of reads mapped using samtools (Pysam) and basic arithmetic.</p>
+<p>Outputs are reported as JSON-based "maps" that relate gene names to the statistic of interest. For example:</p>
+<p><code>depth_by_gene</code>:
 <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    "GENE1": 99.5,
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    "GENE2": 10
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    "GENE1": 10,
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    "GENE2": 1
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>}
 </span></code></pre></div></p>
-<p><code>depth_by_gene</code>:
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>{
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    "GENE1": 10,
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    "GENE2": 1
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>}
-</span></code></pre></div></p>
 <details class="dna">
-<summary>GBFF and BED file usage</summary>
-<p>For fungal pathogens, either a GBFF or a BED file may be used for gene coverage coordinate selection.</p>
+<summary>GFF and BED file usage</summary>
+<p>Gene coverage runs when a reference GFF (default or user-supplied) is available alongside either <code>query_genes</code> or <code>query_genes_bed</code>:</p>
 <ul>
-<li>If a GBFF is used, a comma-delimited <code>query_genes</code> list must be provided (for example: <code>geneA,geneB,geneC</code>) to extract gene coordinates</li>
-<li>If a BED is used, gene names can be taken from the BED entries; if <code>query_genes</code> is supplied, particular regions will be extracted</li>
+<li><strong><code>query_genes</code></strong>: the comma-delimited gene names (for example: <code>geneA,geneB,geneC</code>) are matched against the product and locus tag fields of the GFF, and the CDS coordinates of each matched gene are quantified</li>
+<li><strong><code>query_genes_bed</code></strong>: takes precedence over <code>query_genes</code> and any organism default; each BED region is quantified as written and labelled by the BED name column (column 4)</li>
 </ul>
-<p>The following query genes are used by default:</p>
-<ul>
-<li><em>Aspergillus fumigatus</em>: <code>Cyp51A</code>, <code>HapE</code>, <code>AFUA_4G08340</code> (COX10 in the default reference)</li>
-<li><em>Candidozyma auris</em>: <code>FKS1</code>, <code>lanosterol.14-alpha.demethylase</code>, <code>uracil.phosphoribosyltransferase</code>, <code>B9J08_005340</code>, <code>B9J08_000401</code>, <code>B9J08_003102</code>, <code>B9J08_003737</code>, <code>B9J08_005343</code></li>
-<li><em>Cryptococcus neoformans</em>: <code>CNA00300</code> (ERG11 in the default reference)</li>
-</ul>
+</details>
+<details class="dna">
+<summary>How is coverage quantified?</summary>
+<p>Depth is quantified as the per-base average number of reads that primarily align to a given region and meet minimum quality thresholds. Breadth of coverage (percent reference coverage) is quantified as the percent of a region with bases that are covered with a depth that meets or exceeds the minimum (10 by default).</p>
 </details>
 <div class="admonition techdetails">
 <p class="admonition-title">Gene Coverage Technical Details</p>
@@ -11636,7 +12059,7 @@
 </tr>
 <tr>
 <td>Software Source Code</td>
-<td><a href="https://github.com/samtools/samtools">samtools on GitHub</a></td>
+<td><a href="https://github.com/theiagen/theiagene">theiagene on GitHub</a></td>
 </tr>
 <tr>
 <td>Software Documentation</td>
@@ -11650,10 +12073,187 @@
 </table>
 </div>
 </details>
+<details class="task">
+<summary><code>snpeff_gene_variants</code>: Variant Effect Annotation</summary>
+<p>This task annotates variants in regions-of-interest using SnpEff. The predicted consequence of each variant is reported (e.g. <code>missense_variant</code>, <code>frameshift_variant</code>) alongside its <a href="https://hgvs-nomenclature.org/stable/">HGVS</a>-like abbreviation.</p>
+<p>The task proceeds in four steps:</p>
+<ol>
+<li><strong>Database preparation</strong> - reference GFF annotations and the reference genome FASTA are used to generate a custom SnpEff database.  </li>
+<li><strong>Variant extraction</strong> - variants that overlap the CDS coordinates of <code>query_genes</code>, or the regions of <code>query_genes_bed</code> as written, are extracted and annotated into a sub-VCF.</li>
+<li><strong>Annotation</strong> - SnpEff annotates the consequences of gene variants from the sub-VCF.</li>
+<li><strong>Reporting</strong> - the SnpEff VCF annotations entries are transformed into a gene-labelled report</li>
+</ol>
+<p>Each entry of the <code>snpeff_gene_variants_hits</code> output takes the form:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>&lt;query&gt;: "&lt;product&gt;" (&lt;consequence&gt; &lt;HGVSc&gt; &lt;HGVSp&gt;; &lt;ref&gt;:&lt;ref depth&gt; &lt;alt&gt;:&lt;alt depth&gt;)
+</span></code></pre></div>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ERG11: "lanosterol 14-alpha demethylase" (missense_variant c.428A&gt;G p.Lys143Arg; T:0 C:562)
+</span></code></pre></div>
+<p><code>&lt;query&gt;</code> is the <code>query_genes</code>/<code>query_genes_bed</code> term.</p>
+<p>The <code>snpeff_gene_variants_hits_abbreviated</code> output condenses each entry into <code>&lt;query&gt;:&lt;amino acid change&gt;</code> using one-letter residue codes (e.g. <code>FKS1:S639F</code>), falling back to <code>&lt;query&gt;:&lt;nucleotide change&gt;</code> (e.g. <code>FKS1:428A&gt;G</code>) for a variant with no protein change (e.g. a partial transcript or intron). When no variants are reported, both outputs read <code>No unsuppressed variants detected: &lt;query_genes&gt;</code>, with the <code>query_genes_bed</code> file name in place of <code>&lt;query_genes&gt;</code> when a BED is supplied.</p>
+<p>Entries are omitted if: any of their consequence terms are listed in <code>suppressed_variants</code> (see below), they are not annotated against a transcript (e.g. <code>intergenic_region</code>, incomplete transcript, or lacking a stop codon), resolve to neither a coding nor a protein change, or if the variant cannot be traced back to a gene product in the reference GFF. The full set of annotations is retained in <code>snpeff_gene_variants_vcf</code>, alongside SnpEff's HTML summary (<code>snpeff_gene_variants_summary_html</code>). Every reported entry is also tabulated in <code>snpeff_gene_variants_report_tsv</code> as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Content</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GENE</code></td>
+<td>gene label</td>
+<td><code>ERG11</code></td>
+</tr>
+<tr>
+<td><code>HGVSc</code></td>
+<td>SnpEff's HGVS.c, prefixed with the transcript ID</td>
+<td><code>rna-x:c.428A&gt;G</code></td>
+</tr>
+<tr>
+<td><code>HGVSp</code></td>
+<td>SnpEff's HGVS.p, prefixed with the CDS <code>protein_id</code> (else the transcript ID)</td>
+<td><code>prot-x:p.Lys143Arg</code></td>
+</tr>
+<tr>
+<td><code>NT</code></td>
+<td>abbreviated nucleotide change</td>
+<td><code>428A&gt;G</code></td>
+</tr>
+<tr>
+<td><code>AA</code></td>
+<td>abbreviated amino acid change using one-letter residue codes</td>
+<td><code>K143R</code></td>
+</tr>
+<tr>
+<td><code>REPORT</code></td>
+<td>formatted report entry (see above)</td>
+<td><code>ERG11: "lanosterol 14-alpha demethylase" (...)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Fields with no HGVS string are reported as <code>NA</code>.</p>
+<details class="dna">
+<summary>Gene selection and coordinate sources</summary>
+<p>Variant annotation uses the same gene selection inputs as the <code>gene_coverage</code> task:</p>
+<ul>
+<li><code>query_genes</code> extracts gene coordinates from the reference GFF by matching the <code>product</code> or <code>locus_tag</code> qualifier of gene/CDS entries. Matching is substring-based and case-insensitive unless <code>query_exact_match</code> is set to <code>true</code></li>
+<li><code>query_genes_bed</code> takes precedence over <code>query_genes</code>; each BED region is used as written for the extraction coordinates and labelled by the BED name column (column 4). Regions must fall within a gene annotated in the reference GFF to be reported</li>
+<li>If neither is supplied, the entire VCF is annotated (a GFF is <em>required</em> for TheiaEuk)</li>
+</ul>
+</details>
+<details class="dna">
+<summary><code>suppressed_variants</code> input parameter and synonymous mutations</summary>
+<p><code>suppressed_variants</code> is a comma-delimited list of <a href="https://pcingola.github.io/SnpEff/snpeff/inputoutput/">SnpEff consequence terms</a> whose annotations are excluded from <code>snpeff_gene_variants_hits</code>, <code>snpeff_gene_variants_hits_abbreviated</code>, and <code>snpeff_gene_variants_report_tsv</code>. An annotation is excluded if any of its consequence terms are listed. By default, <code>synonymous_variant</code> are suppressed and can be exposed if <code>suppressed_variants</code> is populated with different consequence terms or an empty string (<code>""</code>). Suppressed annotations are still retained in <code>snpeff_gene_variants_vcf</code>.</p>
+</details>
+<details class="dna">
+<summary>Codon translation tables</summary>
+<p>By default, each contig is assigned the codon table from the GFF <code>transl_table</code> attribute. Contigs without a translation use SnpEff's default (Standard) table, and contigs with multiple translation tables within a single contig raise an error. A genome-wide translation table can be input via the <code>translation_table</code> input, referencing <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi">NCBI's translation table integer codes</a>.</p>
+</details>
+<details class="dna">
+<summary>Depth annotation with complementary nucleotides</summary>
+<p>Depths are annotated with the reference and alternate nucleotides as they appear in the VCF (forward strand). When the query region is annotated on the negative strand, these are the complements of the nucleotides in the HGVS coding notation (e.g. <code>c.428A&gt;G</code> with depths <code>T:0 C:562</code>).</p>
+</details>
+<div class="admonition techdetails">
+<p class="admonition-title">SnpEff Technical Details</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snpeff.wdl">task_snpeff.wdl</a></td>
+</tr>
+<tr>
+<td>Software Source Code</td>
+<td><a href="https://github.com/pcingola/SnpEff">SnpEff on GitHub</a>; <a href="https://github.com/theiagen/theiagene">theiagene on GitHub</a></td>
+</tr>
+<tr>
+<td>Software Documentation</td>
+<td><a href="https://pcingola.github.io/SnpEff/">SnpEff Documentation</a></td>
+</tr>
+<tr>
+<td>Original Publication(s)</td>
+<td><a href="https://doi.org/10.4161/fly.19695">A program for annotating and predicting the effects of single nucleotide polymorphisms, SnpEff</a></td>
+</tr>
+</tbody>
+</table>
 </div>
+</details>
+</details>
 <details class="toggle">
 <summary><em>Candidozyma auris</em> (also known as <em>Candida auris</em>)</summary>
-<p>Three tools can be deployed when <em>Candidozyma auris</em>/<em>Candida auris</em> is identified.</p>
+<p>When this species is detected by GAMBIT, clade typing identifies a closely related clade-specific reference genome for whole genome variant calling, and gene-level variant detection (e.g., AMR genes) is conducted against the strain B11205 reference genome.</p>
+<p>Using a clade-specific reference for genome-wide variant calling increases the quality of whole genome variant predictions (e.g. for downstream phylogenetic analysis), while the B11205 reference enables standardized AMR reporting.</p>
+<div class="admonition info">
+<p class="admonition-title">Changing the <em>C. auris</em> references</p>
+<p>Inputs:</p>
+<ul>
+<li><code>reference_fasta</code>: replaces the clade-specific genome-wide reference only</li>
+<li><code>reference_gff</code>: not used for <em>C. auris</em></li>
+<li><code>cauris_gene_reference_fasta</code> and <code>cauris_gene_reference_gff</code>: replace the B11205 gene reference and its annotation (required together).</li>
+<li><code>query_genes</code> defaults to B11205 GFF product names and locus tags (described below). If <code>cauris_gene_reference_fasta</code> and <code>cauris_gene_reference_gff</code> are provided, check or replace <code>query_genes</code> so the queries are found in the <code>cauris_gene_reference_gff</code>.</li>
+<li>To synchronize variant calling against single reference, provide the same FASTA as both <code>reference_fasta</code> and <code>cauris_gene_reference_fasta</code>, and its annotation as <code>cauris_gene_reference_gff</code>.</li>
+</ul>
+<p>Outputs:</p>
+<ul>
+<li><code>genome_reference_fasta_used</code> and <code>genome_reference_gff_used</code> report the genome-wide reference FASTA and its annotation</li>
+<li><code>gene_reference_fasta_used</code>, <code>gene_reference_gff_used</code>, and <code>gene_query</code> report the FASTA, GFF, and query used by the gene-level modules</li>
+</ul>
+</div>
+<div class="admonition info">
+<p class="admonition-title"><em>C. auris</em> genome-wide statistics derive from the genome reference</p>
+<p>The genome-wide outputs (<code>genome_mapping_*</code>, the <code>bwa_genome_variants_*</code>/<code>minimap2_genome_variants_*</code> alignment, and the <code>gatk_genome_variants_*</code>/<code>clair3_genome_variants_*</code> variants) are computed against <code>genome_reference_fasta_used</code> (the clade-specific reference by default), as are the <code>genome_mapping_*</code> metrics evaluated by <code>qc_check</code>. The gene-level outputs (<code>gene_coverage_*</code> and <code>snpeff_gene_variants_*</code>) are computed from a separate alignment against <code>gene_reference_fasta_used</code> (B11205 by default), so the genome-wide alignment and variants may not reflect gene-level results.</p>
+</div>
+<p>The default gene query is:</p>
+<table>
+<thead>
+<tr>
+<th>Gene</th>
+<th>Query</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>FKS1</em></td>
+<td><code>FKS1</code></td>
+</tr>
+<tr>
+<td><em>ERG11</em></td>
+<td><code>lanosterol.14-alpha.demethylase</code></td>
+</tr>
+<tr>
+<td><em>FUR1</em></td>
+<td><code>uracil.phosphoribosyltransferase</code></td>
+</tr>
+<tr>
+<td><em>ERG6</em></td>
+<td><code>sterol.24-C-methyltransferase</code></td>
+</tr>
+<tr>
+<td><em>FLO8</em></td>
+<td><code>FLO8</code></td>
+</tr>
+<tr>
+<td><em>MEC3</em></td>
+<td><code>CJI82_01006</code></td>
+</tr>
+<tr>
+<td><em>ERG3</em></td>
+<td><code>CJI82_00364</code></td>
+</tr>
+<tr>
+<td><em>PSK74852</em></td>
+<td><code>CJI82_03986</code></td>
+</tr>
+</tbody>
+</table>
+<p>NOTE: Variants derived from locus tag searches will be reported with respect to the locus tag name, not the gene name</p>
 <details class="task">
 <summary><code>cladetyper</code>: <em>C. auris</em> Clade Determination</summary>
 <p>A custom GAMBIT database is created using six clade-specific <em>Candidozyma auris</em> reference genomes. Sequences undergo genomic signature comparison against this database, which then enables assignment to one of the six <em>Candidozyma auris</em> clades (Clade I to Clade VI) based on sequence similarity and phylogenetic relationships. This integrated approach ensures precise clade assignments, crucial for understanding the genetic diversity and epidemiology of <em>Candidozyma auris</em>.</p>
@@ -11671,10 +12271,10 @@
 <tbody>
 <tr>
 <td>Clade I</td>
-<td>GCA_002759435.3</td>
-<td>Cand_auris_B8441_V3</td>
-<td>B8441</td>
-<td>SAMN05379624</td>
+<td>GCA_016772135.1</td>
+<td>ASM1677213v1</td>
+<td>B11205</td>
+<td>SAMN05379594</td>
 </tr>
 <tr>
 <td>Clade II</td>
@@ -11715,7 +12315,7 @@
 </table>
 <div class="admonition warning">
 <p class="admonition-title">Clade VI annotation</p>
-<p>Clade VI does not have an available reference genome annotation at the time of adding the reference genome into this task. While Clade VI assignment is functional, downstream variant calling is not currently possible without an annotation. Users may provide a close relative annotation, such as Clade IV, though it is unknown if Clade VI variants can reliably be called with respect to such a reference.</p>
+<p>Clade VI does not have an available reference genome annotation at the time of adding the reference genome into this task.</p>
 </div>
 <div class="admonition techdetails">
 <p class="admonition-title">Cladetyper Technical Details</p>
@@ -11838,402 +12438,69 @@
 </table>
 </div>
 </details>
-<details class="task">
-<summary><code>Snippy_Variants</code>: Antifungal Resistance Detection</summary>
-<p>To detect mutations that may confer antifungal resistance, Snippy is used to find all variants relative to the clade-specific reference, then these variants are queried for product names associated with resistance. It's important to note that unlike AMRSearch, this task reports all variants found in the searched targets.</p>
-<ul>
-<li>FKS1</li>
-<li>ERG11 (lanosterol 14-alpha demethylase)</li>
-<li>FUR1 (uracil phosphoribosyltransferase)</li>
-</ul>
-<p>Snippy results are queried to see if any mutations were identified in those genes. By default, the following loci are automatically checked (which can be overwritten by the user). You will find the mutations next to the locus tag in the <code>theiaeuk_snippy_variants_hits</code> column corresponding gene name (see below):</p>
-<table>
-<thead>
-<tr>
-<th><strong>TheiaEuk Search Term</strong></th>
-<th><strong>Corresponding Gene Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>B9J08_005340</td>
-<td>ERG6</td>
-</tr>
-<tr>
-<td>B9J08_000401</td>
-<td>FLO8</td>
-</tr>
-<tr>
-<td>B9J08_005343</td>
-<td>Hypothetical protein (PSK74852)</td>
-</tr>
-<tr>
-<td>B9J08_003102</td>
-<td>MEC3</td>
-</tr>
-<tr>
-<td>B9J08_003737</td>
-<td>ERG3</td>
-</tr>
-<tr>
-<td>lanosterol.14-alpha.demethylase</td>
-<td>ERG11</td>
-</tr>
-<tr>
-<td>uracil.phosphoribosyltransferase</td>
-<td>FUR1</td>
-</tr>
-<tr>
-<td>FKS1</td>
-<td>FKS1</td>
-</tr>
-</tbody>
-</table>
-<details class="toggle">
-<summary>Known resistance-conferring mutations for <em>Candidozyma auris</em></summary>
-<p>Mutations in these genes that are known to confer resistance are shown below</p>
-<table>
-<thead>
-<tr>
-<th><strong>Organism</strong></th>
-<th><strong>Found in</strong></th>
-<th><strong>Gene name</strong></th>
-<th><strong>Gene locus</strong></th>
-<th><strong>AA mutation</strong></th>
-<th><strong>Drug</strong></th>
-<th><strong>Reference</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>ERG11</td>
-<td></td>
-<td>Y132F</td>
-<td>Fluconazole</td>
-<td><a href="https://academic.oup.com/cid/article/64/2/134/2706620/Simultaneous-Emergence-of-Multidrug-Resistant">Simultaneous Emergence of Multidrug-Resistant <em>Candida auris</em> on 3 Continents Confirmed by Whole-Genome Sequencing and Epidemiological Analyses</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>ERG11</td>
-<td></td>
-<td>K143R</td>
-<td>Fluconazole</td>
-<td><a href="https://academic.oup.com/cid/article/64/2/134/2706620/Simultaneous-Emergence-of-Multidrug-Resistant">Simultaneous Emergence of Multidrug-Resistant <em>Candida auris</em> on 3 Continents Confirmed by Whole-Genome Sequencing and Epidemiological Analyses</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>ERG11</td>
-<td></td>
-<td>F126T</td>
-<td>Fluconazole</td>
-<td><a href="https://academic.oup.com/cid/article/64/2/134/2706620/Simultaneous-Emergence-of-Multidrug-Resistant">Simultaneous Emergence of Multidrug-Resistant <em>Candida auris</em> on 3 Continents Confirmed by Whole-Genome Sequencing and Epidemiological Analyses</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>FKS1</td>
-<td></td>
-<td>S639P</td>
-<td>Micafungin</td>
-<td><a href="https://www.sciencedirect.com/science/article/pii/S0732889317303498">Activity of CD101, a long-acting echinocandin, against clinical isolates of Candida auris</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>FKS1</td>
-<td></td>
-<td>S639P</td>
-<td>Caspofungin</td>
-<td><a href="https://www.sciencedirect.com/science/article/pii/S0732889317303498">Activity of CD101, a long-acting echinocandin, against clinical isolates of Candida auris</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>FKS1</td>
-<td></td>
-<td>S639P</td>
-<td>Anidulafungin</td>
-<td><a href="https://www.sciencedirect.com/science/article/pii/S0732889317303498">Activity of CD101, a long-acting echinocandin, against clinical isolates of Candida auris</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>FKS1</td>
-<td></td>
-<td>S639F</td>
-<td>Micafungin</td>
-<td><a href="https://academic.oup.com/jac/advance-article/doi/10.1093/jac/dkx480/4794718">A multicentre study of antifungal susceptibility patterns among 350 <em>Candida auris</em> isolates (2009–17) in India: role of the ERG11 and FKS1 genes in azole and echinocandin resistance</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>FKS1</td>
-<td></td>
-<td>S639F</td>
-<td>Caspofungin</td>
-<td><a href="https://academic.oup.com/jac/advance-article/doi/10.1093/jac/dkx480/4794718">A multicentre study of antifungal susceptibility patterns among 350 <em>Candida auris</em> isolates (2009–17) in India: role of the ERG11 and FKS1 genes in azole and echinocandin resistance</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>FKS1</td>
-<td></td>
-<td>S639F</td>
-<td>Anidulafungin</td>
-<td><a href="https://academic.oup.com/jac/advance-article/doi/10.1093/jac/dkx480/4794718">A multicentre study of antifungal susceptibility patterns among 350 <em>Candida auris</em> isolates (2009–17) in India: role of the ERG11 and FKS1 genes in azole and echinocandin resistance</a></td>
-</tr>
-<tr>
-<td>Candidozyma auris</td>
-<td>Human</td>
-<td>FUR1</td>
-<td>CAMJ_004922</td>
-<td>F211I</td>
-<td>5-flucytosine</td>
-<td><a href="https://doi.org/10.1038/s41426-018-0045-x">Genomic epidemiology of the UK outbreak of the emerging human fungal pathogen Candida auris</a></td>
-</tr>
-</tbody>
-</table>
-</details>
-<details class="toggle">
-<summary>Example Output Interpretation</summary>
-<p>For example, one sample may have the following output for the <code>theiaeuk_snippy_variants_hits</code> column:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>lanosterol.14-alpha.demethylase: lanosterol 14-alpha demethylase (missense_variant c.428A&gt;G p.Lys143Arg; C:266 T:0),B9J08_000401: hypothetical protein (stop_gained c.424C&gt;T p.Gln142*; A:70 G:0)
-</span></code></pre></div>
-<p>Based on this, we can tell that ERG11 has a missense variant at position 143 (Lysine to Arginine) and B9J08_000401 (which is FLO8) has a stop-gained variant at position 142 (Glutamine to Stop).</p>
-</details>
-<div class="admonition techdetails">
-<p class="admonition-title">Snippy Variants Technical Details</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Links</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Task</td>
-<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snippy_variants.wdl">task_snippy_variants.wdl</a><br><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snippy_gene_query.wdl">task_snippy_gene_query.wdl</a></td>
-</tr>
-<tr>
-<td>Software Source Code</td>
-<td><a href="https://github.com/tseemann/snippy">Snippy on GitHub</a></td>
-</tr>
-<tr>
-<td>Software Documentation</td>
-<td><a href="https://github.com/tseemann/snippy">Snippy on GitHub</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-</details>
-<details class="toggle">
-<summary><em>Candida albicans</em></summary>
-<p>When this species is detected by the taxon ID tool, an antifungal resistance detection task is deployed.</p>
-<details class="task">
-<summary><code>Snippy_Variants</code>: Antifungal Resistance Detection</summary>
-<p>To detect mutations that may confer antifungal resistance, Snippy is used to find all variants relative to the clade-specific reference, then these variants are queried for product names associated with resistance. It's important to note that unlike AMRSearch, this task reports all variants found in the searched targets.</p>
-<ul>
-<li>ERG11</li>
-<li>GCS1 (FKS1)</li>
-<li>FUR1</li>
-<li>RTA2</li>
-</ul>
-<p>Snippy results are queried to see if any mutations were identified in those genes. By default, the following loci are automatically checked (which can be overwritten by the user). You will find the mutations next to the locus tag in the <code>theiaeuk_snippy_variants_hits</code> column corresponding gene name (see below):</p>
-<table>
-<thead>
-<tr>
-<th><strong>TheiaEuk Search Term</strong></th>
-<th><strong>Corresponding Gene Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ERG11</td>
-<td>ERG11</td>
-</tr>
-<tr>
-<td>GCS1</td>
-<td>FKS1</td>
-</tr>
-<tr>
-<td>FUR1</td>
-<td>FUR1</td>
-</tr>
-<tr>
-<td>RTA2</td>
-<td>RTA2</td>
-</tr>
-</tbody>
-</table>
-<details class="toggle">
-<summary>Example Output Interpretation</summary>
-<p>For example, one sample may have the following output for the <code>theiaeuk_snippy_variants_hits</code> column:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>lanosterol.14-alpha.demethylase: lanosterol 14-alpha demethylase (missense_variant c.428A&gt;G p.Lys143Arg; C:266 T:0),B9J08_000401: hypothetical protein (stop_gained c.424C&gt;T p.Gln142*; A:70 G:0)
-</span></code></pre></div>
-<p>Based on this, we can tell that ERG11 has a missense variant at position 143 (Lysine to Arginine) and B9J08_000401 (which is FLO8) has a stop-gained variant at position 142 (Glutamine to Stop).</p>
-</details>
-<div class="admonition techdetails">
-<p class="admonition-title">Snippy Variants Technical Details</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Links</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Task</td>
-<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snippy_variants.wdl">task_snippy_variants.wdl</a><br><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snippy_gene_query.wdl">task_snippy_gene_query.wdl</a></td>
-</tr>
-<tr>
-<td>Software Source Code</td>
-<td><a href="https://github.com/tseemann/snippy">Snippy on GitHub</a></td>
-</tr>
-<tr>
-<td>Software Documentation</td>
-<td><a href="https://github.com/tseemann/snippy">Snippy on GitHub</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
 </details>
 <details class="toggle">
 <summary><em>Aspergillus fumigatus</em></summary>
-<p>When this species is detected by the taxon ID tool, an antifungal resistance detection task is deployed.</p>
-<details class="task">
-<summary><code>Snippy_Variants</code>: Antifungal Resistance Detection</summary>
-<p>To detect mutations that may confer antifungal resistance, Snippy is used to find all variants relative to the clade-specific reference, then these variants are queried for product names associated with resistance. It's important to note that unlike AMRSearch, this task reports all variants found in the searched targets.</p>
+<p>When this species is detected by GAMBIT, reference-based variant calling is performed against the hosted <em>A. fumigatus</em> reference (see the <strong>Reference-based variant calling</strong> section above).</p>
 <ul>
-<li>Cyp51A</li>
-<li>HapE</li>
-<li>COX10 (AFUA_4G08340)</li>
+<li>Default reference genome and annotation: <code>GCF_000002655.1</code> (ASM265v1)</li>
+<li>
+<p>Default gene query: locus tags are queried instead of product names to maintain search specificity</p>
+<table>
+<thead>
+<tr>
+<th>Gene</th>
+<th>Locus tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>CYP51A</em></td>
+<td><code>AFUA_4G06890</code></td>
+</tr>
+<tr>
+<td><em>HAPE</em></td>
+<td><code>AFUA_6G05300</code></td>
+</tr>
+<tr>
+<td><em>COX10</em></td>
+<td><code>AFUA_4G08340</code></td>
+</tr>
+</tbody>
+</table>
+<p>NOTE: Variants derived from locus tag searches will be reported with respect to the locus tag name, not the gene name</p>
+</li>
 </ul>
-<p>Snippy results are queried to see if any mutations were identified in those genes. By default, the following loci are automatically checked (which can be overwritten by the user). You will find the mutations next to the locus tag in the <code>theiaeuk_snippy_variants_hits</code> column corresponding gene name (see below):</p>
-<table>
-<thead>
-<tr>
-<th><strong>TheiaEuk Search Term</strong></th>
-<th><strong>Corresponding Gene Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cyp51A</td>
-<td>Cyp51A</td>
-</tr>
-<tr>
-<td>HapE</td>
-<td>HapE</td>
-</tr>
-<tr>
-<td>AFUA_4G08340</td>
-<td>COX10</td>
-</tr>
-</tbody>
-</table>
-<details class="toggle">
-<summary>Example Output Interpretation</summary>
-<p>For example, one sample may have the following output for the <code>theiaeuk_snippy_variants_hits</code> column:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>lanosterol.14-alpha.demethylase: lanosterol 14-alpha demethylase (missense_variant c.428A&gt;G p.Lys143Arg; C:266 T:0),B9J08_000401: hypothetical protein (stop_gained c.424C&gt;T p.Gln142*; A:70 G:0)
-</span></code></pre></div>
-<p>Based on this, we can tell that ERG11 has a missense variant at position 143 (Lysine to Arginine) and B9J08_000401 (which is FLO8) has a stop-gained variant at position 142 (Glutamine to Stop).</p>
-</details>
-<div class="admonition techdetails">
-<p class="admonition-title">Snippy Variants Technical Details</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Links</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Task</td>
-<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snippy_variants.wdl">task_snippy_variants.wdl</a><br><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snippy_gene_query.wdl">task_snippy_gene_query.wdl</a></td>
-</tr>
-<tr>
-<td>Software Source Code</td>
-<td><a href="https://github.com/tseemann/snippy">Snippy on GitHub</a></td>
-</tr>
-<tr>
-<td>Software Documentation</td>
-<td><a href="https://github.com/tseemann/snippy">Snippy on GitHub</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
 </details>
 <details class="toggle">
 <summary><em>Cryptococcus neoformans</em></summary>
-<p>When this species is detected by the taxon ID tool, an antifungal resistance detection task is deployed.</p>
-<details class="task">
-<summary><code>Snippy_Variants</code>: Antifungal Resistance Detection</summary>
-<p>To detect mutations that may confer antifungal resistance, Snippy is used to find all variants relative to the clade-specific reference, then these variants are queried for product names associated with resistance. It's important to note that unlike AMRSearch, this task reports all variants found in the searched targets.</p>
+<p>When this species is detected by GAMBIT, reference-based variant calling is performed against the hosted <em>C. neoformans</em> reference (see the <strong>Reference-based variant calling</strong> section above).</p>
 <ul>
-<li>ERG11 (CNA00300)</li>
-</ul>
-<p>Snippy results are queried to see if any mutations were identified in those genes. By default, the following loci are automatically checked (which can be overwritten by the user). You will find the mutations next to the locus tag in the <code>theiaeuk_snippy_variants_hits</code> column corresponding gene name (see below):</p>
+<li>Default reference genome and annotation: <code>GCF_000091045.1</code> (ASM9104v1)</li>
+<li>
+<p>Default gene query: product IDs are queried</p>
 <table>
 <thead>
 <tr>
-<th><strong>TheiaEuk Search Term</strong></th>
-<th><strong>Corresponding Gene Name</strong></th>
+<th>Gene</th>
+<th>Locus tag</th>
+<th>Query</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><em>ERG11</em></td>
 <td>CNA00300</td>
-<td>ERG11</td>
+<td><code>sterol.14-demethylase</code></td>
 </tr>
 </tbody>
 </table>
-<details class="toggle">
-<summary>Example Output Interpretation</summary>
-<p>For example, one sample may have the following output for the <code>theiaeuk_snippy_variants_hits</code> column:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>lanosterol.14-alpha.demethylase: lanosterol 14-alpha demethylase (missense_variant c.428A&gt;G p.Lys143Arg; C:266 T:0),B9J08_000401: hypothetical protein (stop_gained c.424C&gt;T p.Gln142*; A:70 G:0)
-</span></code></pre></div>
-<p>Based on this, we can tell that ERG11 has a missense variant at position 143 (Lysine to Arginine) and B9J08_000401 (which is FLO8) has a stop-gained variant at position 142 (Glutamine to Stop).</p>
-</details>
-<div class="admonition techdetails">
-<p class="admonition-title">Snippy Variants Technical Details</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Links</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Task</td>
-<td><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snippy_variants.wdl">task_snippy_variants.wdl</a><br><a href="https://github.com/theiagen/public_health_bioinformatics/blob/main/tasks/gene_typing/variant_detection/task_snippy_gene_query.wdl">task_snippy_gene_query.wdl</a></td>
-</tr>
-<tr>
-<td>Software Source Code</td>
-<td><a href="https://github.com/tseemann/snippy">Snippy on GitHub</a></td>
-</tr>
-<tr>
-<td>Software Documentation</td>
-<td><a href="https://github.com/tseemann/snippy">Snippy on GitHub</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
+</li>
+</ul>
 </details>
 <h3 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h3>
 <div class="admonition caption">
-<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="theiaeuk_illumina_pe_4" name="__tabbed_5" type="radio" /><input id="theiaeuk_ont_4" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="theiaeuk_illumina_pe_4">TheiaEuk_Illumina_PE</label><label for="theiaeuk_ont_4">TheiaEuk_ONT</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="6:2"><input checked="checked" id="theiaeuk_illumina_pe_5" name="__tabbed_6" type="radio" /><input id="theiaeuk_ont_5" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="theiaeuk_illumina_pe_5">TheiaEuk_Illumina_PE</label><label for="theiaeuk_ont_5">TheiaEuk_ONT</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="searchable-table">
@@ -12282,7 +12549,7 @@
 <td>Version of AMR_Search libraries used</td>
 </tr>
 <tr>
-<td>assembler</td>
+<td>assembler_used</td>
 <td>String</td>
 <td>Assembler used in digger_denovo subworkflow</td>
 </tr>
@@ -12332,6 +12599,21 @@
 <td>BUSCO software version used</td>
 </tr>
 <tr>
+<td>bwa_genome_variants_bai</td>
+<td>File</td>
+<td>Read mapping BAM index file used for variant calling</td>
+</tr>
+<tr>
+<td>bwa_genome_variants_bam</td>
+<td>File</td>
+<td>Read mapping BAM file used for variant calling</td>
+</tr>
+<tr>
+<td>bwa_version</td>
+<td>String</td>
+<td>Version of BWA software used</td>
+</tr>
+<tr>
 <td>cg_pipeline_docker</td>
 <td>String</td>
 <td>Docker file used for running CG-Pipeline on cleaned reads</td>
@@ -12345,11 +12627,6 @@
 <td>cg_pipeline_report_raw</td>
 <td>File</td>
 <td>TSV file of read metrics from raw reads, including average read length, number of reads, and estimated genome coverage</td>
-</tr>
-<tr>
-<td>cladetyper_annotated_reference</td>
-<td>String</td>
-<td>The annotated reference file for the identified clade, "None" if no clade was identified/no annotation is inputted</td>
 </tr>
 <tr>
 <td>cladetyper_clade</td>
@@ -12617,19 +12894,109 @@
 <td>Version of GAMBIT software used</td>
 </tr>
 <tr>
+<td>gatk_genome_variants_percent_passing</td>
+<td>Float</td>
+<td>Percent of variant records that passed filtering</td>
+</tr>
+<tr>
+<td>gatk_genome_variants_selected_vcf</td>
+<td>File</td>
+<td>Uncompressed records extracted from the filtered VCF by GATK SelectVariants - removes entries that failed filtration</td>
+</tr>
+<tr>
+<td>gatk_genome_variants_unfiltered_vcf</td>
+<td>File</td>
+<td>VCF annotated with the raw, unfiltered variant calls</td>
+</tr>
+<tr>
+<td>gatk_genome_variants_version</td>
+<td>String</td>
+<td>Version of GATK used for variant calling and filtering</td>
+</tr>
+<tr>
+<td>gene_coverage_breadth_by_gene</td>
+<td>Map[String,String]</td>
+<td>A JSON map relating gene queries to their percent breadth of coverage</td>
+</tr>
+<tr>
 <td>gene_coverage_depth_by_gene</td>
-<td>Map[String,Float]</td>
+<td>Map[String,String]</td>
 <td>A JSON map relating gene queries to their depth of coverage</td>
 </tr>
 <tr>
-<td>gene_coverage_percent_coverage_by_gene</td>
-<td>Map[String,Float]</td>
-<td>A JSON map relating gene queries to their percent breadth of coverage</td>
+<td>gene_coverage_query_check</td>
+<td>String</td>
+<td>Comma-delimited report of whether each gene query was found in the reference genome</td>
+</tr>
+<tr>
+<td>gene_coverage_reads_by_gene</td>
+<td>Map[String,String]</td>
+<td>A JSON map relating gene queries to the number of reads mapped</td>
 </tr>
 <tr>
 <td>gene_coverage_stats</td>
 <td>File</td>
 <td>A tab-delimited table depicting gene coverage depth and breadth on a gene-by-gene basis</td>
+</tr>
+<tr>
+<td>gene_query</td>
+<td>String</td>
+<td>Comma-delimited gene query used for gene coverage and gene variant annotation, or the query_genes_bed file when a BED was used</td>
+</tr>
+<tr>
+<td>gene_reference_fasta_used</td>
+<td>String</td>
+<td>Reference FASTA used in gene variant annotation and coverage calculations; cauris_gene_reference_fasta for C. auris</td>
+</tr>
+<tr>
+<td>gene_reference_gff_used</td>
+<td>String</td>
+<td>Reference GFF used in gene variant annotation and coverage calculations; cauris_gene_reference_gff for C. auris</td>
+</tr>
+<tr>
+<td>genome_mapping_cov_hist</td>
+<td>File</td>
+<td>Coverage histogram from read mapping to the reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_cov_stats</td>
+<td>File</td>
+<td>Coverage statistics from read mapping to the reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_depth</td>
+<td>Float</td>
+<td>Mean depth of coverage of the reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_percent_coverage</td>
+<td>Float</td>
+<td>Percent breadth of coverage of reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_percentage_mapped_reads</td>
+<td>Float</td>
+<td>Percent of cleaned reads mapped to the reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_samtools_version</td>
+<td>String</td>
+<td>samtools version used</td>
+</tr>
+<tr>
+<td>genome_mapping_total_variants</td>
+<td>Int</td>
+<td>Number of unfiltered (PASS/".") variant sites relative to the reference genome, akin to Snippy's VariantTotal. Counts SNPs, multi-nucleotide variants, indels, and complex variants; a site counts once even when its alleles are split across records.</td>
+</tr>
+<tr>
+<td>genome_reference_fasta_used</td>
+<td>String</td>
+<td>Reference FASTA used in genome-wide read alignment and variant calling, from which the genome-wide BAM, VCF, and genome_mapping statistics derive; C. auris gene-level results are instead called against gene_reference_fasta_used</td>
+</tr>
+<tr>
+<td>genome_reference_gff_used</td>
+<td>String</td>
+<td>Reference GFF paired with genome_reference_fasta_used; for C. auris, gene-level modules instead use gene_reference_gff_used</td>
 </tr>
 <tr>
 <td>mapped_read_removal_bai</td>
@@ -12680,6 +13047,11 @@
 <td>mapped_read_removal_percent_mapped_reads</td>
 <td>Float</td>
 <td>Percent of reads mapped to contaminant FASTA</td>
+</tr>
+<tr>
+<td>medea_tag</td>
+<td>String</td>
+<td>Taxon used to activate taxon-specific submodules: the user-provided expected_taxon if provided, otherwise the curated name of the GAMBIT predicted taxon</td>
 </tr>
 <tr>
 <td>n50_value</td>
@@ -12797,6 +13169,41 @@
 <td>Description of the sequencing methodology used to generate the input read data</td>
 </tr>
 <tr>
+<td>snpeff_gene_variants_hits</td>
+<td>String</td>
+<td>A comma-delimited list of SnpEff variant annotations detected in the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_hits_abbreviated</td>
+<td>String</td>
+<td>A comma-delimited list of abbreviated SnpEff variant annotations (GENE:protein change, else GENE:nucleotide change) detected in the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_report_tsv</td>
+<td>File</td>
+<td>A TSV file depicting SnpEff variant reporting for the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_summary_html</td>
+<td>File</td>
+<td>SnpEff HTML summary of the annotated variants in the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_vcf</td>
+<td>File</td>
+<td>SnpEff-annotated VCF of variant calls overlapping the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_version</td>
+<td>String</td>
+<td>Version of SnpEff used for gene variant annotation</td>
+</tr>
+<tr>
+<td>suppressed_variants_used</td>
+<td>String</td>
+<td>Comma-delimited SnpEff consequence terms excluded from the snpeff_gene_variants report and hits outputs</td>
+</tr>
+<tr>
 <td>theiaeuk_illumina_pe_analysis_date</td>
 <td>String</td>
 <td>Date of TheiaEuk PE workflow execution</td>
@@ -12805,81 +13212,6 @@
 <td>theiaeuk_illumina_pe_version</td>
 <td>String</td>
 <td>TheiaEuk PE workflow version used</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_bai</td>
-<td>String</td>
-<td>Indexed bam file of the reads aligned to the reference</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_bam</td>
-<td>String</td>
-<td>BAM file of reads aligned to the reference</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_coverage_tsv</td>
-<td>String</td>
-<td>Coverage statistics TSV file output by the <code>samtools coverage</code> command, providing genome-wide metrics such as the proportion of bases covered (depth â‰¥ 1), mean depth, and other related statistics.</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_gene_query_results</td>
-<td>String</td>
-<td>CSV file detailing results for mutations associated with the query strings specified by the user</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_hits</td>
-<td>String</td>
-<td>A summary of mutations associated with the query strings specified by the user</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_num_reads_aligned</td>
-<td>String</td>
-<td>Number of reads that aligned to the reference genome as calculated by <code>samtools view -c</code> command</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_num_variants</td>
-<td>String</td>
-<td>Number of variants detected between sample and reference genome</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_outdir_tarball</td>
-<td>String</td>
-<td>A compressed file containing the whole directory of snippy output files. This is used when running Snippy_Tree</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_percent_ref_coverage</td>
-<td>String</td>
-<td>Proportion of the reference genome covered by reads with a depth greater than or equal to the <code>min_coverage</code> threshold (default is 10).</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_query</td>
-<td>String</td>
-<td>Gene query strings specified by the user when running the workflow</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_query_check</td>
-<td>String</td>
-<td>Verification that query strings are found in the reference genome</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_reference_genome</td>
-<td>String</td>
-<td>The reference genome used in the alignment and variant calling</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_results</td>
-<td>String</td>
-<td>CSV file detailing results for all mutations identified relative to the reference</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_summary</td>
-<td>String</td>
-<td>A summary TXT fie showing the number of mutations identified for each mutation type</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_version</td>
-<td>String</td>
-<td>Version of Snippy used</td>
 </tr>
 <tr>
 <td>trimmomatic_docker</td>
@@ -12992,11 +13324,6 @@
 <td>Version of BWA software used</td>
 </tr>
 <tr>
-<td>cladetype_annotated_ref</td>
-<td>String</td>
-<td>The annotated reference file for the identified clade, "None" if no clade was identified/no annotation is inputted</td>
-</tr>
-<tr>
 <td>cladetyper_clade</td>
 <td>String</td>
 <td>The clade assigned to the input assembly</td>
@@ -13010,6 +13337,36 @@
 <td>cladetyper_version</td>
 <td>String</td>
 <td>The version of Cladetyper used for the analysis</td>
+</tr>
+<tr>
+<td>clair3_genome_variants_docker</td>
+<td>String</td>
+<td>Docker image used for Clair3</td>
+</tr>
+<tr>
+<td>clair3_genome_variants_model_used</td>
+<td>String</td>
+<td>Name of the Clair3 model used for variant calling</td>
+</tr>
+<tr>
+<td>clair3_genome_variants_selected_vcf</td>
+<td>File</td>
+<td>Records from the Clair3 VCF with a PASS (or unset) FILTER - removes RefCall and LowQual entries</td>
+</tr>
+<tr>
+<td>clair3_genome_variants_unfiltered_gvcf</td>
+<td>File</td>
+<td>Optional genome VCF file containing information about all genomic positions, including non-variant sites</td>
+</tr>
+<tr>
+<td>clair3_genome_variants_unfiltered_vcf</td>
+<td>File</td>
+<td>Final merged VCF file containing high-confidence variant calls, combining results from both pileup and full-alignment approaches</td>
+</tr>
+<tr>
+<td>clair3_genome_variants_version</td>
+<td>String</td>
+<td>Clair3 Version being used</td>
 </tr>
 <tr>
 <td>contigs_gfa</td>
@@ -13050,11 +13407,6 @@
 <td>flye_assembly_info</td>
 <td>String</td>
 <td>Information file from Flye assembly</td>
-</tr>
-<tr>
-<td>flye_assembly_status</td>
-<td>String</td>
-<td>Status of Flye assembly</td>
 </tr>
 <tr>
 <td>flye_version</td>
@@ -13107,19 +13459,89 @@
 <td>Version of GAMBIT software used</td>
 </tr>
 <tr>
+<td>gene_coverage_breadth_by_gene</td>
+<td>Map[String,String]</td>
+<td>A JSON map relating gene queries to their percent breadth of coverage</td>
+</tr>
+<tr>
 <td>gene_coverage_depth_by_gene</td>
-<td>Map[String,Float]</td>
+<td>Map[String,String]</td>
 <td>A JSON map relating gene queries to their depth of coverage</td>
 </tr>
 <tr>
-<td>gene_coverage_percent_coverage_by_gene</td>
-<td>Map[String,Float]</td>
-<td>A JSON map relating gene queries to their percent breadth of coverage</td>
+<td>gene_coverage_query_check</td>
+<td>String</td>
+<td>Comma-delimited report of whether each gene query was found in the reference genome</td>
+</tr>
+<tr>
+<td>gene_coverage_reads_by_gene</td>
+<td>Map[String,String]</td>
+<td>A JSON map relating gene queries to the number of reads mapped</td>
 </tr>
 <tr>
 <td>gene_coverage_stats</td>
 <td>File</td>
 <td>A tab-delimited table depicting gene coverage depth and breadth on a gene-by-gene basis</td>
+</tr>
+<tr>
+<td>gene_query</td>
+<td>String</td>
+<td>Comma-delimited gene query used for gene coverage and gene variant annotation, or the query_genes_bed file when a BED was used</td>
+</tr>
+<tr>
+<td>gene_reference_fasta_used</td>
+<td>String</td>
+<td>Reference FASTA used in gene variant annotation and coverage calculations; cauris_gene_reference_fasta for C. auris</td>
+</tr>
+<tr>
+<td>gene_reference_gff_used</td>
+<td>String</td>
+<td>Reference GFF used in gene variant annotation and coverage calculations; cauris_gene_reference_gff for C. auris</td>
+</tr>
+<tr>
+<td>genome_mapping_cov_hist</td>
+<td>File</td>
+<td>Coverage histogram from read mapping to the reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_cov_stats</td>
+<td>File</td>
+<td>Coverage statistics from read mapping to the reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_depth</td>
+<td>Float</td>
+<td>Mean depth of coverage of the reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_percent_coverage</td>
+<td>Float</td>
+<td>Percent breadth of coverage of reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_percentage_mapped_reads</td>
+<td>Float</td>
+<td>Percent of cleaned reads mapped to the reference genome</td>
+</tr>
+<tr>
+<td>genome_mapping_samtools_version</td>
+<td>String</td>
+<td>samtools version used</td>
+</tr>
+<tr>
+<td>genome_mapping_total_variants</td>
+<td>Int</td>
+<td>Number of unfiltered (PASS/".") variant sites relative to the reference genome, akin to Snippy's VariantTotal. Counts SNPs, multi-nucleotide variants, indels, and complex variants; a site counts once even when its alleles are split across records.</td>
+</tr>
+<tr>
+<td>genome_reference_fasta_used</td>
+<td>String</td>
+<td>Reference FASTA used in genome-wide read alignment and variant calling, from which the genome-wide BAM, VCF, and genome_mapping statistics derive; C. auris gene-level results are instead called against gene_reference_fasta_used</td>
+</tr>
+<tr>
+<td>genome_reference_gff_used</td>
+<td>String</td>
+<td>Reference GFF paired with genome_reference_fasta_used; for C. auris, gene-level modules instead use gene_reference_gff_used</td>
 </tr>
 <tr>
 <td>medaka_model</td>
@@ -13134,7 +13556,22 @@
 <tr>
 <td>medea_tag</td>
 <td>String</td>
-<td>Curated name of GAMBIT predicted taxon</td>
+<td>Taxon used to activate taxon-specific submodules: the user-provided expected_taxon if provided, otherwise the curated name of the GAMBIT predicted taxon</td>
+</tr>
+<tr>
+<td>minimap2_genome_variants_bai</td>
+<td>File</td>
+<td>Read mapping BAM index file used for variant calling</td>
+</tr>
+<tr>
+<td>minimap2_genome_variants_bam</td>
+<td>File</td>
+<td>Read mapping BAM file used for variant calling</td>
+</tr>
+<tr>
+<td>minimap2_version</td>
+<td>String</td>
+<td>The version of minimap2</td>
 </tr>
 <tr>
 <td>n50_value</td>
@@ -13282,6 +13719,16 @@
 <td>Version of Porechop used</td>
 </tr>
 <tr>
+<td>qc_check</td>
+<td>String</td>
+<td>A string that indicates whether or not the sample passes a set of pre-determined and user-provided QC thresholds</td>
+</tr>
+<tr>
+<td>qc_standard</td>
+<td>File</td>
+<td>The file used in the QC Check task containing the QC thresholds.</td>
+</tr>
+<tr>
 <td>quast_gc_percent</td>
 <td>Float</td>
 <td>The GC percent of your sample</td>
@@ -13327,6 +13774,41 @@
 <td>Raw read screening report TSV depicting read counts, total read base pairs, and estimated genome length</td>
 </tr>
 <tr>
+<td>snpeff_gene_variants_hits</td>
+<td>String</td>
+<td>A comma-delimited list of SnpEff variant annotations detected in the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_hits_abbreviated</td>
+<td>String</td>
+<td>A comma-delimited list of abbreviated SnpEff variant annotations (GENE:protein change, else GENE:nucleotide change) detected in the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_report_tsv</td>
+<td>File</td>
+<td>A TSV file depicting SnpEff variant reporting for the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_summary_html</td>
+<td>File</td>
+<td>SnpEff HTML summary of the annotated variants in the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_vcf</td>
+<td>File</td>
+<td>SnpEff-annotated VCF of variant calls overlapping the query gene regions</td>
+</tr>
+<tr>
+<td>snpeff_gene_variants_version</td>
+<td>String</td>
+<td>Version of SnpEff used for gene variant annotation</td>
+</tr>
+<tr>
+<td>suppressed_variants_used</td>
+<td>String</td>
+<td>Comma-delimited SnpEff consequence terms excluded from the snpeff_gene_variants report and hits outputs</td>
+</tr>
+<tr>
 <td>theiaeuk_ont_analysis_date</td>
 <td>String</td>
 <td>Date of TheiaEuk_ONT workflow execution</td>
@@ -13336,76 +13818,6 @@
 <td>String</td>
 <td>TheiaEuk_ONT workflow version used</td>
 </tr>
-<tr>
-<td>theiaeuk_snippy_variants_bai</td>
-<td>String</td>
-<td>Indexed bam file of the reads aligned to the reference</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_bam</td>
-<td>String</td>
-<td>BAM file of reads aligned to the reference</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_coverage_tsv</td>
-<td>String</td>
-<td>Coverage statistics TSV file output by the <code>samtools coverage</code> command, providing genome-wide metrics such as the proportion of bases covered (depth â‰¥ 1), mean depth, and other related statistics.</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_gene_query_results</td>
-<td>String</td>
-<td>CSV file detailing results for mutations associated with the query strings specified by the user</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_hits</td>
-<td>String</td>
-<td>A summary of mutations associated with the query strings specified by the user</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_num_reads_aligned</td>
-<td>String</td>
-<td>Number of reads that aligned to the reference genome as calculated by <code>samtools view -c</code> command</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_num_variants</td>
-<td>String</td>
-<td>Number of variants detected between sample and reference genome</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_outdir_tarball</td>
-<td>String</td>
-<td>A compressed file containing the whole directory of snippy output files. This is used when running Snippy_Tree</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_percent_ref_coverage</td>
-<td>String</td>
-<td>Proportion of the reference genome covered by reads with a depth greater than or equal to the <code>min_coverage</code> threshold (default is 10).</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_query</td>
-<td>String</td>
-<td>Gene query strings specified by the user when running the workflow</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_query_check</td>
-<td>String</td>
-<td>Verification that query strings are found in the reference genome</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_results</td>
-<td>String</td>
-<td>CSV file detailing results for all mutations identified relative to the reference</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_summary</td>
-<td>String</td>
-<td>A summary TXT fie showing the number of mutations identified for each mutation type</td>
-</tr>
-<tr>
-<td>theiaeuk_snippy_variants_version</td>
-<td>String</td>
-<td>Version of Snippy used</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -13413,6 +13825,106 @@
 </div>
 </div>
 </div>
+<details class="info">
+<summary>≥ v5.0.0 output equivalents to ≤ v4.3.1</summary>
+<p>Snippy-based variant calling was replaced by <code>BWA</code> + <code>GATK</code> (TheiaEuk_Illumina_PE) and <code>minimap2</code> + <code>Clair3</code> (TheiaEuk_ONT), with gene-level variant reporting moved to <code>snpeff_gene_variants</code>. The following outputs are approximate or direct replacements of their v4.3.1 counterparts.</p>
+<table>
+<thead>
+<tr>
+<th>v4.3.1 Output</th>
+<th>Current Output</th>
+<th>Workflow(s)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assembler</code></td>
+<td><code>assembler_used</code></td>
+<td>Illumina_PE</td>
+<td>Renamed only</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_reference_genome</code></td>
+<td><code>genome_reference_fasta_used</code> (genome-wide); <code>gene_reference_fasta_used</code> (gene-level)</td>
+<td>Illumina_PE</td>
+<td>Previously a single GenBank file; now FASTAs, with the annotations reported in <code>genome_reference_gff_used</code> and <code>gene_reference_gff_used</code>. The two FASTAs can differ only for <em>C. auris</em>, where gene-level outputs use <code>cauris_gene_reference_fasta</code> (B11205 by default). Additionally, the Clade 1 reference FASTA reported by CladeTyper has changed from B8441 to B11205.</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_bam</code></td>
+<td><code>bwa_genome_variants_bam</code> (Illumina_PE); <code>minimap2_genome_variants_bam</code> (ONT)</td>
+<td>Both</td>
+<td>v4.3.1 TheiaEuk_ONT aligned assembly contigs; cleaned reads are now aligned</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_bai</code></td>
+<td><code>bwa_genome_variants_bai</code> (Illumina_PE); <code>minimap2_genome_variants_bai</code> (ONT)</td>
+<td>Both</td>
+<td>See above</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_results</code></td>
+<td><code>gatk_genome_variants_selected_vcf</code> (Illumina_PE); <code>clair3_genome_variants_selected_vcf</code> (ONT)</td>
+<td>Both</td>
+<td>Filtered genome-wide variants; previously Snippy's CSV, now a VCF</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_num_variants</code></td>
+<td><code>genome_mapping_total_variants</code></td>
+<td>Both</td>
+<td>Counts variant sites (SNPs, MNPs, indels, and complex variants) that pass filtering, as Snippy's <code>VariantTotal</code> did; counts differ because the variant caller and filters changed</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_coverage_tsv</code></td>
+<td><code>genome_mapping_cov_stats</code></td>
+<td>Both</td>
+<td>Same format</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_percent_ref_coverage</code></td>
+<td><code>genome_mapping_percent_coverage</code></td>
+<td>Both</td>
+<td>Percent breadth of coverage may be higher because Snippy applied the <code>min_depth</code> filter prior to quantifying breadth of coverage, whereas that is not applied now.</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_query</code></td>
+<td><code>gene_query</code></td>
+<td>Both</td>
+<td>The <em>C. auris</em> default query now uses B11205 locus tags</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_query_check</code></td>
+<td><code>gene_coverage_query_check</code></td>
+<td>Both</td>
+<td>Same format</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_hits</code></td>
+<td><code>snpeff_gene_variants_hits</code></td>
+<td>Both</td>
+<td>Similar format; synonymous variants are suppressed by default (see <code>suppressed_variants</code>). A condensed form is reported in <code>snpeff_gene_variants_hits_abbreviated</code>. For <em>C. auris</em>, variants are now called against <code>gene_reference_fasta_used</code> (B11205 by default) instead of the clade-specific reference</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_gene_query_results</code></td>
+<td><code>snpeff_gene_variants_report_tsv</code></td>
+<td>Both</td>
+<td>Previously Snippy's CSV rows for queried genes; now a gene-labelled TSV of SnpEff annotations. For <em>C. auris</em>, coordinates are relative to <code>gene_reference_fasta_used</code> (B11205 by default) instead of the clade-specific reference</td>
+</tr>
+<tr>
+<td><code>theiaeuk_snippy_variants_num_reads_aligned</code></td>
+<td><code>genome_mapping_percentage_mapped_reads</code></td>
+<td>Both</td>
+<td>Previously a raw number of reads aligned, now it is a percent of the total cleaned reads</td>
+</tr>
+<tr>
+<td><code>gene_coverage_percent_coverage_by_gene</code></td>
+<td><code>gene_coverage_breadth_by_gene</code></td>
+<td>Both</td>
+<td>Renamed</td>
+</tr>
+</tbody>
+</table>
+</details>
 <!--
   PHB organization tooltips.
 
