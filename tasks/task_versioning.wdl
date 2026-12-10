@@ -10,7 +10,7 @@ task version_capture {
   }
   command <<<
     # VERSION_TAG is managed manually only on version updates
-    VERSION_TAG="v4.3.0"
+    VERSION_TAG="v5.0.0"
     # BRANCH_TAG is managed by CI; do NOT edit manually
     BRANCH_TAG="smw-version-dev"
     if [ -n "${BRANCH_TAG}" ]; then
