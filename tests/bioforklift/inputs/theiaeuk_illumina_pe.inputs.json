@@ -1,5 +1,13 @@
 {
+    "theiaeuk_illumina_pe.samplename": "this.theiaeuk_illumina_pe_validation_id",
     "theiaeuk_illumina_pe.read1": "this.read1",
     "theiaeuk_illumina_pe.read2": "this.read2",
-    "theiaeuk_illumina_pe.samplename": "this.theiaeuk_illumina_pe_id"
+    "theiaeuk_illumina_pe.genome_length": "this.genome_length_input",
+    "theiaeuk_illumina_pe.qc_check_table": "this.qc_check_table_input",
+    "theiaeuk_illumina_pe.call_rasusa": "this.call_rasusa_input",
+    "theiaeuk_illumina_pe.read_QC_trim.rasusa_seed": "this.rasusa_seed_input",
+    "theiaeuk_illumina_pe.digger_denovo.assembler": "this.assembler_input",
+    "theiaeuk_illumina_pe.medea_magic.run_amr_search": "this.run_amr_search_input",
+    "theiaeuk_illumina_pe.expected_taxon": "this.expected_taxon_input",
+    "theiaeuk_illumina_pe.skip_screen": "this.skip_screen_input"
 }

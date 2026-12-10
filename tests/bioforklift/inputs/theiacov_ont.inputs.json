@@ -1,8 +1,14 @@
 {
-    "theiacov_ont.primer_bed": "this.primer_bed_input",
-    "theiacov_ont.reference_genome": "this.reference_genome_input",
-    "theiacov_ont.organism_parameters.hiv_primer_version": "this.hiv_version_input",
-    "theiacov_ont.organism": "this.organism_input",
+    "theiacov_ont.samplename": "this.theiacov_ont_validation_id",
     "theiacov_ont.read1": "this.read1",
-    "theiacov_ont.samplename": "this.theiacov_ont_id"
+    "theiacov_ont.organism": "this.organism_input",
+    "theiacov_ont.primer_bed": "this.primer_bed_input",
+    "theiacov_ont.qc_check_table": "this.qc_check_table_input",
+    "theiacov_ont.max_length": "this.max_length_input",
+    "theiacov_ont.min_length": "this.min_length_input",
+    "theiacov_ont.genome_length": "this.genome_length_input",
+    "theiacov_ont.skip_screen_raw": "this.skip_screen_raw_input",
+    "theiacov_ont.skip_screen_clean": "this.skip_screen_clean_input",
+    "theiacov_ont.reference_genome": "this.reference_genome_input",
+    "theiacov_ont.organism_parameters.hiv_primer_version": "this.hiv_primer_version_input"
 }

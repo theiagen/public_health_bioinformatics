@@ -1,11 +1,16 @@
 {
-    "theiaviral_ont.host": "this.HOST",
-    "theiaviral_ont.call_porechop": "this.CALL_PORECHOP",
-    "theiaviral_ont.samplename": "this.theiaviral_ont_id",
-    "theiaviral_ont.read_extraction_rank": "this.READ_EXTRACTION_RANK",
-    "theiaviral_ont.call_raven": "this.CALL_RAVEN",
+    "theiaviral_ont.samplename": "this.theiaviral_ont_validation_id",
     "theiaviral_ont.read1": "this.read1",
-    "theiaviral_ont.extract_unclassified": "this.EXTRACT_UNCLASSIFIED",
-    "theiaviral_ont.taxon": "this.taxon",
-    "theiaviral_ont.reference_fasta": "this.REFERENCE_GENOME"
+    "theiaviral_ont.taxon": "this.taxon_input",
+    "theiaviral_ont.host": "this.host_input",
+    "theiaviral_ont.host_decontaminate.force_contaminant_check": "this.force_contaminant_check_input",
+    "theiaviral_ont.call_porechop": "this.call_porechop_input",
+    "theiaviral_ont.reference_fasta": "this.reference_fasta_input",
+    "theiaviral_ont.skip_screen": "this.skip_screen_input",
+    "theiaviral_ont.read_extraction_rank": "this.read_extraction_rank_input",
+    "theiaviral_ont.call_raven": "this.call_raven_input",
+    "theiaviral_ont.extract_unclassified": "this.extract_unclassified_input",
+    "theiaviral_ont.genome_length": "this.genome_length_input",
+    "theiaviral_ont.skip_rasusa": "this.skip_rasusa_input",
+    "theiaviral_ont.rasusa.seed": "this.rasusa_seed_input"
 }

@@ -1,7 +1,15 @@
 {
-    "theiacov_illumina_se.samplename": "this.theiacov_illumina_se_id",
-    "theiacov_illumina_se.primer_bed": "this.primer_bed_input",
+    "theiacov_illumina_se.samplename": "this.theiacov_illumina_se_validation_id",
+    "theiacov_illumina_se.read1": "this.read1",
     "theiacov_illumina_se.organism": "this.organism_input",
-    "theiacov_illumina_se.reference_genome": "this.reference_genome_input",
-    "theiacov_illumina_se.read1": "this.read1"
+    "theiacov_illumina_se.primer_bed": "this.primer_bed_input",
+    "theiacov_illumina_se.trim_primers": "this.run_primer_trim_input",
+    "theiacov_illumina_se.qc_check_table": "this.qc_check_table_input",
+    "theiacov_illumina_se.read_QC_trim.read_processing": "this.read_processing_input",
+    "theiacov_illumina_se.read_QC_trim.read_qc": "this.read_qc_input",
+    "theiacov_illumina_se.call_rasusa": "this.call_rasusa_input",
+    "theiacov_illumina_se.read_QC_trim.rasusa_seed": "this.rasusa_seed_input",
+    "theiacov_illumina_se.skip_screen_raw": "this.skip_screen_raw_input",
+    "theiacov_illumina_se.skip_screen_clean": "this.skip_screen_clean_input",
+    "theiacov_illumina_se.min_depth": "this.min_depth_input"
 }
