@@ -16,7 +16,6 @@ SOP	Workflow	SOP version	PHB version compatibility	Pathogen/Category	Current or 
 [Analyzing HAI Pathogens using Phoenix Version 1 in Terra](../assets/sops/TG-PX-V1_PhoenixV1.pdf)	Phoenix	v1	v1	HAI	Prior
 [Analyzing HAI Pathogens using Phoenix Version 2 in Terra](../assets/sops/TG-PX-V2_PhoenixV2.pdf)	Phoenix	v1	v1	HAI	Prior
 [Analyzing Phylogenetic Relationships in Terra using Theiagen’s Augur Workflows](../assets/sops/TG-AUGUR-01_Augur_v1.pdf)	Augur	v1	v1	Phylogenetic construction	Prior
-[Submitting SC2 Sequence Data to GISAID using Theiagen’s Terra 2 GISAID Workflow](../assets/sops/TG-GISAID-01_Terra2GISAID_v2.pdf)	Terra_2_GISAID	v2	v2	Public data sharing, SC2	Current
 [Comparing Terra Data Tables using Theiagen’s TheiaValidate Workflow](../assets/sops/TG-VAL-01_TheiaValidate_v1.pdf)	TheiaValidate	v1	v1, v2	Validations	Prior
 [Comparing Terra Data Tables using Theiagen’s TheiaValidate Workflow](../assets/sops/TG-VAL-01_TheiaValidate_v2.pdf)	TheiaValidate	v2	v2	Validations	Prior
 [Running Theiagen’s Rasusa Workflow in Terra to Randomly Downsample Reads](../assets/sops/TG-RASUSA-01_v2.pdf)	RASUSA	v2	v1, v2	Downsampling	Current
@@ -37,6 +36,6 @@ SOP	Workflow	SOP version	PHB version compatibility	Pathogen/Category	Current or 
 [Analyzing HAI Pathogens using Phoenix Version 2 in Terra](../assets/sops/TG-PX-V2_PhoenixV2_v2.pdf)	Phoenix	v2	v3	HAI	Current
 [Getting Started in Terra](../assets/sops/TG-TER-03_GettingStartedInTerra_v5.pdf)	None	v5	v3	Getting Started	Current
 [Analyzing Bacterial Data in Terra using Theiagen’s TheiaProk Illumina PE](../assets/sops/TG-TP-PE_TheiaProk_IlluminaPE_v4.pdf)	TheiaProk	v3	v4, v3	Bacterial	Current
-[Submitting Sequence Data to NCBI using Theiagen’s Terra_2_NCBI_PHB Workflow](../assets/sops/TG-NCBI-01_Terra2NCBI_v1.pdf)	None	v1	v4, v3	Data Import	Current
+[Submitting Sequence Data to NCBI using Theiagen’s Terra_2_NCBI_PHB Workflow](../assets/sops/TG-NCBI-01_Terra2NCBI_v1.pdf)	None	v1	v4, v3	Public data sharing	Current
 [Running Theiagen’s kSNP4 Workflow in Terra for Phylogenetic Analysis of Bacterial Genomes](../assets/sops/TG-kSNP4-01_SOP_v1.pdf)	Bacterial	v1	v4, v3	Phylogenetic construction	Current
 [Linking BaseSpace and Importing BaseSpace Reads to Terra](../assets/sops/TG-TER-04_BaseSpaceFetch_v5.pdf)	BaseSpace_Fetch	v5	v5	Data Import	Current
