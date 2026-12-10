@@ -19,7 +19,7 @@ task nanoplot {
 
     if [[ $(zcat -f ~{read1} | head -n 4 | wc -l) -lt 4 ]]; then
       echo "FAIL: no reads in input" | tee STATUS
-      for metric in NUMBER_OF_READS NUMBER_OF_BASES MEDIAN_READ_LENGTH MEAN_READ_LENGTH READ_LENGTH_STDEV N50 MEAN_QUAL MEDIAN_QUAL EST_COVERAGE; do
+      for metric in NUMBER_OF_READS NUMBER_OF_BASES MEDIAN_READ_LENGTH MEAN_READ_LENGTH READ_LENGTH_STDEV N50 MEAN_QUAL MEDIAN_QUAL GC_PERCENT EST_COVERAGE; do
         echo 0 > "$metric"
       done
       echo -e "Metrics\tdataset\nnumber_of_reads\t0\nnumber_of_bases\t0" > ~{samplename}_NanoStats.txt
