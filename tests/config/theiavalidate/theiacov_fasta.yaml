@@ -1,5 +1,8 @@
 # TheiaValidate v2 preset: theiacov_fasta
-# Auto-generated from validation-criteria-v4-2-0-theiacov-fasta.tsv
+# Built for the PHB validation datasets: the TC_F tab of "PHB Validation Terra
+# Tables", run through TheiaCoV_FASTA on PHB main (c142ad1).
+# Only outputs that these datasets populate are compared. Version, docker,
+# date and file-path columns are not compared.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
@@ -16,11 +19,77 @@ columns:
     method: percent_diff
     threshold: 0.05
     type: float
+  flu_A_315675_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_amantadine_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_compound_367_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_favipiravir_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_fludase_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_L_742_001_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_laninamivir_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_oseltamivir_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_peramivir_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_pimodivir_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_rimantadine_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_xofluza_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  flu_zanamivir_resistance:
+    method: exact
+    type: set[str]
+    delimiter: ","
   genoflu_all_segments:
     method: exact
     type: set[str]
     delimiter: ","
+  genoflu_genotype:
+    method: exact
   nextclade_aa_dels:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_dels_flu_h5:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_dels_flu_ha:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_dels_flu_na:
     method: exact
     type: set[str]
     delimiter: ","
@@ -28,15 +97,54 @@ columns:
     method: exact
     type: set[str]
     delimiter: ","
+  nextclade_aa_subs_flu_h5:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_subs_flu_ha:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_subs_flu_na:
+    method: exact
+    type: set[str]
+    delimiter: ","
   nextclade_clade:
+    method: exact
+  nextclade_clade_flu_h5:
+    method: exact
+  nextclade_clade_flu_ha:
+    method: exact
+  nextclade_clade_flu_na:
     method: exact
   nextclade_lineage:
     method: exact
+  nextclade_qc:
+    method: exact
+  nextclade_qc_flu_h5:
+    method: exact
+  nextclade_qc_flu_ha:
+    method: exact
+  nextclade_qc_flu_na:
+    method: exact
+  number_N:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 10
   pango_lineage:
+    method: exact
+  pango_lineage_expanded:
     method: exact
   percent_reference_coverage:
     method: percent_diff
     threshold: 0.01
     type: float
+  qc_check:
+    method: exact
+  vadr_frameshift_stop_codon_num_alerts:  # new since v4.3.1
+    method: exact
   vadr_num_alerts:
     method: exact

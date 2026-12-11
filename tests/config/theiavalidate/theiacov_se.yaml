@@ -1,5 +1,8 @@
 # TheiaValidate v2 preset: theiacov_se
-# Auto-generated from validation-criteria-v4-2-0-theiacov-illumina-se.tsv
+# Built for the PHB validation datasets: the TC_SE tab of "PHB Validation Terra
+# Tables", run through TheiaCoV_Illumina_SE on PHB main (c142ad1).
+# Only outputs that these datasets populate are compared. Version, docker,
+# date and file-path columns are not compared.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
@@ -20,10 +23,36 @@ columns:
     method: percent_diff
     threshold: 0.01
     type: float
+  fastq_scan_num_reads_raw1:
+    method: exact
+    type: float
+  fastq_scan_r1_mean_q_clean:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  fastq_scan_r1_mean_readlength_clean:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   fastqc_num_reads_clean1:
     method: percent_diff
     threshold: 0.01
     type: float
+  gene_coverage_percent_coverage_by_gene:  # JSON map, split into gene:value pairs
+    method: exact
+    type: set[str]
+    delimiter: ","
+  ivar_variant_proportion_intermediate:  # 'Not computed: no variants detected' -> null
+    type: float
+    parse:
+      method: regex
+      pattern: '^\s*(?P<num>-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*$'
+      field: num
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 0.01
   kraken_human:
     type: float
     any_of:
@@ -38,6 +67,13 @@ columns:
         threshold: 0.01
       - method: range
         threshold: 3
+  kraken_target_organism:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.01
+      - method: range
+        threshold: 3
   kraken_target_organism_dehosted:
     type: float
     any_of:
@@ -45,6 +81,16 @@ columns:
         threshold: 0.01
       - method: range
         threshold: 3
+  kraken_target_organism_name:
+    method: exact
+  meanbaseq_trim:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  meanmapq_trim:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   nextclade_aa_dels:
     method: exact
     type: set[str]
@@ -57,7 +103,18 @@ columns:
     method: exact
   nextclade_lineage:
     method: exact
+  nextclade_qc:
+    method: exact
+  number_N:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 10
   pango_lineage:
+    method: exact
+  pango_lineage_expanded:
     method: exact
   percent_reference_coverage:
     method: percent_diff
@@ -67,9 +124,27 @@ columns:
     method: percent_diff
     threshold: 0.01
     type: float
+  primer_bed_name:
+    method: exact
   primer_trimmed_read_percent:
     method: percent_diff
     threshold: 0.01
     type: float
+  qc_check:
+    method: exact
+  read_screen_clean:
+    method: exact
+  read_screen_raw:
+    method: exact
+  sc2_s_gene_mean_coverage:
+    method: percent_diff
+    threshold: 0.05
+    type: float
+  sc2_s_gene_percent_coverage:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  vadr_frameshift_stop_codon_num_alerts:  # new since v4.3.1
+    method: exact
   vadr_num_alerts:
     method: exact

@@ -1,5 +1,8 @@
 # TheiaValidate v2 preset: theiaviral_pe
-# Auto-generated from validation-criteria-v4-2-0-theiaviral_illumina_pe.tsv
+# Built for the PHB validation datasets: the TV_PE tab of "PHB Validation Terra
+# Tables", run through TheiaViral_Illumina_PE on PHB main (c142ad1).
+# Only outputs that these datasets populate are compared. Version, docker,
+# date and file-path columns are not compared.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
@@ -12,30 +15,130 @@ columns:
     method: exact
   abricate_flu_type:
     method: exact
+  checkv_consensus_status:
+    method: exact
+  checkv_consensus_weighted_completeness:
+    method: percent_diff
+    threshold: 0.05
+    type: float
+  checkv_denovo_status:
+    method: exact
+  checkv_denovo_total_genes:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 2
   checkv_denovo_weighted_completeness:
     method: percent_diff
     threshold: 0.05
     type: float
+  consensus_qc_assembly_length_unambiguous:
+    method: percent_diff
+    threshold: 0.05
+    type: float
+  consensus_qc_number_N:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 10
+  consensus_qc_percent_reference_coverage:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  dehost_wf_host_accession:
+    method: exact
+  dehost_wf_host_percent_mapped_reads:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  ete4_status:
+    method: exact
   fastq_scan_num_reads_clean1:
     method: exact
+    type: float
   fastq_scan_num_reads_clean2:
     method: exact
+    type: float
   fastq_scan_num_reads_raw1:
     method: exact
+    type: float
   fastq_scan_num_reads_raw2:
     method: exact
+    type: float
+  fastq_scan_raw_pairs:  # carries 'Uneven pairs: R1=.., R2=..' for the scrub controls
+    method: exact
+  genoflu_all_segments:
+    method: exact
+    type: set[str]
+    delimiter: ","
   genoflu_genotype:
+    method: exact
+  ivar_variant_proportion_intermediate:  # 'Not computed: no variants detected' -> null
+    type: float
+    parse:
+      method: regex
+      pattern: '^\s*(?P<num>-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*$'
+      field: num
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 0.01
+  kraken2_extraction_status:
     method: exact
   megahit_status:
     method: exact
   metaviralspades_status:
     method: exact
+  morgana_magic_organism:
+    method: exact
   ncbi_read_extraction_rank:
+    method: exact
+  ncbi_scrub_human_spots_removed:
+    method: exact
+    type: float
+  ncbi_scrub_status:  # new since v4.3.1
     method: exact
   ncbi_taxon_id:
     method: exact
   ncbi_taxon_name:
     method: exact
+  nextclade_aa_dels:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_dels_flu_ha:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_dels_flu_na:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_dels_rabies:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_subs:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_subs_flu_ha:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_subs_flu_na:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_subs_rabies:
+    method: exact
+    type: set[str]
+    delimiter: ","
   nextclade_clade:
     method: exact
   nextclade_clade_flu_ha:
@@ -46,8 +149,24 @@ columns:
     method: exact
   nextclade_lineage:
     method: exact
+  nextclade_lineage_rabies:
+    method: exact
+  nextclade_qc:
+    method: exact
+  nextclade_qc_flu_ha:
+    method: exact
+  nextclade_qc_flu_na:
+    method: exact
+  nextclade_qc_rabies:
+    method: exact
+  pango_lineage:
+    method: exact
   pango_lineage_expanded:
     method: exact
+  quast_denovo_gc_percent:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   quast_denovo_genome_length:
     method: percent_diff
     threshold: 0.05
@@ -60,19 +179,60 @@ columns:
     method: percent_diff
     threshold: 0.05
     type: float
+  quast_denovo_number_contigs:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 2
+  read_mapping_coverage:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  read_mapping_depth:
+    method: percent_diff
+    threshold: 0.05
+    type: float
+  read_mapping_meanbaseq:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  read_mapping_meanmapq:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   read_mapping_percentage_mapped_reads:
     method: percent_diff
     threshold: 0.01
     type: float
+  read_screen_clean:
+    method: exact
   skani_reference_taxon:
+    method: exact
+  skani_status:
     method: exact
   skani_top_accession:
     method: exact
+  skani_top_ani:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  skani_top_query_coverage:
+    method: percent_diff
+    threshold: 0.05
+    type: float
   skani_top_score:
     method: percent_diff
     threshold: 0.05
     type: float
+  skani_warning:
+    method: exact
   taxon_avg_genome_length:
     method: percent_diff
     threshold: 0.05
     type: float
+  vadr_frameshift_stop_codon_num_alerts:  # new since v4.3.1
+    method: exact
+  vadr_num_alerts:
+    method: exact

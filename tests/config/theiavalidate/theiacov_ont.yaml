@@ -1,5 +1,8 @@
 # TheiaValidate v2 preset: theiacov_ont
-# Auto-generated from validation-criteria-v4-2-0-theiacov-ont.tsv
+# Built for the PHB validation datasets: the TC_O tab of "PHB Validation Terra
+# Tables", run through TheiaCoV_ONT on PHB main (c142ad1).
+# Only outputs that these datasets populate are compared. Version, docker,
+# date and file-path columns are not compared.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
@@ -12,14 +15,38 @@ columns:
     method: exact
   abricate_flu_type:
     method: exact
+  artic_pipeline_reference:
+    method: exact
   assembly_length_unambiguous:
     method: percent_diff
     threshold: 0.05
     type: float
-  assembly_mean_coverage:
+  assembly_mean_coverage:  # numeric rows only; flu rows are compared below
+    type: float
+    parse:
+      method: regex
+      pattern: '^\s*(?P<num>-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*$'
+      field: num
     method: percent_diff
     threshold: 0.05
+  assembly_mean_coverage_flu_ha:
+    mappings: ["assembly_mean_coverage"] # HA value from "HA: x, NA: y"
     type: float
+    parse:
+      method: regex
+      pattern: 'HA:\s*(?P<num>-?\d+(?:\.\d+)?)'
+      field: num
+    method: percent_diff
+    threshold: 0.05
+  assembly_mean_coverage_flu_na:
+    mappings: ["assembly_mean_coverage"] # NA value from "HA: x, NA: y"
+    type: float
+    parse:
+      method: regex
+      pattern: 'NA:\s*(?P<num>-?\d+(?:\.\d+)?)'
+      field: num
+    method: percent_diff
+    threshold: 0.05
   flu_A_315675_resistance:
     method: exact
     type: set[str]
@@ -72,14 +99,28 @@ columns:
     method: exact
     type: set[str]
     delimiter: ","
+  gene_coverage_percent_coverage_by_gene:  # JSON map, split into gene:value pairs
+    method: exact
+    type: set[str]
+    delimiter: ","
   genoflu_all_segments:
     method: exact
     type: set[str]
     delimiter: ","
+  genoflu_genotype:
+    method: exact
   irma_subtype:
     method: exact
   irma_type:
     method: exact
+  meanbaseq_trim:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  meanmapq_trim:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   metabuli_human:
     type: float
     any_of:
@@ -94,6 +135,13 @@ columns:
         threshold: 0.01
       - method: range
         threshold: 3
+  metabuli_target_organism:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.01
+      - method: range
+        threshold: 3
   metabuli_target_organism_dehosted:
     type: float
     any_of:
@@ -101,15 +149,16 @@ columns:
         threshold: 0.01
       - method: range
         threshold: 3
+  metabuli_target_organism_name:
+    method: exact
   nanoplot_num_reads_clean1:
     method: percent_diff
     threshold: 0.01
     type: float
-  nanoplot_r1_est_coverage_clean:
-    method: percent_diff
-    threshold: 0.01
+  nanoplot_num_reads_raw1:
+    method: exact
     type: float
-  nanoplot_r1_median_readlength_clean:
+  nanoplot_r1_est_coverage_clean:
     method: percent_diff
     threshold: 0.01
     type: float
@@ -117,11 +166,35 @@ columns:
     method: percent_diff
     threshold: 0.01
     type: float
+  nanoplot_r1_mean_readlength_clean:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  nanoplot_r1_median_readlength_clean:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   nextclade_aa_dels:
     method: exact
     type: set[str]
     delimiter: ","
+  nextclade_aa_dels_flu_h5:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_dels_flu_ha:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_dels_flu_na:
+    method: exact
+    type: set[str]
+    delimiter: ","
   nextclade_aa_subs:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  nextclade_aa_subs_flu_h5:
     method: exact
     type: set[str]
     delimiter: ","
@@ -133,23 +206,82 @@ columns:
     method: exact
     type: set[str]
     delimiter: ","
-  nextclade_aa_subs_flu_h5n1:
-    method: exact
-    type: set[str]
-    delimiter: ","
   nextclade_clade:
+    method: exact
+  nextclade_clade_flu_h5:
+    method: exact
+  nextclade_clade_flu_ha:
+    method: exact
+  nextclade_clade_flu_na:
     method: exact
   nextclade_lineage:
     method: exact
+  nextclade_qc:
+    method: exact
+  nextclade_qc_flu_h5:
+    method: exact
+  nextclade_qc_flu_ha:
+    method: exact
+  nextclade_qc_flu_na:
+    method: exact
+  number_N:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 10
   pango_lineage:
+    method: exact
+  pango_lineage_expanded:
     method: exact
   percent_reference_coverage:
     method: percent_diff
     threshold: 0.01
     type: float
-  percentage_mapped_reads:
+  percentage_mapped_reads:  # numeric rows only; flu rows are compared below
+    type: float
+    parse:
+      method: regex
+      pattern: '^\s*(?P<num>-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*$'
+      field: num
+    method: percent_diff
+    threshold: 0.01
+  percentage_mapped_reads_flu_ha:
+    mappings: ["percentage_mapped_reads"] # HA value from "HA: x, NA: y"
+    type: float
+    parse:
+      method: regex
+      pattern: 'HA:\s*(?P<num>-?\d+(?:\.\d+)?)'
+      field: num
+    method: percent_diff
+    threshold: 0.01
+  percentage_mapped_reads_flu_na:
+    mappings: ["percentage_mapped_reads"] # NA value from "HA: x, NA: y"
+    type: float
+    parse:
+      method: regex
+      pattern: 'NA:\s*(?P<num>-?\d+(?:\.\d+)?)'
+      field: num
+    method: percent_diff
+    threshold: 0.01
+  primer_bed_name:
+    method: exact
+  qc_check:
+    method: exact
+  read_screen_clean:
+    method: exact
+  read_screen_raw:
+    method: exact
+  sc2_s_gene_mean_coverage:
+    method: percent_diff
+    threshold: 0.05
+    type: float
+  sc2_s_gene_percent_coverage:
     method: percent_diff
     threshold: 0.01
     type: float
+  vadr_frameshift_stop_codon_num_alerts:  # new since v4.3.1
+    method: exact
   vadr_num_alerts:
     method: exact
