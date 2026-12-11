@@ -1,5 +1,8 @@
 # TheiaValidate v2 preset: theiaeuk_ont
-# Auto-generated from validation-criteria-v4-2-0-theiaeuk_ont.tsv
+# Built for the PHB validation datasets: the TE_O tab of "PHB Validation Terra
+# Tables", run through TheiaEuk_ONT on PHB main (c142ad1).
+# Only outputs that these datasets populate are compared. Version, docker,
+# date and file-path columns are not compared.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
@@ -8,15 +11,30 @@
 # (or --key <col> when both tables share one key column).
 
 columns:
-  amr_search_results:
+  amr_search_all_resistances:
     method: exact
     type: set[str]
     delimiter: ","
+  amr_search_associated_resistances:
+    method: exact
+    type: set[str]
+    delimiter: ";"
   assembly_length:
     method: percent_diff
     threshold: 0.05
     type: float
+  busco_database:
+    method: exact
+  busco_results:  # completeness only
+    type: float
+    parse:
+      method: regex
+      pattern: 'C:(?P<complete>[\d.]+)%'
+      field: complete
+    method: range
+    threshold: 2
   cladetyper_clade:
+    mappings: ["clade_type"] # clade_type in older releases
     method: exact
   est_coverage_clean:
     method: percent_diff
@@ -26,6 +44,10 @@ columns:
     method: percent_diff
     threshold: 0.05
     type: float
+  est_genome_length:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   gambit_next_taxon:
     method: exact
   gambit_next_taxon_rank:
@@ -34,22 +56,61 @@ columns:
     method: exact
   gambit_predicted_taxon_rank:
     method: exact
-  genome_mapping_percent_coverage:
-    mappings: ["theiaeuk_snippy_variants_percent_ref_coverage"] # <= 4.3.0 compatibility
+  gene_coverage_breadth_by_gene:  # JSON map, split into gene:value pairs; new since v4.3.1
+    method: exact
+    type: set[str]
+    delimiter: ","
+  gene_coverage_query_check:
+    mappings: ["theiaeuk_snippy_variants_query_check"] # <= v4.3.1 compatibility
+    method: exact
+    type: set[str]
+    delimiter: ","
+  gene_query:
+    mappings: ["theiaeuk_snippy_variants_query"] # <= v4.3.1 compatibility
+    method: exact
+    type: set[str]
+    delimiter: ","
+  gene_reference_fasta_used:  # file name only; new since v4.3.1
+    type: str
+    parse:
+      method: regex
+      pattern: '(?P<file>[^/]+)$'
+      field: file
+    method: exact
+  genome_mapping_depth:  # new since v4.3.1
     method: percent_diff
     threshold: 0.05
     type: float
-  genome_mapping_percentage_mapped_reads:
-    mappings: ["theiaeuk_snippy_variants_num_reads_aligned"] # <= 4.3.0 compatibility
+  genome_mapping_percent_coverage:  # non-numeric status strings -> null
+    mappings: ["theiaeuk_snippy_variants_percent_ref_coverage"] # <= v4.3.1 compatibility
+    type: float
+    parse:
+      method: regex
+      pattern: '^\s*(?P<num>-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*$'
+      field: num
+    method: percent_diff
+    threshold: 0.05
+  genome_mapping_percentage_mapped_reads:  # new since v4.3.1
     method: percent_diff
     threshold: 0.05
     type: float
-  genome_mapping_total_variants:
-    mappings: ["theiaeuk_snippy_variants_num_variants"] # <= 4.3.0 compatibility
+  genome_mapping_total_variants:  # non-numeric status strings -> null
+    mappings: ["theiaeuk_snippy_variants_num_variants"] # <= v4.3.1 compatibility
+    type: float
+    parse:
+      method: regex
+      pattern: '^\s*(?P<num>-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*$'
+      field: num
     method: percent_diff
     threshold: 0.05
-    type: float
-  merlin_tag:
+  genome_reference_fasta_used:  # file name only; the C. auris path is run-specific; new since v4.3.1
+    type: str
+    parse:
+      method: regex
+      pattern: '(?P<file>[^/]+)$'
+      field: file
+    method: exact
+  medea_tag:
     method: exact
   n50_value:
     method: percent_diff
@@ -61,6 +122,19 @@ columns:
     type: float
   nanoplot_num_reads_raw1:
     method: exact
+    type: float
+  nanoplot_r1_mean_q_clean:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  nanoplot_r1_mean_readlength_clean:
+    method: percent_diff
+    threshold: 0.01
+    type: float
+  nanoplot_r1_median_readlength_clean:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   number_contigs:
     type: float
     any_of:
@@ -72,8 +146,18 @@ columns:
     method: percent_diff
     threshold: 0.01
     type: float
+  read_screen_clean:
+    method: exact
+  read_screen_raw:
+    method: exact
   snpeff_gene_variants_hits:
-    mappings: ["gene_variants_annotations", "theiaeuk_snippy_variants_hits"] # <= 4.3.0 compatibility
+    mappings: ["gene_variants_annotations", "theiaeuk_snippy_variants_hits"] # includes per-allele read support
     method: exact
     type: set[str]
     delimiter: ","
+  snpeff_gene_variants_hits_abbreviated:  # variant identity only (gene:AAchange); new since v4.3.1
+    method: exact
+    type: set[str]
+    delimiter: ","
+  suppressed_variants_used:  # new since v4.3.1
+    method: exact

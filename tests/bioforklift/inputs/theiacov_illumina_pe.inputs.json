@@ -1,9 +1,21 @@
 {
-    "theiacov_illumina_pe.reference_genome": "this.reference_genome_input",
-    "theiacov_illumina_pe.organism_parameters.hiv_primer_version": "this.hiv_primer_version_input",
+    "theiacov_illumina_pe.samplename": "this.theiacov_illumina_pe_id",
     "theiacov_illumina_pe.read1": "this.read1",
     "theiacov_illumina_pe.read2": "this.read2",
+    "theiacov_illumina_pe.organism": "this.organism_input",
     "theiacov_illumina_pe.primer_bed": "this.primer_bed_input",
-    "theiacov_illumina_pe.samplename": "this.theiacov_illumina_pe_id",
-    "theiacov_illumina_pe.organism": "this.organism_input"
+    "theiacov_illumina_pe.trim_primers": "this.run_primer_trim_input",
+    "theiacov_illumina_pe.qc_check_table": "this.qc_check_table_input",
+    "theiacov_illumina_pe.read_QC_trim.read_processing": "this.read_processing_input",
+    "theiacov_illumina_pe.read_QC_trim.read_qc": "this.read_qc_input",
+    "theiacov_illumina_pe.call_rasusa": "this.call_rasusa_input",
+    "theiacov_illumina_pe.read_QC_trim.rasusa_seed": "this.rasusa_seed_input",
+    "theiacov_illumina_pe.skip_screen_raw": "this.skip_screen_raw_input",
+    "theiacov_illumina_pe.skip_screen_clean": "this.skip_screen_clean_input",
+    "theiacov_illumina_pe.read_QC_trim.mapped_read_removal_fasta": "this.mapped_read_removal_fasta_input",
+    "theiacov_illumina_pe.reference_gene_locations_bed": "this.reference_gene_locations_bed_input",
+    "theiacov_illumina_pe.nextclade_dataset_name": "this.nextclade_dataset_name_input",
+    "theiacov_illumina_pe.nextclade_dataset_tag": "this.nextclade_dataset_tag_input",
+    "theiacov_illumina_pe.organism_parameters.hiv_primer_version": "this.hiv_primer_version_input",
+    "theiacov_illumina_pe.min_depth": "this.min_depth_input"
 }

@@ -1,5 +1,10 @@
 {
-  "theiaeuk_ont.genome_length": "this.estimated_length",
+  "theiaeuk_ont.samplename": "this.theiaeuk_ont_id",
   "theiaeuk_ont.read1": "this.read1",
-  "theiaeuk_ont.samplename": "this.theiaeuk_ont_id"
+  "theiaeuk_ont.genome_length": "this.genome_length_input",
+  "theiaeuk_ont.skip_mash": "this.skip_mash_input",
+  "theiaeuk_ont.medea_magic.run_amr_search": "this.run_amr_search_input",
+  "theiaeuk_ont.read_QC_trim.call_rasusa": "this.call_rasusa_input",
+  "theiaeuk_ont.read_QC_trim.rasusa_downsampling_coverage": "this.rasusa_downsampling_coverage_input",
+  "theiaeuk_ont.read_QC_trim.rasusa_seed": "this.rasusa_seed_input"
 }

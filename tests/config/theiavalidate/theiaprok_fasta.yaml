@@ -1,5 +1,8 @@
 # TheiaValidate v2 preset: theiaprok_fasta
-# Auto-generated from validation-criteria-v4-2-0-theiaprok-fasta.tsv
+# Built for the PHB validation datasets: the TP_F tab of "PHB Validation Terra
+# Tables", run through TheiaProk_FASTA on PHB main (c142ad1).
+# Only outputs that these datasets populate are compared. Version, docker,
+# date and file-path columns are not compared.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
@@ -18,11 +21,46 @@ columns:
     delimiter: ","
   abricate_vibrio_biotype:
     method: exact
+  abricate_vibrio_ctxA:
+    method: exact
+  abricate_vibrio_ompW:
+    method: exact
   abricate_vibrio_serogroup:
+    method: exact
+  abricate_vibrio_toxR:
     method: exact
   agrvate_agr_group:
     method: exact
-  amrfinderplus_amr_betalactam_genes:
+  allele_calling_accessory_count:  # new since v4.3.1
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.01
+      - method: range
+        threshold: 5
+  allele_calling_core_count:  # new since v4.3.1
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.01
+      - method: range
+        threshold: 5
+  allele_calling_result:  # new since v4.3.1
+    method: exact
+  allele_calling_scheme:  # new since v4.3.1
+    method: exact
+  allele_calling_total_loci_count:  # new since v4.3.1
+    method: exact
+    type: float
+  amr_search_all_resistances:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  amr_search_associated_resistances:
+    method: exact
+    type: set[str]
+    delimiter: ";"
+  amrfinderplus_amr_classes:
     method: exact
     type: set[str]
     delimiter: ","
@@ -31,6 +69,10 @@ columns:
     type: set[str]
     delimiter: ","
   amrfinderplus_amr_plus_genes:
+    method: exact
+    type: set[str]
+    delimiter: ","
+  amrfinderplus_amr_subclasses:
     method: exact
     type: set[str]
     delimiter: ","
@@ -46,8 +88,23 @@ columns:
     method: percent_diff
     threshold: 0.01
     type: float
+  ani_highest_percent_bases_aligned:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   ani_top_species_match:
     method: exact
+  arln_assembly_ratio:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.01
+      - method: range
+        threshold: 0.01
+  arln_assembly_zscore:
+    method: range
+    threshold: 0.1
+    type: float
   assembly_length:
     type: float
     any_of:
@@ -55,7 +112,9 @@ columns:
         threshold: 0.01
       - method: range
         threshold: 500
-  busco_results:
+  busco_database:
+    method: exact
+  busco_results:  # completeness only
     type: float
     parse:
       method: regex
@@ -63,30 +122,39 @@ columns:
       field: complete
     method: range
     threshold: 3
-    # v1: SET,3 over the packed BUSCO string; here = completeness range
+  ectyper_pathotype:
+    method: exact
   ectyper_predicted_serotype:
     method: exact
   emmtyper_emm_type:
     method: exact
   gambit_predicted_taxon:
     method: exact
+  gambit_predicted_taxon_rank:
+    method: exact
   hicap_genes:
     method: exact
     type: set[str]
-    delimiter: ";"          # v1 delimiter ';,' (char class); primary chosen
+    delimiter: ";"
   hicap_serotype:
     method: exact
   kaptive_k_type:
     method: exact
+  kaptive_oc_locus:
+    method: exact
   kleborate_genomic_resistance_mutations:
     method: exact
     type: set[str]
-    delimiter: ","
+    delimiter: ";"
   kleborate_key_resistance_genes:
     method: exact
     type: set[str]
-    delimiter: ","
+    delimiter: ";"
+  kleborate_klocus:
+    method: exact
   kleborate_mlst_sequence_type:
+    method: exact
+  kleborate_olocus:
     method: exact
   kmerfinder_top_hit:
     method: exact
@@ -98,6 +166,13 @@ columns:
     delimiter: ","
   meningotype_serogroup:
     method: exact
+  n50_value:
+    type: float
+    any_of:
+      - method: percent_diff
+        threshold: 0.05
+      - method: range
+        threshold: 500
   ngmaster_ngmast_sequence_type:
     method: exact
   ngmaster_ngstar_sequence_type:
@@ -119,21 +194,49 @@ columns:
     delimiter: ","
   poppunk_gps_cluster:
     method: exact
+  qc_check:
+    method: exact
+  quast_gc_percent:
+    method: percent_diff
+    threshold: 0.01
+    type: float
   resfinder_predicted_pheno_resistance:
     method: exact
     type: set[str]
-    delimiter: ";"          # v1 delimiter ';,:' (char class); primary chosen
+    delimiter: ";"
+  resfinder_predicted_resistance_Amp:
+    method: exact
+  resfinder_predicted_resistance_Axo:
+    method: exact
+  resfinder_predicted_resistance_Azm:
+    method: exact
+  resfinder_predicted_resistance_Cip:
+    method: exact
+  resfinder_predicted_resistance_Smx:
+    method: exact
+  resfinder_predicted_resistance_Tmp:
+    method: exact
   resfinder_predicted_xdr_shigella:
+    method: exact
+  seqsero2s_predicted_serotype:
     method: exact
   serotypefinder_serotype:
     method: exact
     type: set[str]
-    delimiter: "/"          # v1 delimiter '/:' (char class); primary chosen
+    delimiter: "/"
+  shigapass_ipaH_presence_absence:
+    method: exact
+  shigapass_predicted_serotype:
+    method: exact
   shigeifinder_cluster:
     method: exact
   shigeifinder_serotype:
     method: exact
+  sieve_nmeningitidis_serogroup:
+    method: exact
   sistr_predicted_serotype:
+    method: exact
+  sistr_serotype_cgmlst:
     method: exact
   spatyper_type:
     method: exact
@@ -143,11 +246,21 @@ columns:
     method: exact
     type: set[str]
     delimiter: ","
+  stxtyper_complete_operons:
+    method: exact
+    type: set[str]
+    delimiter: ","
   stxtyper_num_hits:
+    method: exact
+  taxon_table_status:
+    method: exact
+  ts_mlst_allelic_profile:
+    method: exact
+  ts_mlst_predicted_secondary_st:
     method: exact
   ts_mlst_predicted_st:
     method: exact
-  ts_mlst_predicted_secondary_st:
+  ts_mlst_pubmlst_scheme:
     method: exact
   virulencefinder_hits:
     method: exact
