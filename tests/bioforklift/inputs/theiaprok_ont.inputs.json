@@ -1,5 +1,5 @@
 {
-    "theiaprok_ont.samplename": "this.theiaprok_ont_validation_id",
+    "theiaprok_ont.samplename": "this.theiaprok_ont_id",
     "theiaprok_ont.read1": "this.read1",
     "theiaprok_ont.merlin_magic.run_allele_calling": "this.run_allele_calling_input",
     "theiaprok_ont.genome_length": "this.genome_length_input",

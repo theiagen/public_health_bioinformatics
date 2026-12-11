@@ -1,5 +1,5 @@
 {
-    "theiaviral_illumina_pe.samplename": "this.theiaviral_illumina_pe_validation_id",
+    "theiaviral_illumina_pe.samplename": "this.theiaviral_illumina_pe_id",
     "theiaviral_illumina_pe.read1": "this.read1",
     "theiaviral_illumina_pe.read2": "this.read2",
     "theiaviral_illumina_pe.bbduk.primers_fasta": "this.bbduk_primers_fasta_input",

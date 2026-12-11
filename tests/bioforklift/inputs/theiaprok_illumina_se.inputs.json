@@ -1,5 +1,5 @@
 {
-    "theiaprok_illumina_se.samplename": "this.theiaprok_illumina_se_validation_id",
+    "theiaprok_illumina_se.samplename": "this.theiaprok_illumina_se_id",
     "theiaprok_illumina_se.read1": "this.read1",
     "theiaprok_illumina_se.merlin_magic.run_allele_calling": "this.run_allele_calling_input",
     "theiaprok_illumina_se.read_QC_trim.call_midas": "this.call_midas_input",

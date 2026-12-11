@@ -1,5 +1,5 @@
 {
-    "theiacov_ont.samplename": "this.theiacov_ont_validation_id",
+    "theiacov_ont.samplename": "this.theiacov_ont_id",
     "theiacov_ont.read1": "this.read1",
     "theiacov_ont.organism": "this.organism_input",
     "theiacov_ont.primer_bed": "this.primer_bed_input",

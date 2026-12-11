@@ -1,5 +1,5 @@
 {
-  "theiaeuk_ont.samplename": "this.theiaeuk_ont_validation_id",
+  "theiaeuk_ont.samplename": "this.theiaeuk_ont_id",
   "theiaeuk_ont.read1": "this.read1",
   "theiaeuk_ont.genome_length": "this.genome_length_input",
   "theiaeuk_ont.skip_mash": "this.skip_mash_input",

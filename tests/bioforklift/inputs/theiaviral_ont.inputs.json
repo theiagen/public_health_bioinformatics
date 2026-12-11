@@ -1,5 +1,5 @@
 {
-    "theiaviral_ont.samplename": "this.theiaviral_ont_validation_id",
+    "theiaviral_ont.samplename": "this.theiaviral_ont_id",
     "theiaviral_ont.read1": "this.read1",
     "theiaviral_ont.taxon": "this.taxon_input",
     "theiaviral_ont.host": "this.host_input",

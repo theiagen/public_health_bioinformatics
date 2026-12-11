@@ -1,5 +1,5 @@
 {
-    "theiaprok_fasta.samplename": "this.theiaprok_fasta_validation_id",
+    "theiaprok_fasta.samplename": "this.theiaprok_fasta_id",
     "theiaprok_fasta.assembly_fasta": "this.assembly_fasta",
     "theiaprok_fasta.merlin_magic.run_allele_calling": "this.run_allele_calling_input",
     "theiaprok_fasta.qc_check_table": "this.qc_check_table_input",
