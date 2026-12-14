@@ -584,6 +584,7 @@ workflow theiaprok_illumina_se {
                 "prokka_gbk": prokka.prokka_gbk,
                 "prokka_gff": prokka.prokka_gff,
                 "prokka_sqn": prokka.prokka_sqn,
+                "prokka_version": prokka.prokka_version,
                 "qc_check": qc_check_task.qc_check,
                 "qc_standard": qc_check_task.qc_standard,
                 "quast_gc_percent": quast.gc_percent,
