@@ -55,6 +55,7 @@ Citrobacter
 CladeTyper
 Clair3
 Clockwork
+Combe
 Concatenate_Column_Content
 Conda
 Cronobacter
