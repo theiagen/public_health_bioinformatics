@@ -6,16 +6,18 @@
 
 ## TheiaEuk Workflows
 
-**The TheiaEuk workflows are for the assembly, quality assessment, and characterization of fungal genomes.** It is designed to accept Illumina paired-end sequencing data or base-called ONT reads as the primary input. It is currently intended only for ==haploid== fungal genomes, like _Candidozyma auris_, due to technical limitations of short-read _de novo_ assembly. Variant calling in TheiaEuk accounts for variable ploidy, but assembling diploid/polyploid genomes using TheiaEuk should be attempted only with expert attention to the resulting genome quality.
+**The TheiaEuk workflows are for the assembly, quality assessment, and characterization of fungal genomes.** They are designed to accept Illumina paired-end sequencing data or base-called ONT reads as the primary input.
 
-All input reads are processed through "core tasks" in each workflow. The core tasks include raw read quality assessment, read cleaning (quality trimming and adapter removal), de novo assembly, assembly quality assessment, species taxon identification, and antimicrobial resistance (AMR) _in silico_ prediction. For some taxa identified, taxa-specific sub-workflows will be automatically activated, undertaking additional taxa-specific characterization steps, including clade-typing and/or antifungal resistance detection.
+All input reads are processed through "core tasks" in each workflow. The core tasks include raw read quality assessment, read cleaning (quality trimming and adapter removal), _de novo_ assembly, assembly quality assessment, and species taxon identification. For some taxa identified, taxa-specific sub-workflows will be automatically activated, undertaking additional characterization steps, including clade-typing and/or antimicrobial resistance (AMR) _in silico_ detection.
 
-??? warning "Diploid and polyploid organisms"
-    Taxonomic identification of diploid, polyploid, and aneuploid fungi is functional with TheiaEuk, though there are multiple conceptual challenges that affect the broader usage of the _de novo_ assembly, variant reporting, and downstream phylogenetic analysis of non-haploid fungi:
+TheiaEuk has only been validated using haploid fungal pathogens, like _Candidozyma auris_. Variant calling for diploid and polyploid pathogens is enabled; however, results other than taxonomic assignment and variant calls, particularly _de novo_ assemblies and their downstream results, should be carefully reviewed by subject experts. 
 
-    - **_De novo_ assemblies** may have highly similar duplicate contigs that depict different haplotypes of the same chromosome or some haplotypes may be masked because they are collapsed into a single position by the assembler. This will also lead to longer than expected assemblies and high BUSCO duplicate content.
+??? warning "Limitations of diploid and polyploid organisms"
+    Taxonomic identification of diploid, polyploid, and aneuploid fungi is functional with TheiaEuk, though multiple conceptual challenges affect the broader usage of the _de novo_ assembly, variant reporting, and downstream phylogenetic analysis of non-haploid fungi:
 
-    - **Variant calling** in TheiaEuk can account for ploidy within the generated VCFs, but allelic diversity is collapsed to a single nucleotide in downstream gene variant reporting.
+    - **_De novo_ assemblies** may have highly similar duplicate contigs that depict different haplotypes of the same chromosome, or some haplotypes may be masked because they are collapsed into a single position by the assembler. This will also lead to higher fragmentation, longer-than-expected assemblies, and high BUSCO duplicate content.
+
+    - **Variant calling** in TheiaEuk can account for ploidy within the generated VCFs, but allelic diversity is collapsed to a single nucleotide in downstream gene variant reporting, such as in the abbreviated amino acid variant reporting.
 
     - **Phylogenetic analysis** often assumes homozygosity at all positions, which disregards haplotype allelic diversity. This may have little effect on multispecies phylogenetic analysis, but makes intraspecies evolutionary analysis via SNP-based phylogenies misleading.
 
