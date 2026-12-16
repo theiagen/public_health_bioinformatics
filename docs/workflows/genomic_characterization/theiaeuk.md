@@ -10,7 +10,7 @@
 
 All input reads are processed through "core tasks" in each workflow. The core tasks include raw read quality assessment, read cleaning (quality trimming and adapter removal), _de novo_ assembly, assembly quality assessment, and species taxon identification. For some taxa identified, taxa-specific sub-workflows will be automatically activated, undertaking additional characterization steps, including clade-typing and/or antimicrobial resistance (AMR) _in silico_ detection.
 
-TheiaEuk has only been validated using haploid fungal pathogens, like _Candidozyma auris_. Variant calling for diploid and polyploid pathogens is enabled; however, results other than taxonomic assignment and variant calls, particularly _de novo_ assemblies and their downstream results, should be carefully reviewed by subject experts. 
+TheiaEuk has only been validated using haploid fungal pathogens, like _Candidozyma auris_. Variant calling for diploid and polyploid pathogens is enabled; however, results other than taxonomic assignment and variant calls, particularly _de novo_ assemblies and their downstream results, should be carefully reviewed by subject experts.
 
 ??? warning "Limitations of diploid and polyploid organisms"
     Taxonomic identification of diploid, polyploid, and aneuploid fungi is functional with TheiaEuk, though multiple conceptual challenges affect the broader usage of the _de novo_ assembly, variant reporting, and downstream phylogenetic analysis of non-haploid fungi:
