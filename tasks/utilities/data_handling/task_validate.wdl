@@ -4,39 +4,56 @@ task theiavalidate {
   input {
     File datatable1_tsv
     File datatable2_tsv
-    String columns_to_compare
     String output_prefix
+    String title
 
-    File? validation_criteria_tsv
-    File? column_translation_tsv
-    String? na_values
-    Boolean debug_output = false
+    # provide exactly one of preset or config_yaml
+    String? preset # named PHB preset, e.g. theiaprok_pe
+    File? config_yaml
+    String preset_ref = "main" # PHB branch, tag, or commit to download the preset from
 
-    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/theiavalidate:1.1.3"
+    Boolean create_pdf = false
+
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/theiavalidate:2.0.0"
     Int disk_size = 10
     Int memory = 4
     Int cpu = 2
   }
-  String datatable1_name = basename(datatable1_tsv)
-  String datatable2_name = basename(datatable2_tsv)
   meta {
     # added so that call caching is always turned off
     volatile: true
   }
   command <<<
+    set -euo pipefail
+
     # grab theiavalidate version
-    theiavalidate.py -v > VERSION
+    theiavalidate --version | awk '{print $NF}' | tee VERSION
 
     # run theiavalidate
-    theiavalidate.py \
+    # the key is the sample ID column, which is always first in a Terra table
+    # exit code 1 is used for both "differences found" and errors, so the final status line is checked instead
+    EXIT_CODE=0
+    theiavalidate validate \
       ~{datatable1_tsv} \
       ~{datatable2_tsv} \
-      --columns_to_compare ~{columns_to_compare} \
-      --output_prefix ~{output_prefix} \
-      ~{"--na_values " + na_values} \
-      ~{"--validation_criteria " + validation_criteria_tsv} \
-      ~{"--column_translation " + column_translation_tsv} \
-      ~{true="--debug" false="--verbose" debug_output}
+      ~{"--preset " + preset} \
+      ~{"--config " + config_yaml} \
+      --preset-ref ~{preset_ref} \
+      --key1 "$(head -n 1 ~{datatable1_tsv} | cut -f 1)" \
+      --key2 "$(head -n 1 ~{datatable2_tsv} | cut -f 1)" \
+      --prefix ~{output_prefix} \
+      --title ~{title} \
+      ~{true="--pdf" false="" create_pdf} \
+      | tee theiavalidate.log || EXIT_CODE=$?
+
+    if [[ "${EXIT_CODE}" -eq 0 ]]; then
+      echo "PASSED" > RESULT
+    elif tail -n 1 theiavalidate.log | grep -q "DIFFERENCES FOUND"; then
+      echo "DIFFERENCES FOUND" > RESULT
+    else
+      echo "ERROR: theiavalidate failed with exit code ${EXIT_CODE}" >&2
+      exit "${EXIT_CODE}"
+    fi
   >>>
   runtime {
     docker: docker
@@ -48,12 +65,10 @@ task theiavalidate {
   }
   output {
     String theiavalidate_version = read_string("VERSION")
-    File summary_pdf_report = "~{output_prefix}_summary.pdf"
-    File summary_html_report = "~{output_prefix}_summary.html"
-    File filtered_input_table1 = "filtered_~{datatable1_name}"
-    File filtered_input_table2 = "filtered_~{datatable2_name}"
-    File exact_differences = "~{output_prefix}_exact_differences.tsv"
-    File? validation_criteria_differences = "~{output_prefix}_validation_criteria_differences.tsv"
-    Array[File]? diffs = glob("*diffs*/*")
+    String theiavalidate_result = read_string("RESULT")
+    File? summary_pdf_report = "~{output_prefix}_report.pdf"
+    File summary_html_report = "~{output_prefix}_report.html"
+    File summary_tsv = "~{output_prefix}_summary.tsv"
+    File? differences_tsv = "~{output_prefix}_differences.tsv" # only created if differences are found
   }
 }

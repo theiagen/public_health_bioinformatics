@@ -8,7 +8,6 @@ workflow theiavalidate {
   input {
     String table1_name # consider name change
     String table2_name
-    String columns_to_compare # comma separated
     String output_prefix
 
     # table 1 location
@@ -19,11 +18,10 @@ workflow theiavalidate {
     String? terra_workspace2_name
     String? terra_project2_name
 
-    # criteria to test (optional)
-    File? validation_criteria_tsv
-
-    # column translation (optional)
-    File? column_translation_tsv
+    # columns and criteria to test; provide exactly one of preset or config_yaml
+    String? preset
+    File? config_yaml
+    String preset_ref = "main" # PHB branch, tag, or commit to download the preset from
   }
   call export.export_two_tsvs {
     input:
@@ -43,10 +41,10 @@ workflow theiavalidate {
       input:
         datatable1_tsv = export_two_tsvs.datatable1_tsv,
         datatable2_tsv = export_two_tsvs.datatable2_tsv,
-        columns_to_compare = columns_to_compare,
         output_prefix = output_prefix,
-        validation_criteria_tsv = validation_criteria_tsv,
-        column_translation_tsv = column_translation_tsv
+        preset = preset,
+        config_yaml = config_yaml,
+        preset_ref = preset_ref
     }
   }
   call versioning.version_capture {
@@ -56,12 +54,11 @@ workflow theiavalidate {
     String theiavalidate_wf_version = version_capture.phb_version
     String theiavalidate_date = version_capture.date
     String? theiavalidate_version = compare_two_tsvs.theiavalidate_version
+    String? theiavalidate_result = compare_two_tsvs.theiavalidate_result
     File? theiavalidate_report = compare_two_tsvs.summary_pdf_report
-    File? theiavalidate_exact_differences = compare_two_tsvs.exact_differences
-    File? theiavalidate_criteria_differences = compare_two_tsvs.validation_criteria_differences
-    File? theiavalidate_filtered_input_table1 = compare_two_tsvs.filtered_input_table1
-    File? theiavalidate_filtered_input_table2 = compare_two_tsvs.filtered_input_table2
+    File? theiavalidate_html_report = compare_two_tsvs.summary_html_report
+    File? theiavalidate_summary_tsv = compare_two_tsvs.summary_tsv
+    File? theiavalidate_differences = compare_two_tsvs.differences_tsv
     String theiavalidate_status = select_first([validation_failure, validation_attempted])
-    Array[File]? theiavalidate_diffs = compare_two_tsvs.diffs
   }
 }
