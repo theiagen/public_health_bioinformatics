@@ -17,7 +17,7 @@ TheiaEuk has only been validated using haploid fungal pathogens, like _Candidozy
 
     - **_De novo_ assemblies** may have highly similar duplicate contigs that depict different haplotypes of the same chromosome, or some haplotypes may be masked because they are collapsed into a single position by the assembler. This will also lead to higher fragmentation, longer-than-expected assemblies, and high BUSCO duplicate content.
 
-    - **Variant calling** in TheiaEuk can account for ploidy within the generated VCFs, but allelic diversity is collapsed to a single nucleotide in downstream gene variant reporting, such as in the abbreviated amino acid variant reporting.
+    - **Variant calling** in TheiaEuk is configured for haploid genomes by default and must be adjusted to account for ploidy within the generated VCFs. For TheiaEuk_Illumina_PE, set `gatk_ploidy` to the sample ploidy. For TheiaEuk_ONT, set `clair3_enable_haploid_precise` and `clair3_disable_phasing` to `false`. Even with these settings, allelic diversity is collapsed to a single nucleotide in downstream gene variant reporting, such as in the abbreviated amino acid variant reporting.
 
     - **Phylogenetic analysis** often assumes homozygosity at all positions, which disregards haplotype allelic diversity. This may have little effect on multispecies phylogenetic analysis, but makes intraspecies evolutionary analysis via SNP-based phylogenies misleading.
 

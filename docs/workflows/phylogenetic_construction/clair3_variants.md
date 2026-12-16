@@ -45,6 +45,8 @@ The `Clair3_Variants` workflow processes Oxford Nanopore Technologies (ONT) sequ
     - clair3_include_all_contigs is set to `true` to ensure complete genome coverage
     - clair3_enable_haploid_precise is set to `true` to only consider homozygous variants (1/1), which is appropriate for haploid genomes
 
+    For non-haploid samples, set `clair3_disable_phasing` and `clair3_enable_haploid_precise` to `false`.
+
 /// html | div[class="searchable-table"]
 
 {{ render_tsv_table("docs/assets/tables/all_inputs.tsv", input_table=True, filters={"Workflow": "Clair3_Variants_ONT"}, columns=["Terra Task Name", "Variable", "Type", "Description", "Default Value", "Terra Status"], sort_by=[("Terra Status", True), "Terra Task Name", "Variable"]) }}
