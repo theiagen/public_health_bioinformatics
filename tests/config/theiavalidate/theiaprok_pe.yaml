@@ -1,13 +1,17 @@
 # TheiaValidate v2 preset: theiaprok_pe
 # Built for the PHB validation datasets: the TP_PE tab of "PHB Validation Terra
-# Tables", run through TheiaProk_Illumina_PE on PHB main (c142ad1).
+# Tables", run through TheiaProk_Illumina_PE on PHB main (b6414ab, v5.0.0).
 # Only outputs that these datasets populate are compared. Version, docker,
 # date and file-path columns are not compared.
+#
+# Needs theiavalidate main (c5519df) or later: some columns give `delimiter` a
+# list, which earlier builds reject.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
 #   theiavalidate validate T1 T2 --preset theiaprok_pe \
-#     --key1 entity:<table1>_id --key2 entity:<table2>_id
+#     --key1 entity:<table1>_id --key2 entity:<table2>_id \
+#     --title "TheiaProk_Illumina_PE <old version> vs <new version>"
 # (or --key <col> when both tables share one key column).
 
 columns:
@@ -251,9 +255,11 @@ columns:
     method: percent_diff
     threshold: 0.01
     type: float
-  mapped_read_removal_reads_by_sequence:
+  mapped_read_removal_reads_by_sequence:  # JSON map; the braces are delimiters, so each key is one element
     mappings: ["contaminant_reads_by_sequence"] # <= v4.3.1 compatibility
     method: exact
+    type: set[str]
+    delimiter: [",", "{", "}"]
   meningotype_serogroup:
     method: exact
   midas_primary_genus:
@@ -346,10 +352,10 @@ columns:
     method: exact
   seroba_serotype:
     method: exact
-  serotypefinder_serotype:
+  serotypefinder_serotype:  # O and H antigens; the O list can be reordered
     method: exact
     type: set[str]
-    delimiter: "/"
+    delimiter: ["/", ":"]
   shigapass_ipaH_presence_absence:
     method: exact
   shigapass_predicted_serotype:
@@ -376,14 +382,20 @@ columns:
     method: exact
   spatyper_type:
     method: exact
-  spike_in_expected_reads_by_sequence:  # new since v4.3.1
+  spike_in_expected_reads_by_sequence:  # JSON map; the braces are delimiters, so each key is one element; new since v4.3.1
     method: exact
-  spike_in_reads_by_sequence:  # new since v4.3.1
+    type: set[str]
+    delimiter: [",", "{", "}"]
+  spike_in_reads_by_sequence:  # JSON map; the braces are delimiters, so each key is one element; new since v4.3.1
     method: exact
+    type: set[str]
+    delimiter: [",", "{", "}"]
   spike_in_status:  # new since v4.3.1
     method: exact
-  spike_in_unexpected_reads_by_sequence:  # new since v4.3.1
+  spike_in_unexpected_reads_by_sequence:  # JSON map; the braces are delimiters, so each key is one element; new since v4.3.1
     method: exact
+    type: set[str]
+    delimiter: [",", "{", "}"]
   srst2_vibrio_biotype:
     method: exact
   srst2_vibrio_ctxA:

@@ -1,13 +1,17 @@
 # TheiaValidate v2 preset: theiacov_ont
 # Built for the PHB validation datasets: the TC_O tab of "PHB Validation Terra
-# Tables", run through TheiaCoV_ONT on PHB main (c142ad1).
+# Tables", run through TheiaCoV_ONT on PHB main (b6414ab, v5.0.0).
 # Only outputs that these datasets populate are compared. Version, docker,
 # date and file-path columns are not compared.
+#
+# Needs theiavalidate main (c5519df) or later: some columns give `delimiter` a
+# list, which earlier builds reject.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
 #   theiavalidate validate T1 T2 --preset theiacov_ont \
-#     --key1 entity:<table1>_id --key2 entity:<table2>_id
+#     --key1 entity:<table1>_id --key2 entity:<table2>_id \
+#     --title "TheiaCoV_ONT <old version> vs <new version>"
 # (or --key <col> when both tables share one key column).
 
 columns:
@@ -99,10 +103,10 @@ columns:
     method: exact
     type: set[str]
     delimiter: ","
-  gene_coverage_percent_coverage_by_gene:  # JSON map, split into gene:value pairs
+  gene_coverage_percent_coverage_by_gene:  # JSON map; the braces are delimiters, so each key is one element
     method: exact
     type: set[str]
-    delimiter: ","
+    delimiter: [",", "{", "}"]
   genoflu_all_segments:
     method: exact
     type: set[str]

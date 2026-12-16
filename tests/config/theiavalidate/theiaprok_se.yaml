@@ -1,13 +1,17 @@
 # TheiaValidate v2 preset: theiaprok_se
 # Built for the PHB validation datasets: the TP_SE tab of "PHB Validation Terra
-# Tables", run through TheiaProk_Illumina_SE on PHB main (c142ad1).
+# Tables", run through TheiaProk_Illumina_SE on PHB main (b6414ab, v5.0.0).
 # Only outputs that these datasets populate are compared. Version, docker,
 # date and file-path columns are not compared.
+#
+# Needs theiavalidate main (c5519df) or later: some columns give `delimiter` a
+# list, which earlier builds reject.
 #
 # KEYLESS preset: the Terra entity-id column (entity:<table>_id) differs per
 # export, so pass the key at run time, e.g.:
 #   theiavalidate validate T1 T2 --preset theiaprok_se \
-#     --key1 entity:<table1>_id --key2 entity:<table2>_id
+#     --key1 entity:<table1>_id --key2 entity:<table2>_id \
+#     --title "TheiaProk_Illumina_SE <old version> vs <new version>"
 # (or --key <col> when both tables share one key column).
 
 columns:
@@ -248,10 +252,10 @@ columns:
     method: exact
   seqsero2s_predicted_serotype:
     method: exact
-  serotypefinder_serotype:
+  serotypefinder_serotype:  # O and H antigens; the O list can be reordered
     method: exact
     type: set[str]
-    delimiter: "/"
+    delimiter: ["/", ":"]
   shigapass_ipaH_presence_absence:
     method: exact
   shigapass_predicted_serotype:
