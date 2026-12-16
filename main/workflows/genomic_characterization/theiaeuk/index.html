@@ -6892,7 +6892,7 @@
 <p><strong><em>De novo</em> assemblies</strong> may have highly similar duplicate contigs that depict different haplotypes of the same chromosome, or some haplotypes may be masked because they are collapsed into a single position by the assembler. This will also lead to higher fragmentation, longer-than-expected assemblies, and high BUSCO duplicate content.</p>
 </li>
 <li>
-<p><strong>Variant calling</strong> in TheiaEuk can account for ploidy within the generated VCFs, but allelic diversity is collapsed to a single nucleotide in downstream gene variant reporting, such as in the abbreviated amino acid variant reporting.</p>
+<p><strong>Variant calling</strong> in TheiaEuk is configured for haploid genomes by default and must be adjusted to account for ploidy within the generated VCFs. For TheiaEuk_Illumina_PE, set <code>gatk_ploidy</code> to the sample ploidy. For TheiaEuk_ONT, set <code>clair3_enable_haploid_precise</code> and <code>clair3_disable_phasing</code> to <code>false</code>. Even with these settings, allelic diversity is collapsed to a single nucleotide in downstream gene variant reporting, such as in the abbreviated amino acid variant reporting.</p>
 </li>
 <li>
 <p><strong>Phylogenetic analysis</strong> often assumes homozygosity at all positions, which disregards haplotype allelic diversity. This may have little effect on multispecies phylogenetic analysis, but makes intraspecies evolutionary analysis via SNP-based phylogenies misleading.</p>
@@ -11919,6 +11919,14 @@
 <details class="task">
 <summary><code>Clair3</code>: Variant Detection</summary>
 <p>Clair3 performs deep learning-based variant detection using a multi-stage approach. The process begins with pileup-based calling for initial variant identification, followed by full-alignment analysis for comprehensive variant detection. Results are merged into a final high-confidence call set.</p>
+<details class="dna">
+<summary>Ploidy input parameters</summary>
+<p>By default, Clair3 is configured for haploid genomes. For non-haploid samples, set both of the following <code>medea_magic</code> inputs to <code>false</code>:</p>
+<ul>
+<li><code>clair3_enable_haploid_precise</code> (default <code>true</code>) only considers homozygous (1/1) calls as variants, so heterozygous variants are not reported.</li>
+<li><code>clair3_disable_phasing</code> (default <code>true</code>) skips the <code>WhatsHap</code> phasing that informs full-alignment calling of heterozygous variants.</li>
+</ul>
+</details>
 <div class="admonition info">
 <p class="admonition-title">Outputs</p>
 <ul>
