@@ -35,6 +35,12 @@ fragment: true
 <!-- endif -->
 <!-- if: theiaeuk -->
 
+    ??? dna "Ploidy input parameters"
+        By default, Clair3 is configured for haploid genomes. For non-haploid samples, set both of the following `medea_magic` inputs to `false`:
+
+        - `clair3_enable_haploid_precise` (default `true`) only considers homozygous (1/1) calls as variants, so heterozygous variants are not reported.
+        - `clair3_disable_phasing` (default `true`) skips the `WhatsHap` phasing that informs full-alignment calling of heterozygous variants.
+
     !!! info "Outputs"
         - `clair3_genome_variants_unfiltered_vcf` — the unfiltered Clair3 VCF, including `RefCall` and `LowQual` records.
         - `clair3_genome_variants_selected_vcf` — the records with a `PASS` (or unset) `FILTER`. This VCF is used for downstream variant annotation.
