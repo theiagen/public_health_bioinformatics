@@ -84,7 +84,7 @@ workflow read_QC_trim_ont {
       input:
         read1 = read1,
         samplename = samplename,
-        cpu = ncbi_scrub_cpu,
+        cpu = 12,
         disk_size = ncbi_scrub_disk_size,
         docker = ncbi_scrub_docker,
         memory = ncbi_scrub_memory
