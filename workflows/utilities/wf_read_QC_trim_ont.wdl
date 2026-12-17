@@ -79,6 +79,7 @@ workflow read_QC_trim_ont {
     }
   }
   if ("~{workflow_series}" == "theiacov") {
+    # comment here, will this trigger theiacov as a test?
     call ncbi_scrub.ncbi_scrub_se {
       input:
         read1 = read1,
