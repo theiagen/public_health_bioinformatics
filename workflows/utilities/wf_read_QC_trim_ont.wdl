@@ -79,12 +79,11 @@ workflow read_QC_trim_ont {
     }
   }
   if ("~{workflow_series}" == "theiacov") {
-    # comment here, will this trigger theiacov as a test?
     call ncbi_scrub.ncbi_scrub_se {
       input:
         read1 = read1,
         samplename = samplename,
-        cpu = 12,
+        cpu = ncbi_scrub_cpu,
         disk_size = ncbi_scrub_disk_size,
         docker = ncbi_scrub_docker,
         memory = ncbi_scrub_memory
