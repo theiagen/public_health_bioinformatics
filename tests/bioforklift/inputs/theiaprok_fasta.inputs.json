@@ -1,8 +1,24 @@
 {
-    "theiaprok_fasta.amrfinderplus_task.separate_betalactam_genes": "this.call_separate_betalactam_genes",
-    "theiaprok_fasta.call_abricate": "this.call_abricate",
-    "theiaprok_fasta.call_kmerfinder": "this.call_kmerfinder_input",
     "theiaprok_fasta.samplename": "this.theiaprok_fasta_id",
+    "theiaprok_fasta.assembly_fasta": "this.assembly_fasta",
+    "theiaprok_fasta.merlin_magic.run_allele_calling": "this.run_allele_calling_input",
+    "theiaprok_fasta.qc_check_table": "this.qc_check_table_input",
     "theiaprok_fasta.call_ani": "this.call_ani_input",
-    "theiaprok_fasta.assembly_fasta": "this.assembly_fasta"
+    "theiaprok_fasta.call_kmerfinder": "this.call_kmerfinder_input",
+    "theiaprok_fasta.call_gamma": "this.call_gamma_input",
+    "theiaprok_fasta.taxon_tables": "this.taxon_table_input",
+    "theiaprok_fasta.terra_project": "this.terra_project_input",
+    "theiaprok_fasta.terra_workspace": "validation_dataset_generation",
+    "theiaprok_fasta.call_resfinder": "this.call_resfinder_input",
+    "theiaprok_fasta.call_abricate": "this.call_abricate_input",
+    "theiaprok_fasta.call_plasmidfinder": "this.call_plasmidfinder_input",
+    "theiaprok_fasta.call_arln_stats": "this.call_arln_stats_input",
+    "theiaprok_fasta.genome_annotation": "this.genome_annotation_input",
+    "theiaprok_fasta.bakta_db": "this.bakta_db_input",
+    "theiaprok_fasta.mlst_scheme_override": "this.mlst_scheme_override_input",
+    "theiaprok_fasta.mlst_run_secondary_scheme": "this.mlst_run_secondary_scheme_input",
+    "theiaprok_fasta.amrfinder_use_gff": "this.amrfinder_use_gff_input",
+    "theiaprok_fasta.perform_characterization": "this.perform_characterization_input",
+    "theiaprok_fasta.merlin_magic.run_amr_search": "this.run_amr_search_input",
+    "theiaprok_fasta.merlin_magic.call_stxtyper": "this.call_stxtyper_input"
 }
