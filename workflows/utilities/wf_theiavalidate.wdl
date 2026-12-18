@@ -38,7 +38,7 @@ workflow theiavalidate {
   }
   if (export_two_tsvs.same_table_length) {
     String validation_attempted = "Validation attempted"
-    call validate.theiavalidate as compare_two_tsvs {
+    call validate.theiavalidate as theiavalidate {
       input:
         datatable1_tsv = export_two_tsvs.datatable1_tsv,
         datatable2_tsv = export_two_tsvs.datatable2_tsv,
@@ -55,12 +55,12 @@ workflow theiavalidate {
   output {
     String theiavalidate_wf_version = version_capture.phb_version
     String theiavalidate_date = version_capture.date
-    String? theiavalidate_version = compare_two_tsvs.theiavalidate_version
-    String? theiavalidate_result = compare_two_tsvs.theiavalidate_result
-    File? theiavalidate_report = compare_two_tsvs.summary_pdf_report
-    File? theiavalidate_html_report = compare_two_tsvs.summary_html_report
-    File? theiavalidate_summary_tsv = compare_two_tsvs.summary_tsv
-    File? theiavalidate_differences = compare_two_tsvs.differences_tsv
+    String? theiavalidate_version = theiavalidate.theiavalidate_version
+    String? theiavalidate_result = theiavalidate.theiavalidate_result
+    File? theiavalidate_report = theiavalidate.summary_pdf_report
+    File? theiavalidate_html_report = theiavalidate.summary_html_report
+    File? theiavalidate_summary_tsv = theiavalidate.summary_tsv
+    File? theiavalidate_differences = theiavalidate.differences_tsv
     String theiavalidate_status = select_first([validation_failure, validation_attempted])
   }
 }
