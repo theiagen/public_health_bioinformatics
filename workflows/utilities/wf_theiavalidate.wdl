@@ -38,12 +38,12 @@ workflow theiavalidate {
   }
   if (export_two_tsvs.same_table_length) {
     String validation_attempted = "Validation attempted"
-    call validate.theiavalidate as theiavalidate {
+    call validate.theiavalidate as theiavalidate_task {
       input:
         datatable1_tsv = export_two_tsvs.datatable1_tsv,
         datatable2_tsv = export_two_tsvs.datatable2_tsv,
         output_prefix = output_prefix,
-        title = report_title,
+        report_title = report_title,
         preset = preset,
         config_yaml = config_yaml,
         preset_ref = preset_ref
@@ -55,12 +55,13 @@ workflow theiavalidate {
   output {
     String theiavalidate_wf_version = version_capture.phb_version
     String theiavalidate_date = version_capture.date
-    String? theiavalidate_version = theiavalidate.theiavalidate_version
-    String? theiavalidate_result = theiavalidate.theiavalidate_result
-    File? theiavalidate_report = theiavalidate.summary_pdf_report
-    File? theiavalidate_html_report = theiavalidate.summary_html_report
-    File? theiavalidate_summary_tsv = theiavalidate.summary_tsv
-    File? theiavalidate_differences = theiavalidate.differences_tsv
+    String? theiavalidate_version = theiavalidate_task.theiavalidate_version
+    String? theiavalidate_result = theiavalidate_task.theiavalidate_result
+    File? theiavalidate_report = theiavalidate_task.summary_pdf_report
+    File? theiavalidate_html_report = theiavalidate_task.summary_html_report
+    File? theiavalidate_summary_tsv = theiavalidate_task.summary_tsv
+    File? theiavalidate_differences = theiavalidate_task.differences_tsv
+    File? theiavalidate_differences_raw = theiavalidate_task.differences_raw_tsv
     String theiavalidate_status = select_first([validation_failure, validation_attempted])
   }
 }

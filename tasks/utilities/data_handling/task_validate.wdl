@@ -5,7 +5,10 @@ task theiavalidate {
     File datatable1_tsv
     File datatable2_tsv
     String output_prefix
-    String title
+    String report_title
+
+    String? label1
+    String? label2
 
     # provide exactly one of preset or config_yaml
     String? preset # named PHB preset, e.g. theiaprok_pe
@@ -29,7 +32,7 @@ task theiavalidate {
     theiavalidate --version | awk '{print $NF}' | tee VERSION
 
     # run theiavalidate
-    # the key is the sample ID column, which is always first in a Terra table
+    # the key is the sample ID column, which should always be the first column
     # exit code 1 is used for both "differences found" and errors, so the final status line is checked instead
     EXIT_CODE=0
     theiavalidate validate \
@@ -40,8 +43,10 @@ task theiavalidate {
       --preset-ref ~{preset_ref} \
       --key1 "$(head -n 1 ~{datatable1_tsv} | cut -f 1)" \
       --key2 "$(head -n 1 ~{datatable2_tsv} | cut -f 1)" \
+      ~{"--label1 '" + label1 +"'"} \
+      ~{"--label2 '" + label2 + "'"} \
       --prefix ~{output_prefix} \
-      --title "~{title}" \
+      --title "~{report_title}" \
       ~{true="--pdf" false="" create_pdf} \
       | tee theiavalidate.log || EXIT_CODE=$?
 
@@ -68,6 +73,7 @@ task theiavalidate {
     File? summary_pdf_report = "~{output_prefix}_report.pdf"
     File summary_html_report = "~{output_prefix}_report.html"
     File summary_tsv = "~{output_prefix}_summary.tsv"
-    File? differences_tsv = "~{output_prefix}_differences.tsv" # only created if differences are found
+    File? differences_tsv = "~{output_prefix}_differences.tsv"
+    File? differences_raw_tsv = "~{output_prefix}_differences_raw.tsv"
   }
 }
