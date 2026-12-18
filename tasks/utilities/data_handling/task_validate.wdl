@@ -14,7 +14,7 @@ task theiavalidate {
 
     Boolean create_pdf = false
 
-    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/theiavalidate:2.0.0"
+    String docker = "us-docker.pkg.dev/general-theiagen/theiagen/theiavalidate:2.0.0-dev"
     Int disk_size = 10
     Int memory = 4
     Int cpu = 2
