@@ -20,7 +20,6 @@ task theiavalidate {
     Int cpu = 2
   }
   meta {
-    # added so that call caching is always turned off
     volatile: true
   }
   command <<<
@@ -42,7 +41,7 @@ task theiavalidate {
       --key1 "$(head -n 1 ~{datatable1_tsv} | cut -f 1)" \
       --key2 "$(head -n 1 ~{datatable2_tsv} | cut -f 1)" \
       --prefix ~{output_prefix} \
-      --title ~{title} \
+      --title "~{title}" \
       ~{true="--pdf" false="" create_pdf} \
       | tee theiavalidate.log || EXIT_CODE=$?
 

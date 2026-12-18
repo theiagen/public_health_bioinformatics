@@ -9,6 +9,7 @@ workflow theiavalidate {
     String table1_name # consider name change
     String table2_name
     String output_prefix
+    String report_title
 
     # table 1 location
     String terra_workspace1_name
@@ -42,6 +43,7 @@ workflow theiavalidate {
         datatable1_tsv = export_two_tsvs.datatable1_tsv,
         datatable2_tsv = export_two_tsvs.datatable2_tsv,
         output_prefix = output_prefix,
+        title = report_title,
         preset = preset,
         config_yaml = config_yaml,
         preset_ref = preset_ref
